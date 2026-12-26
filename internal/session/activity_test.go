@@ -1,7 +1,6 @@
 package session
 
 import (
-	"context"
 	"testing"
 	"time"
 
@@ -39,7 +38,14 @@ func TestActivityEvents(t *testing.T) {
 	m, ev, _ := testManager(t)
 	var got []string
 	m.OnActivity = func(a Activity) { got = append(got, a.Doing) }
-	m.Wait(context.Background(), mustStart(t, m, waitScript(t, 1), Options{Source: SourceAI}))
+	ended := make(chan struct{}) // Wait trả về trước khi phát "done" – OnEnd gọi sau cùng
+	m.OnEnd = func(Status, error) { close(ended) }
+	mustStart(t, m, waitScript(t, 1), Options{Source: SourceAI})
+	select {
+	case <-ended:
+	case <-time.After(10 * time.Second):
+		t.Fatal("lượt chạy không kết thúc")
+	}
 	if len(got) < 2 || got[0] != DoingCountdown || got[len(got)-1] != DoingDone || !ev.has("run:state") {
 		t.Errorf("chuỗi việc = %v", got)
 	}

@@ -31,7 +31,7 @@ type FailedStep struct {
 
 // exec chạy phiên r: đếm ngược, chạy engine, ghi lịch sử, emit event; luôn đóng r.done.
 func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
-	st := r.status
+	st := m.status(r) // Stop có thể ghi StoppedBy ngay khi vừa Start
 	base := m.deps.Input()
 	if st.Source == SourceAI {
 		base = m.deps.SelfGuard(base)
