@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"ghosthand/internal/batch"
 )
@@ -47,6 +48,12 @@ func TestRunBatch(t *testing.T) {
 	out, isErr := call(t, cs, "run_batch", map[string]any{"targets": []string{back.dir}, "waitS": 0})
 	if isErr || out["batchId"] != "b1" || out["state"] != batch.StateRunning || out["hint"] == nil {
 		t.Fatalf("lượt đang chạy (kịch bản cham chờ dừng): %v", out)
+	}
+	// dừng khi hai kịch bản đầu đã xong – máy tải nặng thì lượt có thể chưa kịp chạy kịch bản nào
+	for end := time.Now().Add(10 * time.Second); back.batch.Status().Current != "z-cham"; time.Sleep(time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("lượt không tới kịch bản cham: %+v", back.batch.Status())
+		}
 	}
 	if out, _ := call(t, cs, "stop_run", map[string]any{"runId": "b1"}); out["stopped"] != true {
 		t.Fatalf("stop_run batchId: %v", out)
