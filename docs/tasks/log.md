@@ -371,3 +371,4 @@
 - 2026-11-24: Kế hoạch (người dùng yêu cầu): bước 66 – click an toàn + bấm theo cửa sổ (run_step click thiếu points bấm ở (0,0) → dừng khẩn cấp).
 - 2026-12-03: Logo mới từ logo-hub (mark gốc + con trỏ ở giữa + huy hiệu xanh mòng két): build/appicon.png, build/windows/icon.ico, frontend/src/assets/logo-app.svg; phát hành v1.5.0.
 - 2026-12-26: Logo mới từ logo-hub (hình tròn, con trỏ nổi trên mark chung mờ): build/appicon.png, build/windows/icon.ico, frontend/src/assets/logo-app.svg; component `Logo` dùng thẳng logo-app.svg; phát hành v1.5.1. go vet / go test, build + test frontend OK; chưa thử tay.
+- 2026-12-26: Sửa (người dùng yêu cầu): nút *Cập nhật ngay* / MCP `update_app` không còn chặn khi kịch bản chưa lưu – thoát qua `beforeClose` nên bản dở được ghi nháp, mở lại khôi phục; vẫn chặn khi đang chạy kịch bản; `make dev-install` giữ như cũ; phát hành v1.5.2. go vet / go test, build + test frontend OK; chưa thử tay.

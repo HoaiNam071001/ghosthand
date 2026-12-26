@@ -333,7 +333,7 @@ export const en: Record<MsgKey, string> = {
   'about.newVersion': 'New version v{v} available',
   'about.update': 'Update now',
   'about.downloadPage': 'Open download page',
-  'about.note': 'Update now downloads the new version (sha256 checked), installs over the old one and reopens the app; granted permissions are kept (macOS). Not done while a script is running or unsaved.',
+  'about.note': 'Update now downloads the new version (sha256 checked), installs over the old one and reopens the app; granted permissions are kept (macOS). Unsaved changes are kept as a draft and restored on reopening. Not done while a script is running.',
   'ovl.top': 'Top',
   'ovl.bottom': 'Bottom',
   'ovl.left': 'Left',

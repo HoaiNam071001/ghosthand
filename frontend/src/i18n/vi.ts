@@ -331,7 +331,7 @@ export const vi = {
   'about.newVersion': 'Có bản mới v{v}',
   'about.update': 'Cập nhật ngay',
   'about.downloadPage': 'Mở trang tải',
-  'about.note': 'Cập nhật ngay tải bản mới (kiểm tra mã sha256), cài đè và mở lại app; quyền đã cấp được giữ (macOS). Không làm khi đang chạy kịch bản hoặc kịch bản chưa lưu.',
+  'about.note': 'Cập nhật ngay tải bản mới (kiểm tra mã sha256), cài đè và mở lại app; quyền đã cấp được giữ (macOS). Kịch bản đang soạn chưa lưu được giữ ở bản nháp, mở lại soạn tiếp. Không làm khi đang chạy kịch bản.',
   'ovl.top': 'Trên',
   'ovl.bottom': 'Dưới',
   'ovl.left': 'Trái',

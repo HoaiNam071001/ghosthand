@@ -83,8 +83,9 @@ type updateProgress struct {
 	Total int64  `json:"total"`
 }
 
-// InstallUpdate tải bản mới (kiểm sha256), cài và mở lại app (nút Cập nhật ngay). Không làm khi đang chạy kịch bản hoặc
-// còn thay đổi chưa lưu; lỗi ở bước tải / chép trả về ngay, app vẫn chạy bản cũ.
+// InstallUpdate tải bản mới (kiểm sha256), cài và mở lại app (nút Cập nhật ngay). Không làm khi đang chạy kịch bản;
+// thay đổi chưa lưu được ghi nháp lúc thoát, bản mới mở lên khôi phục. Lỗi ở bước tải / chép trả về ngay, app vẫn
+// chạy bản cũ.
 func (a *App) InstallUpdate() error {
 	file, sum, err := a.beginUpdate()
 	if err != nil {
@@ -94,7 +95,7 @@ func (a *App) InstallUpdate() error {
 	return a.runUpdate(file, sum)
 }
 
-// beginUpdate kiểm điều kiện cài (đã hỏi được bản mới, không đang cài, thoát được lúc này) và chọn file cho máy này;
+// beginUpdate kiểm điều kiện cài (đã hỏi được bản mới, không đang cài, không chạy kịch bản) và chọn file cho máy này;
 // nil lỗi = đã giữ cờ busy – gọi endUpdate khi xong.
 func (a *App) beginUpdate() (file, sum update.Asset, err error) {
 	a.upd.mu.Lock()
@@ -109,7 +110,7 @@ func (a *App) beginUpdate() (file, sum update.Asset, err error) {
 	case !info.Newer:
 		return file, sum, fmt.Errorf("chưa có bản mới – bấm Kiểm tra bản mới trước")
 	}
-	if err = a.quitBlocker("cập nhật"); err == nil {
+	if err = a.runningBlocker("cập nhật"); err == nil {
 		file, sum, err = update.PickAsset(info.Assets, runtime.GOOS, update.Installed())
 	}
 	if err != nil {
@@ -147,10 +148,18 @@ func (a *App) runUpdate(file, sum update.Asset) error {
 	return nil
 }
 
-// quitBlocker – lý do không thoát được lúc này (đang chạy kịch bản / kịch bản chưa lưu); what = việc đang làm.
-func (a *App) quitBlocker(what string) error {
+// runningBlocker – đang chạy kịch bản thì không cập nhật / thoát được; what = việc đang làm.
+func (a *App) runningBlocker(what string) error {
 	if a.sess.Running() != "" {
 		return fmt.Errorf("%w – dừng lại rồi %s", session.ErrBusy, what)
+	}
+	return nil
+}
+
+// quitBlocker – lý do không thoát được từ ngoài (API /quit): đang chạy kịch bản / kịch bản chưa lưu.
+func (a *App) quitBlocker(what string) error {
+	if err := a.runningBlocker(what); err != nil {
+		return err
 	}
 	a.mu.Lock()
 	dirty := a.dirty
@@ -161,10 +170,8 @@ func (a *App) quitBlocker(what string) error {
 	return nil
 }
 
-// quitSoon thoát sau khi trả lời xong (kết quả kịp tới frontend / người gọi API); đã kiểm quitBlocker nên không hỏi lưu.
+// quitSoon thoát sau khi trả lời xong (kết quả kịp tới frontend / người gọi API). Không đặt quitting: còn thay đổi chưa
+// lưu thì beforeClose phải giữ app một nhịp để ghi nháp.
 func (a *App) quitSoon() {
-	a.mu.Lock()
-	a.quitting = true
-	a.mu.Unlock()
 	go func() { time.Sleep(600 * time.Millisecond); wailsruntime.Quit(a.ctx) }()
 }

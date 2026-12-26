@@ -125,7 +125,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**71 / 76 bước xong code** · 🧪 **[352 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**71 / 76 bước xong code** · 🧪 **[353 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -170,7 +170,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [56. Học từ MCP ngoài](phase3/56-hoc-tu-mcp-ngoai.md) | 14 / 14 | [16 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [57. AI chạy ổn định](phase3/57-ai-chay-on-dinh.md) | 10 / 10 | [5 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [58. Dấu hiệu đang điều khiển](phase3/58-dau-hieu-dang-dieu-khien.md) | 8 / 8 | [7 việc](checks.md) |
-| 🧪 chờ kiểm tra tay | [59. AI tự cập nhật + test](phase3/59-ai-tu-cap-nhat-va-test.md) | 7 / 7 | [3 việc](checks.md) |
+| 🧪 chờ kiểm tra tay | [59. AI tự cập nhật + test](phase3/59-ai-tu-cap-nhat-va-test.md) | 7 / 7 | [4 việc](checks.md) |
 | ✅ xong | [60. Dữ liệu qua node](phase3/60-du-lieu-qua-node.md) | 11 / 11 |  |
 | 🧪 chờ kiểm tra tay | [61. Dùng AI gọn hơn](phase3/61-dung-ai-gon.md) | 5 / 5 | [8 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [62. Wisp làm trình duyệt của node web](phase3/62-trinh-duyet-wisp.md) | 7 / 8 | [9 việc](checks.md) |

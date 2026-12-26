@@ -44,7 +44,7 @@ func (b mcpBackend) InstallUpdate(ctx context.Context) (string, error) {
 		return "", errors.New("đã là bản mới nhất (" + info.Current + ")")
 	}
 	// kiểm điều kiện trước khi hỏi – người dùng không phải đồng ý một việc chắc chắn hỏng
-	if err := b.a.quitBlocker("cập nhật"); err != nil {
+	if err := b.a.runningBlocker("cập nhật"); err != nil {
 		return "", err
 	}
 	ask := AIAsk{Script: "Cập nhật Ghosthand", Update: &AIUpdateAsk{Current: info.Current, Latest: info.Latest, Notes: info.Notes}}

@@ -892,7 +892,7 @@
         "items": [
           "The app asks about a new version about 5 seconds after opening; click **Check for update** to ask again.",
           "**Update now**: downloads, verifies the sha256, installs over the old copy and reopens. macOS keeps the permissions already granted.",
-          "It does not update while a script is running or the script is unsaved.",
+          "Unsaved changes are kept as a draft and restored when the app reopens. It does not update while a script is running.",
           "An AI can also update (the MCP tool `update_app`) according to the AI level in Settings → MCP: *Compose only* refuses, *Ask before running* shows a prompt, *Run automatically* installs at once."
         ]
       }
