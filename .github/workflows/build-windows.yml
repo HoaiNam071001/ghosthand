@@ -73,3 +73,7 @@ jobs:
           $p = Start-Process .\ghosthand.exe -ArgumentList self-check -NoNewWindow -Wait -PassThru -RedirectStandardOutput self.txt -RedirectStandardError self.err
           Get-Content self.txt, self.err -Encoding utf8
           exit $p.ExitCode
+      - name: Nhật ký app
+        if: always()
+        shell: pwsh
+        run: Get-Content "$env:APPDATA\ghosthand\logs\ghosthand.log" -Encoding utf8

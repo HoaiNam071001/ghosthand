@@ -405,3 +405,4 @@
 - 2026-12-27: 71 C5 – bỏ: đo lượt soạn thật 13 ảnh, 0 cặp giống hệt.
 - 2026-12-27: thử trợ lý đầu–cuối bằng AI giả: lưu kịch bản, gợi ý, chạy lại không AI (ra 42), dừng giữa lúc nghĩ, trần tiền đều đúng. Sửa: AI trên máy chưa mở thì báo ngay thay vì thử lại ~40 s; lời báo trần ghi đúng số lẻ. 64 L3 quét lại → xong bước 64.
 - 2026-12-27: 76 C11 – thử canh màn hình trên app thử: canh cửa sổ và canh chữ đều kích hoạt, mỗi lần hiện chạy đúng một lượt nguồn `schedule`. Chưa thử kiểu báo.
+- 2026-12-27: đẩy main; job `try` trên Windows: build qua, `self-check` thoát mã 1 nhưng không có chữ nào – CLI trên Windows ghi đè stdout đã chuyển hướng bằng console. Sửa `cli/console_windows.go`, job in thêm nhật ký app; lý do self-check hỏng chờ lần chạy sau.

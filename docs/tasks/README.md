@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**82 / 86 bước xong code** · 🧪 **[457 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**82 / 86 bước xong code** · 🧪 **[458 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -196,7 +196,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 7 / 7 | [6 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 8 / 8 | [5 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 7 / 7 | [7 việc](checks.md) |
-| 🧪 chờ kiểm tra tay | [76. Vận hành](phase3/76-van-hanh.md) | 11 / 11 | [27 việc](checks.md) |
+| 🧪 chờ kiểm tra tay | [76. Vận hành](phase3/76-van-hanh.md) | 11 / 11 | [28 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 13 / 13 | [12 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [75. Giọng nói](phase3/75-giong-noi.md) | 9 / 9 | [9 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |
