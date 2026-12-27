@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n';
 import { AssistantState, doingKey, Row, rows, spentText } from '../../flow/assistant';
-import { Play, Stop } from '../icons';
+import { Mic, Play, Stop } from '../icons';
+import VoiceTalk, { VoiceTalkProps } from '../voice/VoiceTalk';
 
 export type Suggestion = { name: string; path: string };
 export type AssistantViewProps = {
@@ -16,6 +17,7 @@ export type AssistantViewProps = {
   text: string; onText: (t: string) => void;
   suggestions: Suggestion[]; onRun: (s: Suggestion) => void;
   error: string; saved: string;
+  talk: VoiceTalkProps; onMic: () => void; // giọng nói (75)
   onSend: () => void; onStop: () => void; onNew: () => void; onSave: () => void; onRemember: (text: string) => Promise<boolean>; onAgree: () => void; onSettings: () => void; onClose: () => void;
 };
 
@@ -56,6 +58,8 @@ export default function AssistantView(p: AssistantViewProps) {
         </div>
       )}
       {p.error && <div role="alert" className="border-t border-line px-3.5 py-2 text-danger-text">{p.error}</div>}
+      {p.talk.now.next && <div className="border-t border-line px-3.5 py-2 text-xs text-muted">{t('vc.next', { s: p.talk.now.next })}</div>}
+      {p.talk.now.phase !== '' && <div className="flex items-center border-t border-line px-3.5 py-2"><VoiceTalk {...p.talk} /></div>}
       <Composer {...p} ready={ready} />
     </section>
   );
@@ -122,7 +126,7 @@ function Notice({ text, action, onAction, primary }: { text: string; action: str
   );
 }
 
-function Composer({ chat, text, onText, onSend, onStop, ready }: AssistantViewProps & { ready: boolean }) {
+function Composer({ chat, text, onText, onSend, onStop, talk, onMic, ready }: AssistantViewProps & { ready: boolean }) {
   const t = useT();
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { box.current?.focus(); }, []);
@@ -137,6 +141,8 @@ function Composer({ chat, text, onText, onSend, onStop, ready }: AssistantViewPr
           if (!empty) onSend();
         }}
         className="min-w-0 flex-1 resize-none rounded-control border border-line bg-field px-2.5 py-1.5 outline-none focus:ring-focus disabled:opacity-60" />
+      <button onClick={onMic} disabled={talk.now.phase !== '' && talk.now.phase !== 'fail'} aria-label={t('vc.mic')} title={t('vc.mic')}
+        className="grid h-9 w-9 flex-none place-items-center rounded-control border border-line bg-surface text-muted hover:bg-hover hover:text-ink disabled:opacity-40"><Mic /></button>
       {chat.busy
         ? <button onClick={onStop} className="btn-danger-soft flex h-9 flex-none items-center gap-2 rounded-control px-3.5 font-semibold"><Stop className="h-2.5 w-2.5" />{t('mb.stop')}</button>
         : <button onClick={onSend} disabled={empty} className="btn-primary h-9 flex-none rounded-control px-4 font-semibold text-on-accent disabled:opacity-40">{t('ast.send')}</button>}

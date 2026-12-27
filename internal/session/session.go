@@ -40,6 +40,7 @@ const (
 	StopByAI       = "ai"       // AI gọi stop_run
 	StopByEsc      = "esc"      // Esc hai lần liền giữa lượt AI (handover.go)
 	StopByAPI      = "api"      // chương trình khác gọi /stop
+	StopByVoice    = "voice"    // nói "dừng" lúc trợ lý đang làm
 	StopBySettings = "settings" // công tắc AI về Tắt / Chỉ soạn giữa lượt AI
 )
 

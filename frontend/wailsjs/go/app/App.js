@@ -206,6 +206,10 @@ export function GetSyncSettings() {
   return window['go']['app']['App']['GetSyncSettings']();
 }
 
+export function GetVoiceInfo() {
+  return window['go']['app']['App']['GetVoiceInfo']();
+}
+
 export function HoldPause() {
   return window['go']['app']['App']['HoldPause']();
 }
@@ -546,6 +550,10 @@ export function SetTheme(arg1) {
   return window['go']['app']['App']['SetTheme'](arg1);
 }
 
+export function SetVoiceSettings(arg1) {
+  return window['go']['app']['App']['SetVoiceSettings'](arg1);
+}
+
 export function SetWebSettings(arg1) {
   return window['go']['app']['App']['SetWebSettings'](arg1);
 }
@@ -630,8 +638,36 @@ export function TryAssistantAI() {
   return window['go']['app']['App']['TryAssistantAI']();
 }
 
+export function TryVoiceOut(arg1) {
+  return window['go']['app']['App']['TryVoiceOut'](arg1);
+}
+
 export function ValidateScript(arg1, arg2) {
   return window['go']['app']['App']['ValidateScript'](arg1, arg2);
+}
+
+export function VoiceCancel() {
+  return window['go']['app']['App']['VoiceCancel']();
+}
+
+export function VoiceHold() {
+  return window['go']['app']['App']['VoiceHold']();
+}
+
+export function VoiceNow() {
+  return window['go']['app']['App']['VoiceNow']();
+}
+
+export function VoiceSend(arg1) {
+  return window['go']['app']['App']['VoiceSend'](arg1);
+}
+
+export function VoiceStart() {
+  return window['go']['app']['App']['VoiceStart']();
+}
+
+export function VoiceStop() {
+  return window['go']['app']['App']['VoiceStop']();
 }
 
 export function WispStatus() {

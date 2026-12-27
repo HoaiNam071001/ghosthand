@@ -42,7 +42,7 @@ var panes = map[ID]string{
 	Accessibility:   "Privacy_Accessibility",
 	ScreenRecording: "Privacy_ScreenCapture",
 	AutoChrome:      "Privacy_Automation", AutoFinder: "Privacy_Automation", AutoSystemEvents: "Privacy_Automation",
-	Notifications: "",
+	Notifications: "", Microphone: "Privacy_Microphone", SpeechRecognition: "Privacy_SpeechRecognition",
 }
 
 func (System) IDs() []ID {
@@ -57,6 +57,8 @@ func probe(id ID, ask bool) (State, string) {
 	switch id {
 	case Accessibility:
 		return fromBool(C.ax_check(cbool(ask)) != 0), ""
+	case Microphone, SpeechRecognition:
+		return voicePerm(id, ask)
 	case ScreenRecording:
 		if ask {
 			device.RequestScreenCapture()

@@ -64,6 +64,7 @@ type App struct {
 
 	helper *assistant.Manager // trợ lý trong app (assistantapi.go)
 	talks  assistant.Talks
+	voice  voiceBox // giọng nói (voice.go)
 
 	aiLog *store.AILog // dòng thời gian của AI (ailogapi.go)
 
@@ -103,6 +104,7 @@ func Background(a *App) bool { return a.background }
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	a.startLog()
+	a.startVoice()
 	a.startHotkeys()
 	a.startAPI()
 	bg, stop := context.WithCancel(ctx)
@@ -127,6 +129,7 @@ func (a *App) shutdown(ctx context.Context) {
 	}
 	a.CancelPick()
 	a.stopHotkeys()
+	a.stopVoice()
 	a.stopAPI()
 	a.mcpc.CloseAll()
 	if a.stopBg != nil {

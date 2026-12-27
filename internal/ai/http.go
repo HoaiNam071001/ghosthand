@@ -26,10 +26,15 @@ func post(ctx context.Context, hc *http.Client, url string, header map[string]st
 		return nil, &Error{Msg: "không tạo được request: " + err.Error()}
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "Ghosthand")
 	for k, v := range header {
 		req.Header.Set(k, v)
 	}
+	return Send(ctx, hc, req)
+}
+
+// Send gửi request đã dựng sẵn (nhận giọng nói gửi multipart), đọc thân và đổi lỗi như post.
+func Send(ctx context.Context, hc *http.Client, req *http.Request) ([]byte, error) {
+	req.Header.Set("User-Agent", "Ghosthand")
 	resp, err := hc.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {

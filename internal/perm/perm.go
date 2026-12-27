@@ -11,6 +11,9 @@ const (
 	AutoFinder       ID = "autoFinder"       // Thùng rác
 	AutoSystemEvents ID = "autoSystemEvents" // cửa sổ, nguồn, màn hình, bộ gõ
 	Notifications    ID = "notifications"    // node Thông báo
+	// Chỉ giọng nói cần (bước 75) – không nằm trong IDs() để người không dùng khỏi thấy hai dòng "chưa cấp".
+	Microphone        ID = "microphone"
+	SpeechRecognition ID = "speechRecognition"
 )
 
 // State của một quyền.
@@ -53,12 +56,14 @@ type meta struct {
 }
 
 var metas = map[ID]meta{
-	Accessibility:    {name: "Trợ năng (Accessibility)", hint: "Cần để điều khiển chuột / bàn phím và đọc phần tử trên màn hình. System Settings → Privacy & Security → Accessibility."},
-	ScreenRecording:  {name: "Ghi màn hình (Screen Recording)", hint: "Cần để chụp màn hình, tìm ảnh / chữ. Cấp xong thường phải mở lại app."},
-	AutoChrome:       {name: "Tự động hoá → Google Chrome", hint: "Cần cho node Tab trình duyệt, Đi tới URL, Lưu PDF. Mở Chrome rồi bấm Cấp quyền."},
-	AutoFinder:       {name: "Tự động hoá → Finder", hint: "Cần cho node Tệp khi xoá vào Thùng rác."},
-	AutoSystemEvents: {name: "Tự động hoá → System Events", hint: "Cần cho node Cửa sổ, Nguồn, Màn hình, Bộ gõ."},
-	Notifications:    {name: "Thông báo", hint: "Cần cho node Thông báo hệ thống. Không kiểm tra tự động được – xem System Settings → Notifications.", manual: true},
+	Accessibility:     {name: "Trợ năng (Accessibility)", hint: "Cần để điều khiển chuột / bàn phím và đọc phần tử trên màn hình. System Settings → Privacy & Security → Accessibility."},
+	ScreenRecording:   {name: "Ghi màn hình (Screen Recording)", hint: "Cần để chụp màn hình, tìm ảnh / chữ. Cấp xong thường phải mở lại app."},
+	AutoChrome:        {name: "Tự động hoá → Google Chrome", hint: "Cần cho node Tab trình duyệt, Đi tới URL, Lưu PDF. Mở Chrome rồi bấm Cấp quyền."},
+	AutoFinder:        {name: "Tự động hoá → Finder", hint: "Cần cho node Tệp khi xoá vào Thùng rác."},
+	AutoSystemEvents:  {name: "Tự động hoá → System Events", hint: "Cần cho node Cửa sổ, Nguồn, Màn hình, Bộ gõ."},
+	Microphone:        {name: "Micro", hint: "Cần để giữ phím và nói. System Settings → Privacy & Security → Microphone."},
+	SpeechRecognition: {name: "Nhận giọng nói (Speech Recognition)", hint: "Cần khi dùng bộ nhận giọng của macOS. System Settings → Privacy & Security → Speech Recognition."},
+	Notifications:     {name: "Thông báo", hint: "Cần cho node Thông báo hệ thống. Không kiểm tra tự động được – xem System Settings → Notifications.", manual: true},
 }
 
 // Check trả danh sách quyền của hệ điều hành kèm trạng thái hiện tại.
@@ -68,6 +73,14 @@ func Check(p Prober) []Item {
 		items = append(items, item(p, id, false))
 	}
 	return items
+}
+
+// Lookup – một quyền, không bật hộp thoại nào.
+func Lookup(p Prober, id ID) (Item, bool) {
+	if _, ok := metas[id]; !ok {
+		return Item{}, false
+	}
+	return item(p, id, false), true
 }
 
 // Request xin quyền id rồi trả dòng đã cập nhật.

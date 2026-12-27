@@ -155,4 +155,5 @@ export const STOP_REASON: Record<string, string> = {
   get f8() { return tr('mn.stopF8'); },
   get corner() { return tr('mn.stopCorner'); },
   get esc() { return tr('mn.stopEsc'); },
+  get voice() { return tr('mn.stopVoice'); },
 };

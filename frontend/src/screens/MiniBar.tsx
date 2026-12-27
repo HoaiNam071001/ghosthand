@@ -17,6 +17,8 @@ import { counterText, progressNode, progressSteps } from '../flow/progress';
 import { runTitle } from '../flow/runState';
 import { AskView } from '../components/ask/AskView';
 import { answerAsk, useUserAsk } from '../userAsk';
+import VoiceBar from '../components/voice/VoiceBar';
+import { cancelVoice, closeVoiceBar, holdVoice, sendVoice, stopVoice, useVoice } from '../voiceStore';
 
 // Số mẫu khi xem trên trình duyệt (#minibar)
 const sample: Progress = {
@@ -29,7 +31,12 @@ const CIRC = 2 * Math.PI * R;
 export default function MiniBar() {
   const rec = useRecording();
   const ask = useUserAsk();
+  const voice = useVoice();
   if (rec) return <RecordBar since={rec.since} />;
+  // đang nói (75): lấy chỗ của thanh chạy cho tới khi câu được gửi; lượt đang chạy thì phím F8 vẫn dừng được
+  if (!ask && (voice.now.phase !== '' || voice.bar)) {
+    return <VoiceBar now={voice.now} toggle={voice.toggle} onDone={stopVoice} onHold={holdVoice} onSend={sendVoice} onCancel={cancelVoice} onOpen={closeVoiceBar} />;
+  }
   // node Hỏi người dùng (56 D1): cửa sổ đã nở cao (askapi.go) – thẻ hỏi dưới thanh
   return ask ? <div className="flex flex-col gap-2"><RunBar /><AskView ask={ask} onAnswer={answerAsk} /></div> : <RunBar />;
 }

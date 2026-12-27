@@ -4,6 +4,7 @@ import { AssistantSuggest } from '../../../wailsjs/go/app/App';
 import { agreeAssistant, askAssistant, openAssistant, rememberNote, runSuggested, saveAssistant, stopAssistant, useAssistant } from '../../assistantStore';
 import { AGENT_API, brainName, VENDOR } from '../../flow/assistant';
 import { openSettings } from '../../settingsNav';
+import { cancelVoice, holdVoice, sendVoice, startVoice, stopVoice, useVoice } from '../../voiceStore';
 import { inWails } from '../../windowMode';
 import AssistantView, { Suggestion } from './AssistantView';
 
@@ -14,6 +15,7 @@ export default function AssistantPanel() {
 
 function Panel() {
   const { chat, info, error, saved } = useAssistant();
+  const { now, toggle } = useVoice();
   const [text, setText] = useState('');
   const [fresh, setFresh] = useState(false);
   const suggestions = useSuggestions(text);
@@ -25,6 +27,7 @@ function Panel() {
         <AssistantView chat={fresh ? { ...chat, lines: [], steps: 0, canTalk: false } : chat} agent={brainName(agent, info?.api)} vendor={agent === AGENT_API ? info?.api.name ?? '' : VENDOR[agent] ?? agent} direct={agent === AGENT_API}
           agreed={!!agent && (!info?.agree || info.settings.agreed === info.agree)}
           auto={info?.level === 'auto' || !!info?.settings.auto} text={text} onText={setText} suggestions={suggestions} error={error} saved={saved}
+          talk={{ now, toggle, onDone: stopVoice, onHold: holdVoice, onSend: sendVoice, onCancel: cancelVoice }} onMic={startVoice}
           onRun={(s) => void runSuggested(s.path).then(clear)} onSend={() => void askAssistant(text, fresh).then(clear)} onStop={stopAssistant} onNew={() => setFresh(true)}
           onSave={() => void saveAssistant()} onRemember={rememberNote} onAgree={() => void agreeAssistant(info?.agree ?? '')} onSettings={() => openSettings('assistant')} onClose={() => openAssistant(false)} />
       </div>

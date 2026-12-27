@@ -9,6 +9,12 @@ import (
 	"ghosthand/internal/session"
 )
 
+var escKey = hook.KeycharToRawcode("esc")
+
+func appKeys() []uint16 {
+	return []uint16{hook.KeycharToRawcode("f6"), hook.KeycharToRawcode("f8"), hook.KeycharToRawcode("f10")}
+}
+
 // startHotkeys nghe phím toàn cục (kể cả khi app không được focus). Gọi trong startup.
 //   - F8: đang chạy → dừng; không chạy → emit "hotkey:f8start" để frontend chạy kịch bản đang soạn
 //   - F10: đang chạy → chạy node kế rồi dừng (debug, StepScript)
@@ -16,10 +22,8 @@ import (
 //
 // macOS: cần quyền Accessibility; F6 / F8 / F10 mặc định là phím media nên phải bấm kèm fn.
 func (a *App) startHotkeys() {
-	f6 := hook.KeycharToRawcode("f6")
-	f8 := hook.KeycharToRawcode("f8")
-	f10 := hook.KeycharToRawcode("f10")
-	device.IgnorePhysKeys(f6, f8, f10) // bấm phím tắt app không phải chen tay vào lượt chạy
+	k := appKeys()
+	f6, f8, f10 := k[0], k[1], k[2] // startVoice đã đặt danh sách phím không tính là chen tay (voicekeys.go)
 	evs := hook.Start()
 	go func() {
 		for ev := range evs {
@@ -29,6 +33,9 @@ func (a *App) startHotkeys() {
 				}
 				continue
 			}
+			if a.feedVoice(ev) {
+				continue
+			}
 			switch {
 			case ev.Kind == hook.HookDisabled:
 				runtime.EventsEmit(a.ctx, "hotkey:error", "Không nghe được phím toàn cục – kiểm tra quyền Accessibility")
@@ -36,7 +43,7 @@ func (a *App) startHotkeys() {
 				if a.sess.Running() != "" {
 					a.sess.StopWith(session.StopByF8)
 				} else if a.helper.State().Busy { // trợ lý đang nghĩ giữa hai thao tác
-					a.helper.Stop()
+					a.stopHelper()
 				} else {
 					runtime.EventsEmit(a.ctx, "hotkey:f8start")
 				}

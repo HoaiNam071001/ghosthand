@@ -128,6 +128,7 @@ var stoppedByText = map[string]string{
 	session.StopByF8:       "người dùng bấm F8 – đừng chạy lại, hỏi người dùng",
 	session.StopByCorner:   "người dùng rê chuột vào góc màn hình (dừng khẩn cấp) – đừng chạy lại, hỏi người dùng",
 	session.StopByEsc:      "người dùng bấm Esc hai lần – đừng chạy lại, hỏi người dùng",
+	session.StopByVoice:    "người dùng nói dừng – đừng chạy lại, hỏi người dùng",
 	session.StopByButton:   "người dùng bấm Dừng – đừng chạy lại, hỏi người dùng",
 	session.StopByAI:       "do stop_run",
 	session.StopByAPI:      "chương trình khác gọi API dừng",

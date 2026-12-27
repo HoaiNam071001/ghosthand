@@ -12,6 +12,7 @@ import Select from '../Select';
 import { selectBox } from '../stepform/shared';
 import AssistantDirect, { DirectForm } from './AssistantDirect';
 import AssistantNotes from './AssistantNotes';
+import VoiceSettings from './VoiceSettings';
 
 type Alias = { name: string; target: string };
 export type AssistantForm = { agent?: string; path?: string; auto?: boolean; agreed?: string; aliases?: Alias[] } & DirectForm;
@@ -27,9 +28,12 @@ export default function AssistantSettings({ onError }: { onError: (msg: string) 
     .then(() => { setSaved(true); onError(''); void refreshAssistant(); }).catch((e) => onError(errorText(e)));
   if (!info) return null;
   return (
+    <>
     <AssistantSettingsView agents={info.agents} use={info.use} api={info.api} today={info.today} level={info.level} form={form} saved={saved} onChange={(p) => { setForm({ ...form, ...p }); setSaved(false); }} onSave={save}
       onTry={() => SetAssistantSettings(store.AssistantSettings.createFrom(form)).then(load).then(TryAssistantAI)}
       notes={info.notes ?? []} onForget={(n) => void ForgetForAssistant(n).then((notes) => setInfo(app.AssistantInfo.createFrom({ ...info, notes }))).catch((e) => onError(errorText(e)))} />
+    <VoiceSettings onError={onError} />
+    </>
   );
 }
 

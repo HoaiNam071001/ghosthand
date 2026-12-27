@@ -41,8 +41,16 @@ var enSafe = []string{"sign in", "sign up", "sign language", "send feedback", "s
 
 // Label – mức của nút có nhãn s và từ làm nó thành High.
 func Label(s string) (Level, string) {
+	if len(tokens(s)) > maxWords {
+		return Routine, ""
+	}
+	return Sentence(s)
+}
+
+// Sentence như Label nhưng nhận cả câu dài: câu lệnh người dùng nói ra (75 C4).
+func Sentence(s string) (Level, string) {
 	words := tokens(s)
-	if len(words) == 0 || len(words) > maxWords {
+	if len(words) == 0 {
 		return Routine, ""
 	}
 	text := " " + strings.Join(words, " ") + " "

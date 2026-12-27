@@ -32,6 +32,10 @@ BUILT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 export PATH="$PATH:$HOME/go/bin"
 U=ghosthand/internal/update
 wails build -ldflags "-X $U.Version=$VERSION -X $U.Commit=$COMMIT -X $U.BuiltAt=$BUILT $(scripts/oauth-ldflags.sh)"
+# thiếu một trong hai dòng này thì macOS giết app ngay khi mở micro / nhận giọng (bước 75)
+for k in NSMicrophoneUsageDescription NSSpeechRecognitionUsageDescription; do
+  /usr/libexec/PlistBuddy -c "Print :$k" "$APP/Contents/Info.plist" >/dev/null || { echo "Info.plist thiếu $k" >&2; exit 1; }
+done
 codesign --force --deep --sign "$CERT" --identifier "$BUNDLE_ID" "$APP"
 codesign --verify --deep --strict "$APP"
 echo "Chữ ký:"; codesign -dr - "$APP" 2>&1 | grep designated

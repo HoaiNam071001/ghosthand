@@ -25,7 +25,7 @@ export function aiRuns(events: AiEvent[]): AiRun[] {
 
 const TOUCH: Record<string, MsgKey> = { mouse: 'ait.by.mouse', button: 'ait.by.mouse', scroll: 'ait.by.mouse', key: 'ait.by.key', esc: 'ait.by.esc' };
 const EFFECT: Record<string, MsgKey> = { seen: 'ait.seen', none: 'ait.none' };
-const STOP: Record<string, MsgKey> = { ai: 'ait.by.ai', f8: 'ait.by.f8', corner: 'ait.by.corner', button: 'ait.by.stop', esc: 'ait.by.esc', settings: 'ait.by.settings', api: 'ait.by.api' };
+const STOP: Record<string, MsgKey> = { ai: 'ait.by.ai', f8: 'ait.by.f8', corner: 'ait.by.corner', button: 'ait.by.stop', esc: 'ait.by.esc', voice: 'ait.by.voice', settings: 'ait.by.settings', api: 'ait.by.api' };
 const END: Record<string, MsgKey> = { success: 'ait.done', fail: 'ait.failed', stopped: 'ait.stopped' };
 
 export function aiLine(e: AiEvent): AiLine {

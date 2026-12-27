@@ -16,6 +16,7 @@ describe('dòng thời gian của AI', () => {
     expect(aiLine(ev(1, 'pause', { by: 'key' })).detail).toBe('bạn gõ phím');
     expect(aiLine(ev(1, 'pause')).detail).toBe('bạn bấm Tạm dừng');
     expect(aiLine(ev(1, 'end', { status: 'stopped', by: 'corner' })).detail).toBe('bạn đưa chuột vào góc màn hình');
+    expect(aiLine(ev(1, 'end', { status: 'stopped', by: 'voice' })).detail).toBe('bạn nói dừng');
     expect(aiLine(ev(1, 'gap', { lost: 3 })).title).toContain('3');
   });
 });

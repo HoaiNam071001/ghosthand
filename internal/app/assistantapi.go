@@ -55,7 +55,10 @@ func (a *App) newAssistant() *assistant.Manager {
 			}
 		},
 		Notes: noteLines,
-		On:    func(s assistant.State) { a.emit("assistant:event", s) },
+		On: func(s assistant.State) {
+			a.emit("assistant:event", s)
+			a.voiceOnAssistant(s)
+		},
 	}
 }
 
@@ -208,8 +211,8 @@ func (a *App) assistantAuto(token string) bool {
 
 // assistantRunEnd – người dùng dừng một lượt chạy giữa lúc trợ lý làm việc là muốn dừng cả việc.
 func (a *App) assistantRunEnd(st session.Status) {
-	if slices.Contains([]string{session.StopByF8, session.StopByCorner, session.StopByButton, session.StopByEsc, session.StopBySettings}, st.StoppedBy) {
-		a.helper.Stop()
+	if slices.Contains([]string{session.StopByF8, session.StopByCorner, session.StopByButton, session.StopByEsc, session.StopByVoice, session.StopBySettings}, st.StoppedBy) {
+		a.stopHelper()
 	}
 }
 

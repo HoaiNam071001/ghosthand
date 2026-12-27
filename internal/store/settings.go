@@ -33,6 +33,8 @@ type Settings struct {
 	AI       AISettings      `json:"ai"`
 	// Assistant – trợ lý trong app (bước 74, assistant.go). Riêng từng máy.
 	Assistant AssistantSettings `json:"assistant"`
+	// Voice – ra lệnh bằng giọng nói (bước 75, voice.go). Riêng từng máy: micro và phím mỗi máy một khác.
+	Voice VoiceSettings `json:"voice"`
 	// MCPServers – MCP server ngoài app nối tới (bước 55, mcpservers.go)
 	MCPServers []MCPServer `json:"mcpServers,omitempty"`
 	// Sync – đồng bộ cloud (bước 54): phạm vi, lịch, tên máy. Riêng từng máy (không mang đi).

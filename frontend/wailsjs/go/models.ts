@@ -374,6 +374,80 @@ export namespace app {
 		    return a;
 		}
 	}
+	export class VoiceInfo {
+	    settings: store.VoiceSettings;
+	    keys: string[];
+	    engine: string;
+	    lang: string;
+	    apple: boolean;
+	    dest: string;
+	    always: string;
+	    error?: string;
+	    perms: perm.Item[];
+	
+	    static createFrom(source: any = {}) {
+	        return new VoiceInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.settings = this.convertValues(source["settings"], store.VoiceSettings);
+	        this.keys = source["keys"];
+	        this.engine = source["engine"];
+	        this.lang = source["lang"];
+	        this.apple = source["apple"];
+	        this.dest = source["dest"];
+	        this.always = source["always"];
+	        this.error = source["error"];
+	        this.perms = this.convertValues(source["perms"], perm.Item);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class VoiceState {
+	    phase: string;
+	    level: number;
+	    text?: string;
+	    hold?: boolean;
+	    risk?: string;
+	    hands?: boolean;
+	    error?: string;
+	    next?: string;
+	    watching?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new VoiceState(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.phase = source["phase"];
+	        this.level = source["level"];
+	        this.text = source["text"];
+	        this.hold = source["hold"];
+	        this.risk = source["risk"];
+	        this.hands = source["hands"];
+	        this.error = source["error"];
+	        this.next = source["next"];
+	        this.watching = source["watching"];
+	    }
+	}
 
 }
 
@@ -3363,6 +3437,34 @@ export namespace store {
 		    return a;
 		}
 	}
+	export class VoiceSettings {
+	    key?: string;
+	    engine?: string;
+	    lang?: string;
+	    baseUrl?: string;
+	    model?: string;
+	    apiKey?: string;
+	    stopWord?: boolean;
+	    wake?: boolean;
+	    readAloud?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new VoiceSettings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.engine = source["engine"];
+	        this.lang = source["lang"];
+	        this.baseUrl = source["baseUrl"];
+	        this.model = source["model"];
+	        this.apiKey = source["apiKey"];
+	        this.stopWord = source["stopWord"];
+	        this.wake = source["wake"];
+	        this.readAloud = source["readAloud"];
+	    }
+	}
 	export class StorageSettings {
 	    scriptsDir?: string;
 	    aiScriptsDir?: string;
@@ -3389,6 +3491,7 @@ export namespace store {
 	    overlay: OverlaySettings;
 	    ai: AISettings;
 	    assistant: AssistantSettings;
+	    voice: VoiceSettings;
 	    mcpServers?: MCPServer[];
 	    sync: SyncSettings;
 	    web: WebSettings;
@@ -3409,6 +3512,7 @@ export namespace store {
 	        this.overlay = this.convertValues(source["overlay"], OverlaySettings);
 	        this.ai = this.convertValues(source["ai"], AISettings);
 	        this.assistant = this.convertValues(source["assistant"], AssistantSettings);
+	        this.voice = this.convertValues(source["voice"], VoiceSettings);
 	        this.mcpServers = this.convertValues(source["mcpServers"], MCPServer);
 	        this.sync = this.convertValues(source["sync"], SyncSettings);
 	        this.web = this.convertValues(source["web"], WebSettings);
@@ -3465,6 +3569,7 @@ export namespace store {
 	        this.lastUsed = source["lastUsed"];
 	    }
 	}
+	
 
 }
 

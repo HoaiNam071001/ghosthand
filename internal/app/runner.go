@@ -44,7 +44,7 @@ func (a *App) RunScript(sc model.Script, values map[string]any, opt session.Opti
 // StopScript dừng kịch bản đang chạy (không làm gì nếu đang không chạy).
 // Trợ lý đang làm thì dừng luôn cả việc của nó.
 func (a *App) StopScript() {
-	a.helper.Stop()
+	a.stopHelper()
 	a.sess.Stop("", session.StopByButton)
 }
 

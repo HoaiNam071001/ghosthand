@@ -21,6 +21,10 @@
         <string>10.13.0</string>
         <key>NSHighResolutionCapable</key>
         <string>true</string>
+        <key>NSMicrophoneUsageDescription</key>
+        <string>Ghosthand nghe micro trong lúc bạn giữ phím để ra lệnh bằng giọng nói. Âm thanh không được lưu lại.</string>
+        <key>NSSpeechRecognitionUsageDescription</key>
+        <string>Ghosthand dùng bộ nhận giọng nói của macOS để đổi câu bạn nói thành chữ.</string>
         <key>NSHumanReadableCopyright</key>
         <string>{{.Info.Copyright}}</string>
         {{if .Info.FileAssociations}}

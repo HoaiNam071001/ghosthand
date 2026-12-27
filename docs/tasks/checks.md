@@ -4,6 +4,17 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 75 – Giọng nói (2026-12-27) · [75](phase3/75-giong-noi.md)
+- [ ] Cài đặt → AI → Trợ lý → *Giọng nói*: chọn phím giữ → giữ phím, nói "mở Ghi chú" → macOS hỏi quyền Micro và Nhận giọng nói một lần; đồng ý rồi nói lại → chữ hiện, hơn 1 giây sau trợ lý làm
+- [ ] Đọc 30 câu lệnh có tên app tiếng Anh → đếm số câu ra đúng (cần ≥ 27); không đạt thì thử *API*
+- [ ] Thả phím → chấm cam micro của macOS tắt hẳn
+- [ ] Nói "xoá hết ảnh" → không tự giao, chờ bấm; bấm vào chữ để sửa → hết tự giao; Esc → bỏ
+- [ ] Đang làm việc A, giữ phím nói việc B → báo làm ngay sau việc này, xong A thì làm B
+- [ ] Bật *Nghe chữ "dừng"* → lúc trợ lý làm, nói từ ghi ở dòng mô tả → dừng cả việc
+- [ ] Bật *Gọi "Ghosthand"* → gọi tên rồi nói → ngừng nói là xong; nói chuyện bình thường 5 phút → không tự ghi
+- [ ] *Đọc câu trả lời* + *Nghe thử* → nghe giọng Việt; đang đọc mà bấm phím nói → im ngay
+- [ ] Tai nghe Bluetooth; phòng ồn; Windows (thu âm chưa chạy thử máy thật)
+
 ## 74 đợt A–C – Trợ lý gọi thẳng AI (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
 - [ ] Cài đặt → AI → Trợ lý → *Bộ não: Gọi thẳng nhà cung cấp AI* → *Lưu và thử kết nối* với key thật (Anthropic, OpenAI, Gemini – cái bạn có) → báo dùng được; key sai → nói rõ lý do
 - [ ] Giao "mở Ghi chú, tạo ghi chú mới, gõ xin chào" → làm xong, hiện token và tiền; so tiền với trang thanh toán của hãng

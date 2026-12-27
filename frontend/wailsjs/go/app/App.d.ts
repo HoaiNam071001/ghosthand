@@ -124,6 +124,8 @@ export function GetSettings():Promise<store.Settings>;
 
 export function GetSyncSettings():Promise<store.SyncSettings>;
 
+export function GetVoiceInfo():Promise<app.VoiceInfo>;
+
 export function HoldPause():Promise<boolean>;
 
 export function ImportPack():Promise<app.ScriptFile>;
@@ -294,6 +296,8 @@ export function SetSyncSettings(arg1:store.SyncSettings):Promise<void>;
 
 export function SetTheme(arg1:string):Promise<void>;
 
+export function SetVoiceSettings(arg1:store.VoiceSettings):Promise<store.VoiceSettings>;
+
 export function SetWebSettings(arg1:store.WebSettings):Promise<void>;
 
 export function SetWindowMode(arg1:string):Promise<void>;
@@ -336,6 +340,20 @@ export function TrialScripts():Promise<app.TrialList>;
 
 export function TryAssistantAI():Promise<string>;
 
+export function TryVoiceOut(arg1:string):Promise<void>;
+
 export function ValidateScript(arg1:model.Script,arg2:Record<string, any>):Promise<void>;
+
+export function VoiceCancel():Promise<void>;
+
+export function VoiceHold():Promise<void>;
+
+export function VoiceNow():Promise<app.VoiceState>;
+
+export function VoiceSend(arg1:string):Promise<void>;
+
+export function VoiceStart():Promise<void>;
+
+export function VoiceStop():Promise<void>;
 
 export function WispStatus():Promise<wisp.State>;
