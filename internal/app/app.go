@@ -59,6 +59,8 @@ type App struct {
 	pickCancel context.CancelFunc // huỷ lần Chọn phần tử đang chờ
 	wispPickB  *wisp.Browser      // kết nối Wisp riêng cho Chọn element (wisppick.go) – không phụ thuộc Cài đặt trình duyệt
 
+	selfTry selfChecking // lượt tự thử nhìn – tìm – bấm (selfcheckapi.go)
+
 	aiLog *store.AILog // dòng thời gian của AI (ailogapi.go)
 
 	upd updateState // bản mới đã hỏi được + đang cập nhật (updateapi.go)

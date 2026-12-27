@@ -23,6 +23,7 @@ func (a *App) startAPI() {
 	a.apiSrv = api.New(apiBackend{a}, a.hub)
 	a.startMCP()
 	a.apiSrv.Handle("GET /doctor", http.HandlerFunc(a.handleDoctor))
+	a.apiSrv.Handle("POST /self-check", http.HandlerFunc(a.handleSelfCheck))
 	token := store.NewToken()
 	l, err := a.apiSrv.Listen(0, token)
 	if err != nil {

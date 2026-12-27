@@ -13,7 +13,9 @@
     - Sửa kèm: cảnh báo *hộp thoại đang mở* gửi cho AI còn lộ tiêu đề cửa sổ của app bị ẩn (70 C3) → đọc cửa sổ qua `eyes`.
   - [x] C2. **Ba lối vào:** `ghosthand doctor [--json]` (qua API local như lệnh `run`; app chưa mở thì chạy phần không cần app và nói rõ; mã thoát 0 / 1), nút *Kiểm tra tất cả* ở Cài đặt → Quyền, và `check_permissions` của MCP trả thêm các mục fail (không thêm tool). Lệnh mới phải vào `cli.IsCommand` + `usage`.
     - Quyền macOS gắn theo app: `doctor` chạy từ Terminal mà tự hỏi quyền sẽ ra quyền **của Terminal** → luôn hỏi qua app.
-  - [ ] C3. **Tự thử nhìn – tìm – bấm:** `ghosthand self-check` mở một cửa sổ mẫu của chính app có nút ở chỗ ngẫu nhiên, chạy kịch bản *tìm chữ → bấm → chờ chữ đổi*, đóng. Đường thật từ đầu tới cuối, dùng được trên CI Windows. Cần cho riêng lượt này bỏ `SelfGuardInput`; cờ chỉ đặt được trong Go, không lộ qua API.
+  - [x] C3. **Tự thử nhìn – tìm – bấm:** `ghosthand self-check` mở một cửa sổ mẫu của chính app có nút ở chỗ ngẫu nhiên, chạy kịch bản *tìm chữ → bấm → chờ chữ đổi*, đóng. Đường thật từ đầu tới cuối, dùng được trên CI Windows. Cần cho riêng lượt này bỏ `SelfGuardInput`; cờ chỉ đặt được trong Go, không lộ qua API.
+    - Làm khác plan: engine chạy thẳng bằng thiết bị thật, **không qua session** (session thu cửa sổ về thanh mini trước khi chạy), nên cũng không cần cờ bỏ `SelfGuardInput`: lượt AI vẫn bị chặn như cũ, không có tool MCP nào gọi được lệnh này. Bốn dòng kết quả: mở cửa sổ, nhìn thấy, bấm trúng (nút tự báo đã nhận cú bấm, không chỉ dựa vào chữ), thấy chữ đổi. Xong thì trả chuột và cửa sổ về như cũ.
+    - CI: job `try` trong *Build Windows* chạy `doctor` + `self-check` trên máy Windows của GitHub, chưa chặn build khi hỏng.
   - **B. Nối / gỡ app AI**
   - [x] C4. **Gói `internal/mcphost`** (tách khỏi `mcpsrv/clients.go`): mỗi app một `Host{ID, Name, Detect(), Path(), Connect(entry), Disconnect(entry), State()}`:
 

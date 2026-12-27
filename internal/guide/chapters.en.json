@@ -762,7 +762,7 @@
       },
       {
         "kind": "p",
-        "text": "**Check everything** goes through it all at once: permissions, whether screen capture returns a real picture, text reading, the AI port, connected AI apps, new version, disk space; each broken item comes with a fix. Command line: `ghosthand doctor` (add `--json` for other programs to read)."
+        "text": "**Check everything** goes through it all at once: permissions, whether screen capture returns a real picture, text reading, the AI port, connected AI apps, new version, disk space; each broken item comes with a fix. Command line: `ghosthand doctor` (add `--json` for other programs to read). For a real test: `ghosthand self-check` opens a sample button, then looks, finds and clicks it within a few seconds."
       }
     ]
   },

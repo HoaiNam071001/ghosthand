@@ -438,6 +438,14 @@ export function ScreenCaptureAllowed() {
   return window['go']['app']['App']['ScreenCaptureAllowed']();
 }
 
+export function SelfCheckPressed() {
+  return window['go']['app']['App']['SelfCheckPressed']();
+}
+
+export function SelfCheckReady() {
+  return window['go']['app']['App']['SelfCheckReady']();
+}
+
 export function SetAIPolicy(arg1) {
   return window['go']['app']['App']['SetAIPolicy'](arg1);
 }

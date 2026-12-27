@@ -2027,6 +2027,7 @@ export const vi = {
   'rs.awakeHelp': 'Máy không ngủ, màn hình không tắt cho tới khi chạy xong',
   'rs.countdown': 'Đếm ngược 3 giây trước khi chạy',
   'rs.countdown3': 'Đếm ngược 3 giây',
+  'selfchk.note': 'Ghosthand đang tự thử, xin đừng chạm chuột vài giây.',
   'sw.byClock': 'Theo giờ',
   'sw.byScreen': 'Khi thấy trên màn hình',
   'sw.text': 'Chữ',

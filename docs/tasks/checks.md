@@ -4,6 +4,11 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C3 – Tự thử nhìn, tìm, bấm (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Terminal: `/Applications/Ghosthand.app/Contents/MacOS/ghosthand self-check` → cửa sổ có một nút, chuột tự tới bấm, bốn dòng ✓; cửa sổ và chuột về chỗ cũ
+- [ ] Tắt quyền Trợ năng rồi chạy lại → báo đúng dòng *Bấm trúng nút* và cách sửa
+- [ ] Sau khi đẩy code: GitHub → Actions → *Build Windows* → job `try` xem kết quả trên Windows
+
 ## 76 C11 – Canh màn hình (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Cài đặt chạy → *Tự chạy* → *Khi thấy trên màn hình* → chữ "Có đơn mới" → *Báo cho tôi*; mở Ghi chú gõ đúng chữ đó → vài giây sau có thông báo, để yên không báo lại
 - [ ] Đổi sang *Chạy kịch bản*, xoá chữ rồi gõ lại sau 1 phút → kịch bản chạy đúng một lần

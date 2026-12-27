@@ -12,6 +12,7 @@
 //	POST /batch  batch.Request   → {batchId, names} – chạy nhiều kịch bản một lượt (61 M2, batch.go)
 //	GET  /batch  ?id=            → batch.Status (trống = lượt mới nhất)
 //	GET  /doctor                 → [doctor.Check] – tự khám (76 C2, route do App gắn)
+//	POST /self-check             → [doctor.Check] – tự thử nhìn, tìm, bấm (76 C3, route do App gắn)
 //	POST /batch/stop {batchId}   → {stopped}
 package api
 

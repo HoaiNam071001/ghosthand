@@ -315,7 +315,7 @@
     "summary": "Trạng thái từng quyền hệ điều hành, xin quyền, mở đúng mục System Settings.",
     "blocks": [
       { "kind": "p", "text": "Liệt kê quyền app cần, quyền nào kịch bản đang mở cần được đưa lên đầu. **Cấp quyền** bật hộp xin quyền của macOS; **Mở System Settings** mở đúng mục. Cấp xong quay lại app – tab tự kiểm tra lại. Chi tiết: [[chapter:quyen]]." },
-      { "kind": "p", "text": "**Kiểm tra tất cả** khám một lượt: quyền, chụp màn hình có ra hình không, đọc chữ, cổng cho AI, app AI đã nối, bản mới, ổ đĩa; mục hỏng kèm cách sửa. Dòng lệnh: `ghosthand doctor` (thêm `--json` để chương trình khác đọc)." }
+      { "kind": "p", "text": "**Kiểm tra tất cả** khám một lượt: quyền, chụp màn hình có ra hình không, đọc chữ, cổng cho AI, app AI đã nối, bản mới, ổ đĩa; mục hỏng kèm cách sửa. Dòng lệnh: `ghosthand doctor` (thêm `--json` để chương trình khác đọc). Muốn thử thật: `ghosthand self-check` mở một nút mẫu rồi tự nhìn, tìm và bấm trong vài giây." }
     ]
   },
   {

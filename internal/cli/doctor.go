@@ -37,22 +37,32 @@ func (c *Client) Doctor(asJSON bool, out, errOut io.Writer) int {
 	var cs []doctor.Check
 	if c.try() {
 		if err := c.do("GET", "/doctor", nil, &cs); err != nil {
-			fmt.Fprintf(errOut, "Lỗi: %v\n", err)
-			var ae *apiError
-			if errors.As(err, &ae) {
-				return ExitFail
-			}
-			return ExitConnect
+			return askFailed(err, errOut)
 		}
 	} else {
 		cs = offlineChecks()
 	}
+	return report(cs, asJSON, "Máy đã sẵn sàng.", out)
+}
+
+// askFailed – gọi app không được: app từ chối (1) hay không nối được (3).
+func askFailed(err error, errOut io.Writer) int {
+	fmt.Fprintf(errOut, "Lỗi: %v\n", err)
+	var ae *apiError
+	if errors.As(err, &ae) {
+		return ExitFail
+	}
+	return ExitConnect
+}
+
+// report in danh sách mục, trả mã thoát; good = câu in khi không có gì phải xem.
+func report(cs []doctor.Check, asJSON bool, good string, out io.Writer) int {
 	if asJSON {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(cs)
 	} else {
-		printChecks(out, cs)
+		printChecks(out, cs, good)
 	}
 	if doctor.Failed(cs) {
 		return ExitFail
@@ -77,7 +87,7 @@ func systemHosts() ([]mcphost.Info, error) {
 
 var stateMark = map[doctor.State]string{doctor.OK: "✓", doctor.Warn: "!", doctor.Fail: "✗", doctor.Skip: "–"}
 
-func printChecks(out io.Writer, cs []doctor.Check) {
+func printChecks(out io.Writer, cs []doctor.Check, good string) {
 	bad := 0
 	for _, c := range cs {
 		fmt.Fprintf(out, "%s %s", stateMark[c.State], c.Name)
@@ -93,7 +103,7 @@ func printChecks(out io.Writer, cs []doctor.Check) {
 		}
 	}
 	if bad == 0 {
-		fmt.Fprintln(out, "\nMáy đã sẵn sàng.")
+		fmt.Fprintf(out, "\n%s\n", good)
 		return
 	}
 	fmt.Fprintf(out, "\n%d mục cần xem.\n", bad)

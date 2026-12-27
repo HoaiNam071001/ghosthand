@@ -238,6 +238,10 @@ export function ScreenBounds():Promise<model.Rect>;
 
 export function ScreenCaptureAllowed():Promise<boolean>;
 
+export function SelfCheckPressed():Promise<void>;
+
+export function SelfCheckReady():Promise<void>;
+
 export function SetAIPolicy(arg1:policy.Rules):Promise<policy.Rules>;
 
 export function SetAISettings(arg1:store.AISettings):Promise<store.AISettings>;

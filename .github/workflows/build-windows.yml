@@ -44,3 +44,32 @@ jobs:
           name: ghosthand-windows-${{ github.sha }}
           path: build/bin/ghosthand.exe
           retention-days: 30
+
+  # Chạy exe vừa build trên Windows thật: tự khám + tự thử nhìn, tìm, bấm (bước 76 C3). Chưa chặn build khi hỏng – máy GitHub
+  # không phải máy người dùng; xem kết quả trong log của job.
+  try:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghosthand-windows-${{ github.sha }}
+      - name: Mở app
+        shell: pwsh
+        run: |
+          Start-Process .\ghosthand.exe
+          Start-Sleep -Seconds 15
+      - name: Tự khám
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Start-Process .\ghosthand.exe -ArgumentList doctor -NoNewWindow -Wait -RedirectStandardOutput doctor.txt
+          Get-Content doctor.txt -Encoding utf8
+      - name: Tự thử nhìn, tìm, bấm
+        shell: pwsh
+        run: |
+          $p = Start-Process .\ghosthand.exe -ArgumentList self-check -NoNewWindow -Wait -PassThru -RedirectStandardOutput self.txt -RedirectStandardError self.err
+          Get-Content self.txt, self.err -Encoding utf8
+          exit $p.ExitCode

@@ -395,3 +395,4 @@
 - 2026-12-27: 76 C10 – app khác treo không kéo Ghosthand treo theo (`lane.go`, hỏi cửa sổ trước khi đọc UIA). Sửa kèm: hạn chờ AX trên macOS chưa áp cho phần tử con. Test luồng kẹt OK, vet Windows sạch; chưa thử với app treo thật ở cả hai hệ.
 - 2026-12-27: 76 C6, C9 – *Lịch sử chạy → AI đã làm*: nhật ký chung mọi lượt AI theo ngày, ảnh trước / sau có chấm đỏ, lúc xin phép / nhường / dừng; không ghi chữ đã gõ. Test Go + TS OK, xem `#demo-runtree?view=ai` sáng / tối; chưa chạy với AI thật. Dừng ở đây theo yêu cầu, phát hành v1.6.0.
 - 2026-12-27: 76 C11 – canh màn hình: hộp *Tự chạy* thêm *Khi thấy trên màn hình* (chữ / cửa sổ / node chờ) → báo hoặc chạy. Test nhịp, ảnh không đổi, mất / hiện lại OK; chưa canh trên màn hình thật.
+- 2026-12-27: 76 C3 – `ghosthand self-check` (`internal/selfcheck`): cửa sổ mẫu, nhìn – tìm – bấm bằng thiết bị thật, nút tự báo đã nhận cú bấm; thêm job `try` chạy trên Windows của GitHub. Test giả OK; chưa chạy trên màn hình thật.

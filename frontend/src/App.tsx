@@ -14,6 +14,8 @@ import DemoData from './screens/DemoData';
 import DemoRunTree from './screens/DemoRunTree';
 import DemoPolicy from './screens/DemoPolicy';
 import DemoSync from './screens/DemoSync';
+import SelfCheckScreen from './screens/SelfCheckScreen';
+import './selfCheckStore';
 
 // Chọn màn theo hash URL (#preview, #overlay, #minibar, #demo, #demo-overlay, #demo-minibar, #demo-flow, #demo-illus, #demo-guide, #demo-mcp, #demo-data, #demo-runtree, #demo-sync, #demo-policy). setWindowMode() (windowMode.ts) đổi
 // kích thước cửa sổ bên Go rồi đổi hash; trên trình duyệt đổi hash tay để xem từng màn.
@@ -22,6 +24,7 @@ const screens: Record<string, ComponentType> = {
     preview: PreviewScreen,
     overlay: OverlayScreen,
     minibar: MiniBar,
+    selfcheck: SelfCheckScreen, // `ghosthand self-check` (76 C3)
     // giao diện đầy đủ với dữ liệu mẫu, kể cả tính năng chưa có logic (bước 27b)
     demo: DemoScreen,
     'demo-overlay': DemoOverlay,

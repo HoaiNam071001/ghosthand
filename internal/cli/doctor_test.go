@@ -15,7 +15,7 @@ import (
 func TestDoctorCommand(t *testing.T) {
 	checks := []doctor.Check{{ID: "ocr", Name: "Đọc chữ", State: doctor.OK}, {ID: "capture", Name: "Chụp màn hình", State: doctor.Fail, Msg: "đen", Fix: "bật quyền"}}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/doctor" {
+		if r.URL.Path == "/doctor" || r.URL.Path == "/self-check" && r.Method == "POST" {
 			_ = json.NewEncoder(w).Encode(checks)
 		}
 	}))
@@ -30,6 +30,10 @@ func TestDoctorCommand(t *testing.T) {
 		t.Errorf("có mục hỏng: %d\n%s%s", code, &out, &errOut)
 	}
 	checks = checks[:1]
+	out.Reset()
+	if code := Main([]string{"self-check"}, c, &out, &errOut); code != ExitOK || !strings.Contains(out.String(), "Nhìn, tìm, bấm đều chạy") {
+		t.Errorf("self-check: %d %s", code, &out)
+	}
 	out.Reset()
 	if code := Main([]string{"doctor", "--json"}, c, &out, &errOut); code != ExitOK || !json.Valid(out.Bytes()) {
 		t.Errorf("--json: %d %s", code, &out)

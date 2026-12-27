@@ -148,6 +148,7 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 | Đồng bộ cloud (bước 54, `syncapi.go` `syncrun.go` `syncauto.go` `syncgate.go`) | `SyncStatus`, `SyncLogin`, `SyncLogout`, `SyncNow`, `SyncMCPPresets`, `CheckSyncMCP(mapping)` (nơi đồng bộ: Drive hoặc MCP server – `syncremote.go`), `GetSyncSettings`, `SetSyncSettings`, `SetSyncPassphrase(pass, rotate)`, `ClearSyncPassphrase`, `AnswerSyncConflict` (cấu hình `store.SyncSettings` trong `Settings.Sync` – riêng máy; token Google + cụm mật khẩu trong keychain, salt ở `cloud-secrets-salt`, trạng thái `cloud-state.json`; `runSync` dựng `cloud.Syncer` từ `cloud.Multi` = `Library` + `SettingsLocal` + `SecretsLocal`; lượt tự động không hỏi xung đột; **không có tool MCP nào** bật / đăng nhập / giải bí mật, chỉ `sync_status` chỉ đọc – `mcpsrv/tools_sync.go`) |
 | MCP cho AI (bước 31, `mcpapi.go`) | `SetMCPSettings`, `MCPLog` (lệnh AI gần đây), `MCPTools`, `MCPSeenClients` |
 | Tự khám (bước 76, `doctorapi.go`) | `Doctor` (nút *Kiểm tra tất cả*; cùng danh sách ở `GET /doctor` cho `ghosthand doctor`, phần hỏng ở `check_permissions`) |
+| Tự thử nhìn, tìm, bấm (bước 76, `selfcheckapi.go`) | `SelfCheckReady`, `SelfCheckPressed` (màn thử báo lại); chạy bằng `POST /self-check` ← `ghosthand self-check` |
 | Nhật ký app (bước 76, `logapi.go`) | `OpenLogFolder` (thư mục `logs/`); `ExportRunBundle(…, withLog)` kèm nhật ký vào gói lỗi |
 | Dòng thời gian của AI (bước 76, `ailogapi.go`) | `AILogDays`, `AILogEvents(day)`, `AILogImage(day, name)`, `ClearAILog` |
 | Nối app AI (bước 76, `mcphostapi.go`) | `MCPHosts` (app AI trên máy + trạng thái), `ConnectMCPHost(id, replace)`, `DisconnectMCPHost(id)`, `MCPClients` (cấu hình mẫu để dán tay) |
@@ -176,6 +177,7 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 | `run:ask` / `run:ask-done` | `UserAsk{id, ref, message, items?, input?, timeoutMs?, kind?…}` / `id` | userAsk.ts → `ask/AskView` (thẻ hỏi `AskCard`, thẻ duyệt `ApproveCard`) dưới thanh mini (cửa sổ nở cao – `askBar`) hoặc `UserAskDialog` ở màn chính |
 | `ai:ask` / `ai:ask-timeout` | `AIAsk{id, script, path, steps, from?, stopAt?, nodes?, resume?}` / `id` | aiAsk.ts → AIRunDialog (AI muốn chạy – mức Hỏi) |
 | `run:state` | `session.Activity{doing: countdown \| acting \| waiting \| paused \| done \| failed \| stopped, runId, source, script, waitKind?, what?, leftS?, pausedBy?, resumeInS?}` – phát khi đổi loại (58 D1) | API SSE (frontend không nghe – thanh mini tính từ `engine:progress`, `flow/runState.ts`); `Manager.OnActivity` → viền `App.showBorder` |
+| `selfcheck:show` / `selfcheck:close` | `Target {label, done, x, y}` / chế độ cửa sổ cũ | selfCheckStore |
 | `schedule:changed` / `schedule:error` | – / `{path, error}` | scheduleStore |
 
 ## 6. Muốn làm X → sửa ở đâu
@@ -316,6 +318,8 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 Dòng thời gian của AI (76 C6): `session/timeline.go` đổi kết quả node + việc đang làm thành `model.RunEvent` → `store/ailog.go` ghi `ai-log/<ngày>.jsonl` trên goroutine riêng (7 ngày); ảnh quanh chỗ bấm từ `engine/pressclip.go`. Giao diện: `flow/aiLog.ts` (gom lượt, chữ) → `components/runs/AiTimeline.tsx` → `AiLogView.tsx` (nối Go). Không ghi chữ đã gõ.
 
 `internal/applog` – nhật ký app (76 C8): `applog.go` (`Start` chuyển gói `log` chuẩn sang `logs/ghosthand.log` 2 MB × 3, vết sập ở `crash.log`), `redact.go` (che khoá, mật khẩu, thư mục nhà ở mọi dòng). Muốn ghi thêm thì `log.Printf`; không ghi tên kịch bản, chữ trên màn hình.
+
+`internal/selfcheck` – tự thử nhìn, tìm, bấm (76 C3): `Run` (bốn dòng kết quả, kịch bản mẫu, chỗ nút ngẫu nhiên); nối thiết bị + cửa sổ ở `app/selfcheckapi.go`, màn thử `screens/SelfCheckScreen.tsx`, lệnh `cli/selfcheck.go`.
 
 `internal/doctor` – tự khám (76 C1): `doctor.go` (`Run`: mỗi mục trần 3 s, mục đụng màn hình chạy lần lượt), `screen.go` (quyền, chụp ra đen, đọc chữ mẫu `sample.png`, đọc cây), `system.go` (môi trường, cổng, app AI, bản mới, ổ đĩa), `os_windows.go` / `os_other.go`. Lệnh `ghosthand doctor` ở `internal/cli/doctor.go`.
 

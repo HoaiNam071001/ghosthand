@@ -2029,6 +2029,7 @@ export const en: Record<MsgKey, string> = {
   'rs.awakeHelp': 'The machine does not sleep and the display stays on until the run ends',
   'rs.countdown': '3-second countdown before running',
   'rs.countdown3': '3-second countdown',
+  'selfchk.note': 'Ghosthand is testing itself. Please do not touch the mouse for a few seconds.',
   'sw.byClock': 'At a time',
   'sw.byScreen': 'When seen on screen',
   'sw.text': 'Text',
