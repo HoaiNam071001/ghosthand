@@ -9,6 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"ghosthand/internal/aiview"
 	"ghosthand/internal/model"
 	"ghosthand/internal/vision"
 )
@@ -63,6 +64,9 @@ func (s *Server) area(in areaIn) (model.Rect, error) {
 		case 0:
 			return model.Rect{}, fmt.Errorf("không thấy cửa sổ đang hiện nào khớp %q – describe_screen để xem danh sách", in.Window)
 		case 1:
+			if best[0].Title == aiview.HiddenTitle {
+				return model.Rect{}, &aiview.HiddenErr{App: best[0].App}
+			}
 			return best[0].Box, nil
 		}
 		return model.Rect{}, fmt.Errorf("%d cửa sổ khớp %q, gửi window: \"#id\" để chọn: %s", len(best), in.Window, model.WindowList(best, 5))

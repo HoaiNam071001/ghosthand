@@ -7,6 +7,7 @@ import (
 	"ghosthand/internal/humanize"
 	"ghosthand/internal/launch"
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 	"ghosthand/internal/script"
 )
 
@@ -21,7 +22,7 @@ const scrollGapMs = 30
 // click bấm tại chỗ chuột đang đứng; giống người thì nhấn giữ ClickHold rồi nhả (double click giữ cách của hệ điều hành
 // – tự gửi 2 lần nhấn / nhả không được nhận là double click trên macOS).
 func (e *Engine) click(ctx context.Context, button string, double bool) error {
-	if err := e.checkTarget(ctx); err != nil { // trước khi đưa cửa sổ dưới chuột lên – cửa sổ chen ngang thì đừng focus nó
+	if err := e.checkPressApp(ctx); err != nil { // trước khi đưa cửa sổ dưới chuột lên – cửa sổ chen ngang thì đừng focus nó
 		return err
 	}
 	if err := e.focusUnderCursor(ctx); err != nil {
@@ -79,6 +80,9 @@ func (e *Engine) runStep(ctx context.Context, s model.Step, wait int) (map[strin
 		return nil, err
 	}
 	if err := e.useWindowFrame(ctx, s); err != nil {
+		return nil, err
+	}
+	if err := e.guardStep(ctx, s); err != nil {
 		return nil, err
 	}
 	switch s.Type {
@@ -236,8 +240,14 @@ func (e *Engine) doStep(ctx context.Context, s model.Step) error {
 	case model.StepWait:
 		// chỉ chờ DelayAfter
 	case model.StepText:
+		if err := e.guardKeys(ctx, policy.Text, nil, nil, s.Text, false); err != nil {
+			return err
+		}
 		return e.typeText(ctx, s.Text, s.TypeMode)
 	case model.StepKey:
+		if err := e.guardKeys(ctx, policy.Key, s.Modifiers, s.Keys, "", false); err != nil {
+			return err
+		}
 		return e.pressKeys(ctx, s)
 	case model.StepScroll:
 		if len(s.Points) > 0 {
@@ -248,9 +258,9 @@ func (e *Engine) doStep(ctx context.Context, s model.Step) error {
 			if err := e.move(ctx, x, y, 0); err != nil {
 				return err
 			}
-			if err := e.checkTarget(ctx); err != nil {
-				return err
-			}
+		}
+		if err := e.checkWheel(ctx, len(s.Points) > 0); err != nil {
+			return err
 		}
 		return e.wheel(ctx, s.Direction, s.Amount)
 	case model.StepOpen:
@@ -322,7 +332,7 @@ func (e *Engine) drag(ctx context.Context, s model.Step, pt func(int) (int, int,
 	if err := e.checkCorner(bx, by); err != nil {
 		return err
 	}
-	e.target.fixed = true
+	e.target.fixed, e.guard.path = true, []model.Point{{X: bx, Y: by}}
 	if err := e.move(ctx, ax, ay, 0); err != nil {
 		return err
 	}

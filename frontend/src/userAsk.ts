@@ -5,7 +5,12 @@ import { AnswerAsk } from '../wailsjs/go/app/App';
 import { EventsOn } from '../wailsjs/runtime/runtime';
 import { inWails } from './windowMode';
 
-export type UserAsk = { id: string; ref: string; message: string; items?: string[]; input?: boolean; timeoutMs?: number; kind?: 'handoff'; app?: string };
+// Trường của engine.AskQuestion. kind: handoff = AI nhờ tự nhập mật khẩu (68), approve = AI xin phép trước một thao tác (70, ApproveCard).
+export type UserAsk = {
+  id: string; ref: string; message: string; items?: string[]; input?: boolean; timeoutMs?: number; kind?: 'handoff' | 'approve'; app?: string;
+  class?: string; rule?: string; risky?: boolean; secret?: boolean; label?: string; window?: string; host?: string; chars?: number; shot?: string; preview?: string; canRemember?: boolean;
+};
+export type AskReply = 'approve' | 'deny' | 'always';
 
 let ask: UserAsk | null = null;
 const listeners = new Set<() => void>();
@@ -19,9 +24,13 @@ if (inWails) {
   EventsOn('run:ask-done', (id: string) => ask?.id === id && set(null));
 }
 
-export function answerAsk(approve: boolean, text: string) {
-  if (ask) void AnswerAsk(ask.id, approve ? 'approve' : 'deny', text);
-  set(null);
+/** false = không nhận: thẻ duyệt phải do chuột / phím thật bấm (app.AnswerAsk) – thẻ còn mở. */
+export async function answerAsk(reply: AskReply, text = ''): Promise<boolean> {
+  const cur = ask;
+  if (!cur) return true;
+  const ok = await AnswerAsk(cur.id, reply, text);
+  if (ok && ask === cur) set(null);
+  return ok;
 }
 
 export const useUserAsk = () => useSyncExternalStore((l) => {

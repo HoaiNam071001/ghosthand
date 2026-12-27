@@ -124,7 +124,7 @@ func (e *Engine) checkTarget(ctx context.Context) error {
 	for try := 0; ; try++ {
 		got, err := t.probe.Hit(e.last.X, e.last.Y)
 		if err != nil {
-			t.unknown = true // không hỏi được thì bấm như cũ
+			t.unknown, t.hit = true, nil // không hỏi được thì bấm như cũ
 			return nil
 		}
 		if got.Elevated {

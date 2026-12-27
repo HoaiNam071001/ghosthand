@@ -30,6 +30,7 @@ export function runTitle(p: Progress, waitedMs: number, now: number): string {
   if (w.kind === 'time') return tr('rst.time', { t: fmtCountdown(left) });
   if (w.kind === 'ask') return `${tr('rst.ask')}${w.timeoutMs > 0 ? tr('rst.askLeft', { s: secs(left) }) : ''}`; // Hỏi người dùng – 0 = chờ mãi
   if (w.kind === 'handoff') return `${tr('rst.handoff')}${tr('rst.askLeft', { s: secs(left) })}`; // AI tới ô mật khẩu (68)
+  if (w.kind === 'approve') return `${tr('rst.approve')}${tr('rst.askLeft', { s: secs(left) })}`; // AI xin phép trước một thao tác (70)
   if (w.kind === 'power') return tr('rst.power', { s: secs(left) });
   const head = [tr('rst.waiting'), WAIT_WHAT[w.kind] && tr(WAIT_WHAT[w.kind]), w.what && `"${w.what}"`].filter(Boolean).join(' ');
   return tr('rst.left', { head, s: secs(left) });

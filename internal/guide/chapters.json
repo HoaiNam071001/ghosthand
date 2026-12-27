@@ -301,6 +301,7 @@
     "blocks": [
       { "kind": "p", "text": "Thêm bí mật (tên + giá trị) rồi dùng trong ô chữ bằng `{{secret.<tên>}}`. Giá trị không nằm trong file kịch bản – gửi kịch bản cho người khác không lộ mật khẩu – và mọi nhật ký / output / AI chỉ thấy `••••`." },
       { "kind": "p", "text": "**AI không gõ vào ô mật khẩu.** Khi AI đang chạy mà tới một ô mật khẩu, app dừng gõ và hiện thẻ *AI đang nhờ bạn*: bạn tự nhập vào ô đó rồi bấm **Xong** để AI làm tiếp, hoặc **Bỏ qua** để node báo lỗi. Trong lúc bạn nhập, AI không xem được màn hình; ảnh AI nhận cũng tô đen ô mật khẩu. Ngoại lệ: kịch bản đã lưu mà bạn đã đồng ý cho AI chạy, node có ô chữ chỉ gồm đúng một `{{secret.<tên>}}` thì vẫn tự điền – AI không thấy giá trị. Kịch bản bạn tự bấm Chạy hoặc hẹn giờ không đổi gì." },
+      { "kind": "p", "text": "**AI xin phép trước việc khó hoàn tác** (gửi, thanh toán, xoá…), và không đụng tới app / trang bạn đã cấm. Đặt ở [[chapter:settings-policy]]." },
       { "kind": "sample", "sample": "bi-mat", "text": "Mẫu dùng bí mật để đăng nhập." }
     ]
   },
@@ -335,6 +336,19 @@
     "summary": "Bật MCP, mức chạy của AI, tool, lệnh AI gần đây.",
     "blocks": [
       { "kind": "p", "text": "Công tắc MCP, mức chạy của AI, chọn tool cho từng loại AI, cấu hình mẫu cho Claude Desktop và nhật ký các lệnh AI vừa gọi. *Gửi ảnh màn hình cho AI*: tắt khi AI bạn dùng không xem được ảnh – app bỏ mọi ảnh (chụp màn hình, ảnh lúc node lỗi) khỏi kết quả gửi AI, AI đọc màn hình bằng chữ, đỡ tốn token. Cách dùng: [[chapter:ai-mcp]]." }
+    ]
+  },
+  {
+    "id": "settings-policy",
+    "group": "Cài đặt",
+    "title": "Giới hạn AI",
+    "summary": "App, trang, việc AI không được làm hoặc phải hỏi bạn trước.",
+    "blocks": [
+      { "kind": "p", "text": "Đặt một lần: AI không được đụng app nào, không được nhìn app nào, mở trang nào, việc nào phải hỏi bạn. Áp ngay trước mỗi thao tác của mọi lượt chạy do AI gọi; đang chạy mà đổi luật thì có hiệu lực từ thao tác kế tiếp. Kịch bản bạn tự chạy, hẹn giờ hay chạy bằng dòng lệnh thì không bị giới hạn. AI không đọc và không sửa được các luật này." },
+      { "kind": "p", "text": "**Hỏi trước việc khó hoàn tác** (bật sẵn): khi AI sắp bấm nút như Gửi, Thanh toán, Xoá, hoặc bấm phím gửi / xoá, thanh mini hiện thẻ *AI xin phép* kèm ảnh chỗ sắp bấm. **Cho lần này**, **Luôn cho ở kịch bản này** (đúng việc đó, tới khi đóng Ghosthand) hoặc **Không**. Phải bấm bằng chuột / bàn phím thật của máy này. 90 giây không ai trả lời thì node báo `approval_timeout`, không làm gì. Bạn cho phép xong mà màn hình đã đổi thì app cũng không bấm." },
+      { "kind": "p", "text": "**Ứng dụng**: *AI không được thao tác* – bấm, gõ, kéo, mở đều bị chặn, node báo `policy_denied`. *AI không được nhìn thấy* – cửa sổ bị tô đen trong ảnh, không đọc được chữ hay phần tử, tiêu đề hiện là “(ẩn)”; không nhìn thấy thì cũng không bấm được. *AI chỉ được dùng* – có ít nhất một app thì mọi app khác bị chặn. Nút **Ẩn app riêng tư** thêm sẵn trình quản lý mật khẩu và app nhắn tin có trên máy." },
+      { "kind": "p", "text": "**Trang web**: ghi tên miền như `bank.vn`, gồm cả trang con. **Loại thao tác**: mỗi loại chọn *Cho*, *Hỏi* hoặc *Cấm*. Cấm luôn thắng Hỏi." },
+      { "kind": "warn", "text": "Đây là lưới đỡ, không phải tường. Nút chỉ có hình, không có chữ thì app không nhận ra là nút Gửi hay Xoá; phím Enter đơn cũng không bị hỏi. Trang đang mở chỉ đọc được ở Chrome, Edge, Brave, Cốc Cốc. Thông báo hệ thống của app bị ẩn vẫn có thể lọt vào ảnh. Việc thật sự không muốn AI đụng tới thì để mức AI là *Chỉ soạn* hoặc *Hỏi trước khi chạy*." }
     ]
   },
   {

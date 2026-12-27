@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
+
+	"ghosthand/internal/policy"
 )
 
 // Cấu hình app (không thuộc kịch bản), lưu ở os.UserConfigDir()/ghosthand/settings.json.
@@ -35,6 +37,8 @@ type Settings struct {
 	Sync SyncSettings `json:"sync"`
 	// Web – trình duyệt cho node web (bước 62, websettings.go). Riêng từng máy.
 	Web WebSettings `json:"web"`
+	// AIPolicy – app / trang AI không được đụng, việc phải hỏi (70, aipolicy.go). Riêng từng máy.
+	AIPolicy policy.Rules `json:"aiPolicy"`
 }
 
 // MCPSettings – cho AI kết nối qua MCP (bước 31): bật mặc định; route /mcp chạy trên cùng cổng API local.

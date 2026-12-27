@@ -11,6 +11,7 @@ import (
 	"ghosthand/internal/device/devicetest"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 )
 
 // handoverRig – lượt chạy với cảm biến giả: send bơm sự kiện vật lý, lost = cảm biến chết.
@@ -277,6 +278,55 @@ func TestHandoffKeysDoNotYield(t *testing.T) {
 	}
 	if slices.ContainsFunc(h.in.Lines(), func(l string) bool { return strings.HasPrefix(l, "type") }) {
 		t.Errorf("đã gõ vào ô mật khẩu: %v", h.in.Lines())
+	}
+}
+
+// AI xin phép trước một việc (70): bấm trả lời thẻ không tính là chen tay, và app biết câu trả lời có do tay người hay không.
+func TestApprovePressDoesNotYield(t *testing.T) {
+	h := newHandoverRig(t, 0)
+	h.m.deps.Policy = func() policy.Rules { return policy.Rules{Ask: []policy.Class{policy.Clipboard}} }
+	asked, done := make(chan engine.AskQuestion, 1), make(chan struct{})
+	h.m.deps.Ask = func(ctx context.Context, q engine.AskQuestion) (engine.AskAnswer, error) {
+		asked <- q
+		select {
+		case <-done:
+		case <-ctx.Done():
+		}
+		return engine.AskAnswer{Answer: model.PortDeny}, ctx.Err()
+	}
+	if _, known := h.m.PressedByHand(time.Second); known {
+		t.Error("chưa chạy mà đã có cảm biến")
+	}
+	id, err := h.m.Start(stepScript(model.Step{Type: model.StepClipboard, ClipOp: model.ClipWrite, Text: "abc"}), nil, Options{Source: SourceAI, ApproveKey: "k"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case q := <-asked:
+		if q.Kind != engine.AskApprove || q.Class != string(policy.Clipboard) || !strings.HasPrefix(q.Key, "k") {
+			t.Errorf("câu hỏi %+v", q)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("không xin phép")
+	}
+	h.send(device.PhysMove)
+	if yes, known := h.m.PressedByHand(time.Second); yes || !known {
+		t.Errorf("mới dời chuột: bấm %v, có cảm biến %v", yes, known)
+	}
+	h.send(device.PhysButton)
+	h.send(device.PhysMove)
+	if yes, _ := h.m.PressedByHand(time.Second); !yes {
+		t.Error("đã bấm mà không ghi nhận")
+	}
+	st, _ := h.m.Status(id)
+	if a := ActivityOf(st, time.Now()); a.Doing != DoingApproving || st.Progress.Paused {
+		t.Errorf("đang chờ duyệt mà trạng thái %+v, tạm dừng %v", a, st.Progress.Paused)
+	}
+	close(done)
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	if st, _ := h.m.Wait(ctx, id); st.State != StateFail || !strings.Contains(st.Error, "không cho") {
+		t.Fatalf("%+v", st)
 	}
 }
 

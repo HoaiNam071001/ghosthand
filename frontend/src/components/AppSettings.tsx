@@ -1,14 +1,14 @@
 // Trang Cài đặt trong trang Tệp (bước 63; trước là hộp thoại mở bằng bánh răng): menu dọc ít mục (settings/SettingsNav), mục gom nhiều phần thì có tab ngang.
 // Các phần: Lưu trữ – thư mục kịch bản / ảnh (bước 41, settings/StorageSettings), Màn hình – cạnh đặt thanh overlay (bước 49) + viền lúc đang chạy (58 D5, settings/OverlaySettings), Trình duyệt – Chrome của app / Wisp cho node web (bước 62, settings/WebBrowserSettings),
-// Bí mật – kho mật khẩu / token (bước 43 S10, settings/SecretsSettings), Quyền – quyền hệ điều hành (bước 48, settings/PermSettings), API – dòng lệnh + API local (bước 22, settings/ApiSettings), AI qua MCP (bước 31, settings/McpSettings), MCP server – server ngoài node Gọi tool MCP dùng (bước 55, settings/McpServersSettings), Đồng bộ – Google Drive (bước 54, settings/SyncSettings), Giới thiệu – phiên bản + kiểm tra bản mới (settings/AboutSettings).
+// Bí mật – kho mật khẩu / token (bước 43 S10, settings/SecretsSettings), Quyền – quyền hệ điều hành (bước 48, settings/PermSettings), API – dòng lệnh + API local (bước 22, settings/ApiSettings), AI qua MCP (bước 31, settings/McpSettings), Giới hạn AI – app / trang / việc AI không được làm (bước 70, settings/AiPolicySettings), MCP server – server ngoài node Gọi tool MCP dùng (bước 55, settings/McpServersSettings), Đồng bộ – Google Drive (bước 54, settings/SyncSettings), Giới thiệu – phiên bản + kiểm tra bản mới (settings/AboutSettings).
 // Mở ở tab nào / mục nào: shellStore (openSettings trong settingsNav.ts).
 import { tr } from '../i18n/lang';
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import {
-  GetSettings, OpenFolder, PickFolder, SetAPISettings, SetMCPSettings, SetOverlaySettings, SetStorageSettings, SetWebSettings, StorageDefaults, WispStatus,
+  GetSettings, OpenFolder, PickFolder, SetAIPolicy, SetAPISettings, SetMCPSettings, SetOverlaySettings, SetStorageSettings, SetWebSettings, StorageDefaults, WispStatus,
 } from '../../wailsjs/go/app/App';
-import { store, wisp } from '../../wailsjs/go/models';
+import { policy, store, wisp } from '../../wailsjs/go/models';
 import { errorText } from '../engineStore';
 import { needs } from '../flow/perms';
 import { setSettingsTab, useShell } from '../shellStore';
@@ -16,6 +16,7 @@ import { openPermSettings, refreshPerms, requestPerm, usePerms } from '../store/
 import { useScript } from '../store/editor';
 import { checkUpdate, installUpdate, loadVersion, openReleasePage, useUpdate } from '../store/updateStore';
 import AboutSettings from './settings/AboutSettings';
+import AiPolicySettings from './settings/AiPolicySettings';
 import ApiSettings from './settings/ApiSettings';
 import AskAISettings from './settings/AskAISettings';
 import McpServersSettings from './settings/McpServersSettings';
@@ -70,6 +71,15 @@ export default function AppSettings() {
     setSettings(store.Settings.createFrom({ ...settings, mcp }));
     SetMCPSettings(mcp).then(() => setError('')).catch((e) => setError(errorText(e)));
   };
+  const savePolicy = (patch: Partial<policy.Rules>) => {
+    if (!settings) return;
+    const put = (aiPolicy: policy.Rules) => setSettings((s) => s && store.Settings.createFrom({ ...s, aiPolicy }));
+    const old = policy.Rules.createFrom(settings.aiPolicy ?? {});
+    const next = policy.Rules.createFrom({ ...settings.aiPolicy, ...patch });
+    put(next);
+    // không lưu được thì trả lại luật cũ – đừng để người dùng tưởng đã chặn
+    SetAIPolicy(next).then((saved) => { put(saved); setError(''); }).catch((e) => { put(old); setError(errorText(e)); });
+  };
   const saveOverlay = (patch: Partial<store.OverlaySettings>) => {
     if (!settings) return;
     const overlay = store.OverlaySettings.createFrom({ ...settings.overlay, ...patch });
@@ -103,6 +113,7 @@ export default function AppSettings() {
         onRefresh={refreshPerms} onRequest={requestPerm} onOpen={openPermSettings} />;
       case 'api': return <ApiSettings api={settings!.api} onChange={saveApi} />;
       case 'mcp': return <McpSettings mcp={settings!.mcp} onChange={saveMcp} />;
+      case 'policy': return <AiPolicySettings rules={settings!.aiPolicy ?? {}} onChange={savePolicy} onError={setError} />;
       case 'askai': return <AskAISettings onError={setError} />;
       case 'servers': return <McpServersSettings onError={setError} />;
       case 'sync': return <SyncSettings />;

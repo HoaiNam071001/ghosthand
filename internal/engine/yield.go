@@ -74,7 +74,7 @@ func (e *Engine) heldSleep(ctx context.Context, ms int) error {
 }
 
 // ready – gọi ngay trước khi nhấn chuột: đang tạm dừng thì chờ; chuột không còn ở chỗ vừa đặt (người dùng dời trong lúc
-// chờ, hoặc chạm vào đúng lúc này) thì nhường rồi đưa chuột về lại, không bấm vào chỗ khác. Cuối cùng kiểm tra đích (69).
+// chờ, hoặc chạm vào đúng lúc này) thì nhường rồi đưa chuột về lại, không bấm vào chỗ khác. Cuối cùng kiểm tra đích (69) và luật AI (70).
 func (e *Engine) ready(ctx context.Context) error {
 	for range 5 {
 		waited := e.gate.paused()
@@ -82,7 +82,11 @@ func (e *Engine) ready(ctx context.Context) error {
 			return err
 		}
 		if !e.strayed() || !waited && e.yield == nil {
-			return e.checkTarget(ctx)
+			asked, err := e.checkPress(ctx)
+			if err != nil || !asked {
+				return err
+			}
+			continue // vừa chờ người dùng duyệt: chuột có thể bị dời – xét lại (việc đã duyệt không hỏi nữa)
 		}
 		if !waited {
 			e.yield(device.TouchMouse)

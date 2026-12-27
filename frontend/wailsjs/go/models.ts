@@ -333,6 +333,16 @@ export namespace engine {
 	    timeoutMs?: number;
 	    kind?: string;
 	    app?: string;
+	    class?: string;
+	    rule?: string;
+	    risky?: boolean;
+	    secret?: boolean;
+	    label?: string;
+	    window?: string;
+	    host?: string;
+	    chars?: number;
+	    shot?: string;
+	    preview?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new AskQuestion(source);
@@ -347,6 +357,16 @@ export namespace engine {
 	        this.timeoutMs = source["timeoutMs"];
 	        this.kind = source["kind"];
 	        this.app = source["app"];
+	        this.class = source["class"];
+	        this.rule = source["rule"];
+	        this.risky = source["risky"];
+	        this.secret = source["secret"];
+	        this.label = source["label"];
+	        this.window = source["window"];
+	        this.host = source["host"];
+	        this.chars = source["chars"];
+	        this.shot = source["shot"];
+	        this.preview = source["preview"];
 	    }
 	}
 	export class CondPart {
@@ -2265,6 +2285,69 @@ export namespace perm {
 
 }
 
+export namespace policy {
+	
+	export class App {
+	    id?: string;
+	    name: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new App(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	    }
+	}
+	export class Rules {
+	    denyApps?: App[];
+	    onlyApps?: App[];
+	    hideApps?: App[];
+	    denyHosts?: string[];
+	    onlyHosts?: string[];
+	    deny?: string[];
+	    ask?: string[];
+	    skipRisky?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Rules(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.denyApps = this.convertValues(source["denyApps"], App);
+	        this.onlyApps = this.convertValues(source["onlyApps"], App);
+	        this.hideApps = this.convertValues(source["hideApps"], App);
+	        this.denyHosts = source["denyHosts"];
+	        this.onlyHosts = source["onlyHosts"];
+	        this.deny = source["deny"];
+	        this.ask = source["ask"];
+	        this.skipRisky = source["skipRisky"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace procinfo {
 	
 	export class Group {
@@ -2823,6 +2906,7 @@ export namespace store {
 	    mcpServers?: MCPServer[];
 	    sync: SyncSettings;
 	    web: WebSettings;
+	    aiPolicy: policy.Rules;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -2841,6 +2925,7 @@ export namespace store {
 	        this.mcpServers = this.convertValues(source["mcpServers"], MCPServer);
 	        this.sync = this.convertValues(source["sync"], SyncSettings);
 	        this.web = this.convertValues(source["web"], WebSettings);
+	        this.aiPolicy = this.convertValues(source["aiPolicy"], policy.Rules);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

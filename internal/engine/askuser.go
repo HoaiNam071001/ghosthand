@@ -21,7 +21,25 @@ type AskQuestion struct {
 	Input     bool     `json:"input,omitempty"`     // có ô nhập chữ
 	TimeoutMs int      `json:"timeoutMs,omitempty"` // 0 = không giới hạn
 	Kind      string   `json:"kind,omitempty"`      // "" = node Hỏi người dùng; AskHandoff = nhờ tự nhập mật khẩu (entryguard.go)
-	App       string   `json:"app,omitempty"`       // AskHandoff: app có ô mật khẩu
+	App       string   `json:"app,omitempty"`       // AskHandoff: app có ô mật khẩu; AskApprove: app sắp thao tác
+	// AskApprove (policyguard.go): việc AI sắp làm. Shot (data URL quanh chỗ bấm) và Preview (chữ sắp gõ) chỉ cho thẻ duyệt.
+	Class   string `json:"class,omitempty"` // policy.Class
+	Rule    string `json:"rule,omitempty"`
+	Risky   bool   `json:"risky,omitempty"`  // hỏi vì hậu quả lớn (không phải vì người dùng đặt luôn hỏi loại này)
+	Secret  bool   `json:"secret,omitempty"` // gõ {{secret.…}} vào ô không phải ô mật khẩu
+	Label   string `json:"label,omitempty"`
+	Window  string `json:"window,omitempty"`
+	Host    string `json:"host,omitempty"`
+	Chars   int    `json:"chars,omitempty"`
+	Shot    string `json:"shot,omitempty"`
+	Preview string `json:"preview,omitempty"`
+	Key     string `json:"-"` // khác "": nhớ được “Luôn cho ở kịch bản này” theo khoá này
+}
+
+// Public – câu hỏi cho tiến độ / API: bỏ ảnh và chữ sắp gõ.
+func (q AskQuestion) Public() AskQuestion {
+	q.Shot, q.Preview = "", ""
+	return q
 }
 
 // AskAnswer – câu trả lời: Answer approve | deny, Text = chữ ô nhập.
@@ -73,8 +91,9 @@ func (e *Engine) askWait(ctx context.Context, q AskQuestion) (AskAnswer, error) 
 	if kind == "" {
 		kind = "ask"
 	}
+	pub := q.Public()
 	e.update(true, func(p *Progress) {
-		p.Ask, p.Wait = &q, &WaitProgress{Kind: kind, TimeoutMs: int64(q.TimeoutMs), What: cut(q.Message, 40)}
+		p.Ask, p.Wait = &pub, &WaitProgress{Kind: kind, TimeoutMs: int64(q.TimeoutMs), What: cut(q.Message, 40)}
 	})
 	defer e.update(true, func(p *Progress) { p.Ask, p.Wait = nil, nil })
 	return e.ask(actx, q)

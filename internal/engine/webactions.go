@@ -65,6 +65,9 @@ func (e *Engine) webType(ctx context.Context, s model.Step) (map[string]any, err
 	if err := e.checkSecretField(f.Secret, ""); err != nil {
 		return nil, err
 	}
+	if err := e.guardWebText(ctx, s, f.Secret); err != nil {
+		return nil, err
+	}
 	if err := e.webKeys(ctx, s); err != nil {
 		return nil, err
 	}
@@ -205,9 +208,15 @@ func (e *Engine) scrollUntil(ctx context.Context, s model.Step) (map[string]any,
 // webWheel lăn Amount nấc Direction tại at: chuột thật, hoặc qua CDP khi chạy nền.
 func (e *Engine) webWheel(ctx context.Context, s model.Step, at model.Point) error {
 	if s.WebBackground {
+		if err := e.guardBackground(ctx, "Cuộn", ""); err != nil {
+			return err
+		}
 		return e.wheelEach(ctx, s.Amount, func() error { return e.browser.BgWheel(ctx, at.X, at.Y, s.Direction) })
 	}
 	if err := e.move(ctx, at.X, at.Y, 0); err != nil {
+		return err
+	}
+	if err := e.checkWheel(ctx, true); err != nil {
 		return err
 	}
 	return e.wheel(ctx, s.Direction, s.Amount)

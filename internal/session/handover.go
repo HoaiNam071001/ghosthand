@@ -46,7 +46,9 @@ func (h *handover) watch() {
 		}
 	})
 	go func() {
+		h.m.sensing.Store(true)
 		err := h.m.deps.Physical(h.ctx, h.physical())
+		h.m.sensing.Store(false)
 		if errors.Is(err, device.ErrPhysLost) && h.ctx.Err() == nil {
 			h.touch(device.TouchLost)
 		}
@@ -59,6 +61,9 @@ func (h *handover) physical() func(device.PhysEvent) {
 	var lastEsc time.Time
 	keys := h.m.deps.YieldKeys()
 	return func(e device.PhysEvent) {
+		if e.Kind == device.PhysButton || e.Kind == device.PhysKey {
+			h.m.lastPress.Store(e.At.UnixNano())
+		}
 		if e.Kind == device.PhysMove {
 			// Windows: SetCursorPos của engine có thể tới hook mà không mang cờ "phần mềm tạo"
 			if runtime.GOOS == "windows" && h.in.EngineAt(e.X, e.Y) {
@@ -114,4 +119,13 @@ func (h *handover) touch(by string) {
 			h.eng.Resume()
 		}
 	}()
+}
+
+// PressedByHand – trong khoảng within vừa rồi có người bấm chuột / phím thật (cảm biến 67). known = false: không có cảm biến
+// (thiếu quyền) nên không biết. Dùng để câu trả lời trên thẻ duyệt không do phần mềm khác bấm hộ (70).
+func (m *Manager) PressedByHand(within time.Duration) (yes, known bool) {
+	if !m.sensing.Load() {
+		return false, false
+	}
+	return time.Since(time.Unix(0, m.lastPress.Load())) <= within, true
 }

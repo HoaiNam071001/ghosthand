@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"ghosthand/internal/device"
@@ -84,6 +85,8 @@ type Options struct {
 	ConfirmDanger string `json:"confirmDanger,omitempty"`
 	// lượt AI, kịch bản đã lưu: người dùng vừa / đã đồng ý cho đúng nội dung này chạy – {{secret.x}} được gõ vào ô mật khẩu (68)
 	SecretEntry bool `json:"-"`
+	// lượt AI, kịch bản đã lưu: dấu vân tay nội dung – “Luôn cho ở kịch bản này” trên thẻ duyệt nhớ theo nó (70)
+	ApproveKey string `json:"-"`
 }
 
 // Status – trạng thái một phiên (GET /status, event "run:ended").
@@ -137,6 +140,9 @@ type Manager struct {
 	OnEnd func(Status, error)
 	// OnActivity chạy mỗi khi việc lần chạy đang làm đổi loại (58 D1) – viền quanh màn hình. Gọi ngoài khoá.
 	OnActivity func(Activity)
+
+	sensing   atomic.Bool  // cảm biến chuột / phím vật lý đang chạy
+	lastPress atomic.Int64 // Unix nano lần bấm chuột / phím vật lý gần nhất
 
 	mu   sync.Mutex
 	cur  *run

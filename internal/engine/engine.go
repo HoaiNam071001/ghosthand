@@ -118,6 +118,7 @@ type Engine struct {
 	secretEntry  bool                         // Options.SecretEntry
 	entrySecret  bool                         // node đang chạy được gõ bí mật vào ô mật khẩu (setEntry)
 	target       targeting                    // kiểm tra cửa sổ đích trước khi bấm / gõ (targetcheck.go)
+	guard        guarding                     // luật AI của người dùng (policyguard.go)
 	winFrame     model.Rect                   // node coordSpace window: khung cửa sổ đích (windowguard.go useWindowFrame)
 	pasteLines   bool                         // lượt AI: chữ nhiều dòng thì dán, không gõ từng phím (typing.go)
 	pasted       bool                         // node đang chạy đã đổi sang dán vì pasteLines

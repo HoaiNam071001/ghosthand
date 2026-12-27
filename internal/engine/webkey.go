@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"strings"
 
 	"ghosthand/internal/model"
 )
@@ -20,10 +19,13 @@ func (e *Engine) webKey(ctx context.Context, s model.Step) (map[string]any, erro
 	if err != nil {
 		return nil, err
 	}
+	if err := e.guardWebKeys(ctx, mark, s); err != nil {
+		return nil, err
+	}
 	tab, err := e.browser.Keys(ctx, s.Tab, s.Keys, s.Modifiers, s.KeyMode == model.KeySequence)
 	if err != nil {
 		return nil, err
 	}
-	out := map[string]any{"keys": strings.Join(append(append([]string{}, s.Modifiers...), s.Keys...), "+"), "tab": tab}
+	out := map[string]any{"keys": keysName(s.Modifiers, s.Keys), "tab": tab}
 	return out, e.webSettle(ctx, mark, out)
 }

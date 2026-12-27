@@ -24,26 +24,28 @@ const (
 
 // StepError.Code – loại lỗi, để UI / AI xử lý theo loại thay vì đọc chữ.
 const (
-	ErrNotFound       = "not_found"     // chờ ảnh / chữ / màu hết giờ không thấy
-	ErrHTTPStatus     = "http_status"   // HTTP trả mã ngoài 2xx (output status / body vẫn có)
-	ErrNetwork        = "network"       // HTTP không gửi được: sai địa chỉ, mất mạng, hết giờ chờ
-	ErrMCP            = "mcp_error"     // MCP server ngoài lỗi: không nối được, hết giờ, tool báo isError
-	ErrAI             = "ai_error"      // nhà cung cấp AI từ chối (key sai, hết hạn mức, model không có…) hoặc trả không đúng dạng cần
-	ErrTimeout        = "timeout"       // quá thời gian khác
-	ErrPermission     = "permission"    // thiếu quyền (Screen Recording, Accessibility)
-	ErrInvalidInput   = "invalid_input" // dữ liệu node sai lúc chạy (biến trống, điểm ngoài màn…)
-	ErrCancelled      = "cancelled"
-	ErrEnd            = "end"             // node Kết thúc báo thất bại (lời nhắn của người soạn)
-	ErrBrowser        = "browser"         // không nối được trình duyệt (Chrome của app chưa mở / mất kết nối) – bước 25d
-	ErrExitCode       = "exit_code"       // lệnh (node Chạy lệnh) thoát với mã ≠ 0 (output stdout / stderr / exitCode vẫn có)
-	ErrWindowMismatch = "window_mismatch" // node chuột / phím đặt onlyInWindow nhưng cửa sổ đích mất hoặc không ở trước – chưa thao tác gì
-	ErrFailsafeZone   = "failsafe_zone"   // lượt AI: điểm nằm ở góc dừng khẩn cấp – chưa thao tác gì (66 C3)
-	ErrInterrupted    = "interrupted"     // người dùng chạm máy giữa lúc kéo / giữ phím kèm – đã thả ở chỗ dở (67)
-	ErrTargetChanged  = "target_changed"  // cửa sổ ở chỗ sắp bấm / app đang nhận phím không còn là cái đã nhắm – chưa bấm (69)
-	ErrElevated       = "elevated_target" // Windows: app đích chạy quyền quản trị – hệ điều hành bỏ chuột / phím gửi tới (69)
-	ErrProtectedEntry = "protected_entry" // lượt AI gõ tới ô mật khẩu – đã dừng gõ, để người dùng tự nhập (68)
-	ErrWebDialog      = "web_dialog"      // trang đang mở hộp thoại JS (alert / confirm / prompt) – node web đặt webDialog "" (56 B1)
-	ErrInternal       = "internal"
+	ErrNotFound        = "not_found"     // chờ ảnh / chữ / màu hết giờ không thấy
+	ErrHTTPStatus      = "http_status"   // HTTP trả mã ngoài 2xx (output status / body vẫn có)
+	ErrNetwork         = "network"       // HTTP không gửi được: sai địa chỉ, mất mạng, hết giờ chờ
+	ErrMCP             = "mcp_error"     // MCP server ngoài lỗi: không nối được, hết giờ, tool báo isError
+	ErrAI              = "ai_error"      // nhà cung cấp AI từ chối (key sai, hết hạn mức, model không có…) hoặc trả không đúng dạng cần
+	ErrTimeout         = "timeout"       // quá thời gian khác
+	ErrPermission      = "permission"    // thiếu quyền (Screen Recording, Accessibility)
+	ErrInvalidInput    = "invalid_input" // dữ liệu node sai lúc chạy (biến trống, điểm ngoài màn…)
+	ErrCancelled       = "cancelled"
+	ErrEnd             = "end"              // node Kết thúc báo thất bại (lời nhắn của người soạn)
+	ErrBrowser         = "browser"          // không nối được trình duyệt (Chrome của app chưa mở / mất kết nối) – bước 25d
+	ErrExitCode        = "exit_code"        // lệnh (node Chạy lệnh) thoát với mã ≠ 0 (output stdout / stderr / exitCode vẫn có)
+	ErrWindowMismatch  = "window_mismatch"  // node chuột / phím đặt onlyInWindow nhưng cửa sổ đích mất hoặc không ở trước – chưa thao tác gì
+	ErrFailsafeZone    = "failsafe_zone"    // lượt AI: điểm nằm ở góc dừng khẩn cấp – chưa thao tác gì (66 C3)
+	ErrInterrupted     = "interrupted"      // người dùng chạm máy giữa lúc kéo / giữ phím kèm – đã thả ở chỗ dở (67)
+	ErrTargetChanged   = "target_changed"   // cửa sổ ở chỗ sắp bấm / app đang nhận phím không còn là cái đã nhắm – chưa bấm (69)
+	ErrElevated        = "elevated_target"  // Windows: app đích chạy quyền quản trị – hệ điều hành bỏ chuột / phím gửi tới (69)
+	ErrProtectedEntry  = "protected_entry"  // lượt AI gõ tới ô mật khẩu – đã dừng gõ, để người dùng tự nhập (68)
+	ErrPolicyDenied    = "policy_denied"    // lượt AI: luật của người dùng (hoặc chính họ, trên thẻ duyệt) không cho – đừng thử cách khác (70)
+	ErrApprovalTimeout = "approval_timeout" // lượt AI: việc cần người dùng duyệt mà không ai trả lời (70)
+	ErrWebDialog       = "web_dialog"       // trang đang mở hộp thoại JS (alert / confirm / prompt) – node web đặt webDialog "" (56 B1)
+	ErrInternal        = "internal"
 )
 
 // StepResult – kết quả một lần chạy node. Engine gửi lên UI (event engine:node), lưu vào nhật ký chạy;

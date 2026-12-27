@@ -48,6 +48,9 @@ func (e *Engine) elementAction(ctx context.Context, s model.Step) (map[string]an
 				return false, 0, err
 			}
 		}
+		if err := e.guardElement(ctx, s, act, n); err != nil {
+			return false, 0, err
+		}
 		realAct := act
 		if act == model.ElActCheck || act == model.ElActUncheck {
 			realAct = model.ElActPress // checkbox / switch: bấm là đảo

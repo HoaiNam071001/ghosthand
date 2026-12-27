@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"slices"
 	"time"
 
 	"ghosthand/internal/model"
@@ -45,6 +46,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 		tries += s.Retry.Count
 		delay = s.Retry.DelayMs
 	}
+	e.setGuard(s)
 	var err error
 	var failOut map[string]any // output của lần thử cuối khi thất bại (HTTP: status / body cho nhánh Thất bại)
 	for t := 1; t <= tries; t++ {
@@ -102,7 +104,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 			e.notes = nil
 		}
 		if err == nil {
-			out = e.noteTyping(e.noteTarget(e.noteEntry(out)))
+			out = e.noteTyping(e.noteTarget(e.noteRisk(e.noteEntry(out))))
 			if rs.Type == model.StepOpen {
 				wait = 0 // openStep đã tự chờ DelayAfter (dò cửa sổ mới trong lúc chờ)
 			}
@@ -113,7 +115,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 			return res, wait
 		}
 		failOut = out
-		if ctx.Err() != nil || errCode(err) == model.ErrProtectedEntry { // thử lại chỉ hỏi người dùng thêm lần nữa
+		if ctx.Err() != nil || slices.Contains(askedOnce, errCode(err)) {
 			break
 		}
 		if t < tries {
@@ -133,6 +135,9 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 	logf("error", "%v", err)
 	return res, 0
 }
+
+// askedOnce – lỗi mà thử lại chỉ làm phiền người dùng thêm lần nữa.
+var askedOnce = []string{model.ErrProtectedEntry, model.ErrPolicyDenied, model.ErrApprovalTimeout}
 
 // restMinMs – nghỉ sau node từ mức này trở lên mới báo "đang chờ" (nghỉ ngắn giữa hai cú click không làm thanh mini / viền nháy).
 const restMinMs = 300

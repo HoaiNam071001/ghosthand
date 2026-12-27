@@ -5,9 +5,11 @@ import (
 	"image"
 	"time"
 
+	"ghosthand/internal/aiview"
 	"ghosthand/internal/device"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 	"ghosthand/internal/power"
 	"ghosthand/internal/secrets"
 	"ghosthand/internal/store"
@@ -32,6 +34,10 @@ type Deps struct {
 	// cũng kiểm mọi cú bấm; nil = theo Cài đặt → Khi chạy.
 	Targets     *device.TargetProbe
 	CheckTarget func() bool
+	// Policy – luật của người dùng cho lượt AI (70), đọc lại trước mỗi thao tác; nil = Cài đặt → AI. View – mắt của lượt AI; nil = thiết
+	// bị thật che theo Policy.
+	Policy func() policy.Rules
+	View   *aiview.View
 	// Touch – lượt AI: người dùng đụng chuột (chuột tới chỗ engine không đưa tới) → onTouch (chạy tới khi ctx huỷ).
 	Touch func(ctx context.Context, in *device.TrackingInput, paused func() bool, onTouch func())
 	// Physical – cảm biến chuột / phím vật lý (67); nil = device.WatchPhysical.
@@ -131,6 +137,13 @@ func (d Deps) withDefaults() Deps {
 	}
 	if d.CheckTarget == nil {
 		d.CheckTarget = func() bool { return store.CurrentSettings().Overlay.CheckTarget }
+	}
+	if d.Policy == nil {
+		d.Policy = func() policy.Rules { return store.CurrentSettings().AIPolicy }
+	}
+	if d.View == nil {
+		v := aiview.New(d.Policy)
+		d.View = &v
 	}
 	if d.Physical == nil {
 		d.Physical = device.WatchPhysical

@@ -318,12 +318,20 @@ export function Platform() {
   return window['go']['app']['App']['Platform']();
 }
 
+export function PolicyClasses() {
+  return window['go']['app']['App']['PolicyClasses']();
+}
+
 export function PreviewList(arg1) {
   return window['go']['app']['App']['PreviewList'](arg1);
 }
 
 export function PreviewText(arg1) {
   return window['go']['app']['App']['PreviewText'](arg1);
+}
+
+export function PrivateApps() {
+  return window['go']['app']['App']['PrivateApps']();
 }
 
 export function RecentScripts() {
@@ -400,6 +408,10 @@ export function ScreenBounds() {
 
 export function ScreenCaptureAllowed() {
   return window['go']['app']['App']['ScreenCaptureAllowed']();
+}
+
+export function SetAIPolicy(arg1) {
+  return window['go']['app']['App']['SetAIPolicy'](arg1);
 }
 
 export function SetAISettings(arg1) {

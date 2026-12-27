@@ -9,15 +9,14 @@ import (
 
 	"ghosthand/internal/api"
 	"ghosthand/internal/device"
-	"ghosthand/internal/engine"
 	"ghosthand/internal/mcpclient"
 	"ghosthand/internal/mcpsrv"
 	"ghosthand/internal/model"
 	"ghosthand/internal/session"
 	"ghosthand/internal/store"
 	"ghosthand/internal/web"
-	"ghosthand/internal/wisp"
 	"ghosthand/internal/winfloat"
+	"ghosthand/internal/wisp"
 )
 
 // App struct
@@ -52,7 +51,7 @@ type App struct {
 	// app do AI mở nền (`--background`, bước 31b): khởi động ẩn, AI chạy thì chỉ hiện thanh mini
 	background bool
 	quitTimer  *time.Timer // hẹn giờ tự đóng sau lượt AI (runstage.go, planAutoQuit)
-	running    bool // đang có lần chạy (theo session.Activity) – thanh mini nổi (58 D6); đọc / ghi dưới mu
+	running    bool        // đang có lần chạy (theo session.Activity) – thanh mini nổi (58 D6); đọc / ghi dưới mu
 
 	web        *web.Chrome        // Chrome của app cho giao diện (webapi.go) – tạo lười
 	wispB      *wisp.Browser      // Wisp cho giao diện / MCP khi Cài đặt chọn Wisp (wispapi.go) – tạo lười
@@ -69,7 +68,7 @@ type App struct {
 func NewApp(background bool) *App {
 	a := &App{mode: ModeMain, winDisp: -1, ovDisp: -1, hub: api.NewHub(), mcpc: &mcpclient.Manager{}, revs: store.NewRevisions(), schedRuns: map[string]model.Schedule{},
 		ai:   aiGate{pending: map[string]chan string{}, allowed: newAllowList()},
-		asks: askGate{pending: map[string]chan engine.AskAnswer{}}}
+		asks: askGate{pending: map[string]askWaiting{}, always: map[string]bool{}}}
 	a.sess = session.New(a.emit, session.Deps{MCP: a.mcpCall, Stage: a.stageRun, Ask: a.askUser})
 	a.sess.OnEnd = a.onRunEnd
 	a.sess.OnActivity = a.onActivity
@@ -98,7 +97,7 @@ func (a *App) startup(ctx context.Context) {
 	a.checkUpdateAtStart(bg)
 	go a.cleanTrials()
 	winfloat.OnReopen(a.userOpen) // macOS: bấm icon Dock khi app đang ẩn
-	winfloat.FollowActiveSpace() // macOS: màn chính hiện ở Space đang đứng
+	winfloat.FollowActiveSpace()  // macOS: màn chính hiện ở Space đang đứng
 }
 
 // shutdown is called when the app is closing.

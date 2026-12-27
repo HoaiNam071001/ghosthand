@@ -26,7 +26,7 @@ func (e *Engine) drawPath(ctx context.Context, s model.Step) (map[string]any, er
 		return nil, err
 	}
 	in := e.in
-	e.target.fixed = true
+	e.target.fixed, e.guard.path = true, pts[1:]
 	if err := e.move(ctx, pts[0].X, pts[0].Y, 0); err != nil {
 		return nil, err
 	}

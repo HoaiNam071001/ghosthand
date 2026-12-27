@@ -47,7 +47,7 @@ func (s *Server) addWebTools() {
 		"(id, title, url; đầu = đang dùng) – id truyền vào tab để đọc tab khác; dialog true = chỉ hộp thoại đang mở. " +
 		"Khác probe_page: không mở trang / dò captcha – cho trang đang dở (popup, hộp thoại)."}, s.readWebOutline)
 	addTool(s, KindRead, &mcp.Tool{Name: "get_preferences", Description: "Cài đặt của app ảnh hưởng cách soạn: " +
-		"mức chạy của AI (run), quyền hệ điều hành đang thiếu (missingPermissions)."}, s.getPrefs)
+		"mức chạy của AI (run), quyền hệ điều hành đang thiếu (missingPermissions), policy: true = người dùng giới hạn app / trang / thao tác."}, s.getPrefs)
 	addTool(s, KindRead, &mcp.Tool{Name: "check_permissions", Description: "Quyền hệ điều hành (macOS) và trạng thái từng quyền: granted | denied | unknown | notNeeded. " +
 		"Kiểm tra không bật hộp thoại. env: lỗi môi trường. Gọi trước khi soạn / chạy node cần quyền (chuột, phím, chụp màn hình, Chrome…) để biết quyền nào thiếu – nhờ người dùng cấp ở Cài đặt → Quyền, đừng chạy thử rồi mới biết lỗi permission."}, s.checkPerms)
 }
@@ -80,7 +80,11 @@ func isWebURL(u string) bool {
 
 func (s *Server) getPrefs(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
 	m := s.back.MCP()
-	return ok(map[string]any{"run": m.RunMode(), "missingPermissions": perm.DeniedOf(s.back.Permissions())})
+	out := map[string]any{"run": m.RunMode(), "missingPermissions": perm.DeniedOf(s.back.Permissions())}
+	if s.back.Limited() {
+		out["policy"] = true
+	}
+	return ok(out)
 }
 
 func (s *Server) readWebOutline(ctx context.Context, _ *mcp.CallToolRequest, in outlineIn) (*mcp.CallToolResult, any, error) {

@@ -34,11 +34,15 @@ func TemplateScale(img image.Image, r model.Rect) float64 {
 
 // Capture chụp vùng r (nằm gọn trong một màn hình, xem captureArea). Ưu tiên cách chụp không dính con trỏ chuột; cửa sổ app
 // nằm trong ảnh như mọi cửa sổ khác.
-func (RobotgoScreen) Capture(r model.Rect) (image.Image, error) {
+func (RobotgoScreen) Capture(r model.Rect) (image.Image, error) { return CaptureWithout(r, nil) }
+
+// CaptureWithout – như Capture nhưng không vẽ cửa sổ của các tiến trình pids khi hệ điều hành làm được (macOS 14+); nơi gọi vẫn
+// phải tự tô đen khung của chúng.
+func CaptureWithout(r model.Rect, pids []int) (image.Image, error) {
 	if err := screenCaptureCheck(); err != nil {
 		return nil, err
 	}
-	if img, ok, err := captureClean(r); ok {
+	if img, ok, err := captureClean(r, pids...); ok {
 		return img, err
 	}
 	if m := MainScreen(); goruntime.GOOS == "darwin" && !inside(r, m) {

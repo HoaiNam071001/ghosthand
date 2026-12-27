@@ -2,6 +2,8 @@ package engine
 
 import (
 	"context"
+	"slices"
+	"strings"
 
 	"ghosthand/internal/model"
 )
@@ -11,6 +13,9 @@ import (
 // Thời gian giữ khi bấm phím: chord giữ cả tổ hợp keyHoldMs; sequence nhấn mỗi phím keyHoldMs,
 // cách phím sau keyGapMs.
 const keyHoldMs, keyGapMs = 50, 50
+
+// keysName – "cmd+shift+s".
+func keysName(mods, keys []string) string { return strings.Join(slices.Concat(mods, keys), "+") }
 
 // pressKeys bấm tổ hợp theo KeyMode; mọi phím đã nhấn luôn được nhả (ngược thứ tự), kể cả khi lỗi / bị huỷ.
 // Thời gian giữ / nghỉ theo mức giống người của node (keyTiming).

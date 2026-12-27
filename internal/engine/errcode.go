@@ -3,6 +3,7 @@ package engine
 import (
 	"errors"
 
+	"ghosthand/internal/aiview"
 	"ghosthand/internal/browser"
 	"ghosthand/internal/device"
 	"ghosthand/internal/mcpclient"
@@ -29,6 +30,9 @@ func errCode(err error) string {
 	var entry *entryErr
 	var target *targetErr
 	var elevated *elevatedErr
+	var denied *policyErr
+	var hidden *aiview.HiddenErr
+	var unanswered *approvalErr
 	switch {
 	case errors.As(err, &nf), errors.Is(err, browser.ErrTabGone):
 		return model.ErrNotFound
@@ -58,6 +62,10 @@ func errCode(err error) string {
 		return model.ErrTargetChanged
 	case errors.As(err, &elevated):
 		return model.ErrElevated
+	case errors.As(err, &denied), errors.As(err, &hidden):
+		return model.ErrPolicyDenied
+	case errors.As(err, &unanswered):
+		return model.ErrApprovalTimeout
 	case errors.As(err, &dialog):
 		return model.ErrWebDialog
 	case errors.As(err, &exit):

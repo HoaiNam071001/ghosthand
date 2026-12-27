@@ -70,6 +70,12 @@ func dangerOf(s model.Step) (DangerOp, bool) {
 	return op, true
 }
 
+// IsDanger – node s có trong DangerOps (người dùng được hỏi trước lượt chạy).
+func IsDanger(s model.Step) bool {
+	_, ok := dangerOf(s)
+	return ok
+}
+
 // DangerOps – thao tác nguy hiểm của các node đang bật, theo thứ tự trong mảng (input đã thay). Fingerprint đổi khi
 // thao tác / đích (thư mục, mẫu tên, app, cửa sổ) đổi → phải xác nhận lại.
 func DangerOps(sc model.Script) (ops []DangerOp, fingerprint string) {

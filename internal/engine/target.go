@@ -18,11 +18,15 @@ type targetErr struct {
 	typed     int
 	typing    bool
 	moved     bool // vẫn cửa sổ đó nhưng đã dời, điểm bấm không dời theo được
+	redrawn   bool // vẫn cửa sổ đó nhưng chỗ bấm trông khác lúc người dùng duyệt
 }
 
 func (e *targetErr) Error() string {
 	if e.typing {
 		return fmt.Sprintf("app đang nhận phím đổi từ %s sang %s giữa lúc gõ – đã dừng sau %d ký tự", targetName(e.want), targetName(e.got), e.typed)
+	}
+	if e.redrawn {
+		return fmt.Sprintf("chỗ sắp bấm ở %s đã đổi khác lúc người dùng duyệt – chưa bấm gì; nhìn lại rồi làm", targetName(e.want))
 	}
 	if e.moved {
 		return fmt.Sprintf("%s đã dời đi sau lúc tìm thấy chỗ bấm – chưa bấm gì; tìm lại rồi làm", targetName(e.want))
@@ -39,6 +43,9 @@ func (e *targetErr) detail() map[string]any {
 	d["x"], d["y"] = e.at.X, e.at.Y
 	if e.moved {
 		d["moved"] = true
+	}
+	if e.redrawn {
+		d["redrawn"] = true
 	}
 	return d
 }

@@ -37,8 +37,9 @@ type fakeBackend struct {
 	in            *devicetest.FakeInput
 	perms         []perm.Item
 	settings      store.MCPSettings // tool tắt (31b2)
-	page          web.PageCheck     // probe_page trả (44)
-	outline       web.Outline       // read_web_outline trả (46)
+	limited       bool
+	page          web.PageCheck // probe_page trả (44)
+	outline       web.Outline   // read_web_outline trả (46)
 	tabs          []web.Tab
 	lastOpt       session.Options // Run gần nhất (46 B1)
 	outlineTab    string
@@ -59,6 +60,7 @@ type fakeBackend struct {
 
 func (f *fakeBackend) Enabled() bool          { return true }
 func (f *fakeBackend) MCP() store.MCPSettings { return f.settings }
+func (f *fakeBackend) Limited() bool          { return f.limited }
 func (f *fakeBackend) CheckPage(_ context.Context, u string) (web.PageCheck, error) {
 	f.probed = u
 	return f.page, nil

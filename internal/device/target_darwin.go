@@ -10,7 +10,7 @@ package device
 #include <string.h>
 #include <unistd.h>
 
-typedef struct { int found; unsigned int id; int pid; long long start; char *app, *title; double x, y, w, h; int layer; } target_info;
+typedef struct { int found; unsigned int id; int pid; long long start; char *app, *bundle, *title; double x, y, w, h; int layer; } target_info;
 
 static long long target_start(pid_t pid) {
 	struct proc_bsdinfo i;
@@ -18,9 +18,11 @@ static long long target_start(pid_t pid) {
 }
 
 static void target_app(target_info *o, NSString *fallback) {
-	NSString *n = [NSRunningApplication runningApplicationWithProcessIdentifier:o->pid].localizedName;
+	NSRunningApplication *r = [NSRunningApplication runningApplicationWithProcessIdentifier:o->pid];
+	NSString *n = r.localizedName, *b = r.bundleIdentifier;
 	if (!n) n = fallback;
 	o->app = strdup(n ? n.UTF8String : "");
+	o->bundle = strdup(b ? b.UTF8String : "");
 	o->start = target_start(o->pid);
 }
 
@@ -106,8 +108,9 @@ func hitTarget(x, y int) (Target, error) {
 		return Target{App: "Finder", System: SystemDesktop}, nil
 	}
 	defer C.free(unsafe.Pointer(i.app))
+	defer C.free(unsafe.Pointer(i.bundle))
 	defer C.free(unsafe.Pointer(i.title))
-	t := Target{WindowID: uint64(i.id), PID: int(i.pid), Start: int64(i.start), App: C.GoString(i.app), Title: C.GoString(i.title),
+	t := Target{WindowID: uint64(i.id), PID: int(i.pid), Start: int64(i.start), App: C.GoString(i.app), AppID: C.GoString(i.bundle), Title: C.GoString(i.title),
 		Box:   model.Rect{X: int(i.x), Y: int(i.y), W: int(i.w), H: int(i.h)},
 		Popup: i.layer > 0}
 	switch i.layer {
@@ -127,7 +130,8 @@ func frontTarget() (Target, error) {
 		return Target{}, errors.New("không đọc được app đang ở trước")
 	}
 	defer C.free(unsafe.Pointer(i.app))
-	return Target{PID: int(i.pid), Start: int64(i.start), App: C.GoString(i.app)}, nil
+	defer C.free(unsafe.Pointer(i.bundle))
+	return Target{PID: int(i.pid), Start: int64(i.start), App: C.GoString(i.app), AppID: C.GoString(i.bundle)}, nil
 }
 
 // OwnWindowAt – cửa sổ trên cùng tại (x, y) thuộc app này (SelfGuardInput).

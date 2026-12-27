@@ -15,8 +15,8 @@ static int preflight() { return CGPreflightScreenCaptureAccess() ? 1 : 0; }
 static int request()   { return CGRequestScreenCaptureAccess() ? 1 : 0; }
 
 // Chụp vùng (x, y, w, h – point, toạ độ toàn cục, nằm trong một màn) bằng ScreenCaptureKit, có cả cửa sổ của app như
-// mọi cửa sổ khác, không vẽ con trỏ chuột. Trả 0 nếu được; *out: RGBA (malloc, Go giải phóng).
-static int capture_clean(double x, double y, double w, double h, unsigned char **out, int *ow, int *oh) {
+// mọi cửa sổ khác, không vẽ con trỏ chuột; bỏ mọi cửa sổ của pids (vẽ phần nằm phía sau). Trả 0 nếu được; *out: RGBA (malloc, Go giải phóng).
+static int capture_clean(double x, double y, double w, double h, const int *pids, int npids, unsigned char **out, int *ow, int *oh) {
 	if (@available(macOS 14.0, *)) {
 		__block int rc = 1;
 		__block CGImageRef img = NULL;
@@ -32,8 +32,12 @@ static int capture_clean(double x, double y, double w, double h, unsigned char *
 				CGRect db = CGDisplayBounds(disp.displayID);
 				// bỏ viền quanh màn hình lúc chạy (runborder.Title) – sharingType None không chặn được ScreenCaptureKit
 				NSMutableArray<SCWindow *> *skip = [NSMutableArray array];
-				for (SCWindow *sw in content.windows)
-					if (sw.owningApplication.processID == getpid() && [sw.title isEqualToString:@"ghosthand-border"]) [skip addObject:sw];
+				for (SCWindow *sw in content.windows) {
+					pid_t pid = sw.owningApplication.processID;
+					bool drop = pid == getpid() && [sw.title isEqualToString:@"ghosthand-border"];
+					for (int i = 0; i < npids && !drop; i++) drop = pid == pids[i];
+					if (drop) [skip addObject:sw];
+				}
 				SCContentFilter *f = [[SCContentFilter alloc] initWithDisplay:disp excludingWindows:skip];
 				SCStreamConfiguration *c = [[SCStreamConfiguration alloc] init];
 				CGFloat k = f.pointPixelScale;
@@ -92,11 +96,15 @@ func screenCaptureCheck() error {
 }
 
 // captureClean chụp vùng r không có con trỏ chuột (cửa sổ app vẫn nằm trong ảnh như mọi cửa sổ). ok = false: hệ không
-// hỗ trợ (macOS < 14) – dùng robotgo.
-func captureClean(r model.Rect) (img image.Image, ok bool, err error) {
+// hỗ trợ (macOS < 14) – dùng robotgo. without: bỏ cửa sổ của các tiến trình này khỏi ảnh.
+func captureClean(r model.Rect, without ...int) (img image.Image, ok bool, err error) {
+	pids := make([]C.int, len(without)+1) // +1: luôn có phần tử để lấy địa chỉ
+	for i, p := range without {
+		pids[i] = C.int(p)
+	}
 	var buf *C.uchar
 	var w, h C.int
-	rc := C.capture_clean(C.double(r.X), C.double(r.Y), C.double(r.W), C.double(r.H), &buf, &w, &h)
+	rc := C.capture_clean(C.double(r.X), C.double(r.Y), C.double(r.W), C.double(r.H), &pids[0], C.int(len(without)), &buf, &w, &h)
 	if rc == 10 {
 		return nil, false, nil
 	}

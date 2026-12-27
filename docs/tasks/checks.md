@@ -4,6 +4,18 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 70 – Giới hạn AI + thẻ duyệt (2026-12-27) · [70](phase3/70-chinh-sach-ai.md)
+- [ ] Cài đặt → AI → *Giới hạn AI*: thêm Ghi chú vào *AI không được thao tác* → nhờ AI mở Ghi chú, bấm icon ở Dock, hoặc Cmd+Tab sang rồi gõ: đều bị chặn, lỗi `policy_denied` nói đúng app
+- [ ] Bấm *Ẩn app riêng tư* (hoặc ẩn một app đang mở) → nhờ AI chụp màn hình: cửa sổ đó không có trong ảnh, AI không đọc được chữ; danh sách cửa sổ ghi "(ẩn)"
+- [ ] Mức *Tự chạy*, nhờ AI bấm nút Gửi / Xoá trên trang thử → thẻ *AI xin phép* hiện ở thanh mini, ảnh đúng chỗ; *Cho lần này* → bấm đúng một lần; *Không* → không bấm
+- [ ] Thẻ đang mở, kéo cửa sổ đích đi chỗ khác rồi bấm Cho → không bấm nhầm
+- [ ] *Luôn cho ở kịch bản này* → chạy lại kịch bản đó không hỏi việc ấy nữa; kịch bản khác vẫn hỏi
+- [ ] Để thẻ 90 giây không trả lời → node lỗi `approval_timeout`, chưa bấm gì
+- [ ] Cấm trang `bank.vn` hoặc một trang bất kỳ → AI mở / bấm trong trang đó bị chặn (Chrome, Cốc Cốc)
+- [ ] *Chạy lệnh* đặt *Hỏi* → thẻ có nút *Xem nội dung*, đọc được cả lệnh
+- [ ] Kịch bản bạn tự bấm Chạy: không thẻ nào hiện, không luật nào chặn
+- [ ] Windows: các việc trên; app ẩn bị tô đen đúng phần nhìn thấy
+
 ## 69 – Kiểm tra đích (2026-12-27) · [69](phase3/69-kiem-tra-dich.md)
 - [ ] Nhờ AI bấm một nút, trong lúc chuột đang đi thì mở app khác đè lên → không bấm, lỗi `target_changed` nói đúng tên hai app
 - [ ] AI chờ ảnh rồi bấm: kéo cửa sổ đi ~100 px giữa hai việc → vẫn trúng nút

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"sort"
 
+	"ghosthand/internal/aiview"
 	"ghosthand/internal/browser"
 	"ghosthand/internal/device"
 	"ghosthand/internal/element"
@@ -86,6 +87,14 @@ func errDetail(err error) map[string]any {
 	var elevated *elevatedErr
 	if errors.As(err, &elevated) {
 		return map[string]any{"app": elevated.app}
+	}
+	var denied *policyErr
+	if errors.As(err, &denied) {
+		return denied.detail()
+	}
+	var hidden *aiview.HiddenErr
+	if errors.As(err, &hidden) {
+		return map[string]any{"rule": "app người dùng ẩn với AI", "app": hidden.App}
 	}
 	var dialog *dialogErr
 	if errors.As(err, &dialog) {

@@ -13,6 +13,7 @@ import {procinfo} from '../models';
 import {mcpsrv} from '../models';
 import {mcplib} from '../models';
 import {perm} from '../models';
+import {policy} from '../models';
 import {session} from '../models';
 import {samples} from '../models';
 import {wisp} from '../models';
@@ -25,7 +26,7 @@ export function AddToClaudeDesktop():Promise<string>;
 
 export function AnswerAIRun(arg1:string,arg2:string):Promise<void>;
 
-export function AnswerAsk(arg1:string,arg2:string,arg3:string):Promise<void>;
+export function AnswerAsk(arg1:string,arg2:string,arg3:string):Promise<boolean>;
 
 export function AnswerMCP(arg1:string,arg2:string):Promise<void>;
 
@@ -175,9 +176,13 @@ export function PixelColorAt(arg1:number,arg2:number):Promise<string>;
 
 export function Platform():Promise<string>;
 
+export function PolicyClasses():Promise<Array<policy.Class>>;
+
 export function PreviewList(arg1:model.Step):Promise<engine.ListPreview>;
 
 export function PreviewText(arg1:model.Step):Promise<app.TextPreview>;
+
+export function PrivateApps():Promise<Array<policy.App>>;
 
 export function RecentScripts():Promise<Array<string>>;
 
@@ -216,6 +221,8 @@ export function SaveScriptAs(arg1:model.Script,arg2:string):Promise<app.ScriptFi
 export function ScreenBounds():Promise<model.Rect>;
 
 export function ScreenCaptureAllowed():Promise<boolean>;
+
+export function SetAIPolicy(arg1:policy.Rules):Promise<policy.Rules>;
 
 export function SetAISettings(arg1:store.AISettings):Promise<store.AISettings>;
 

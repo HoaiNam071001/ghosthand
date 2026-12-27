@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"runtime"
+	"slices"
+	"strings"
 
 	"ghosthand/internal/model"
 )
@@ -47,4 +49,22 @@ func ElementApp(b string) string {
 	}
 	return map[string]string{model.BrowserChrome: "com.google.Chrome", model.BrowserEdge: "com.microsoft.edgemac",
 		model.BrowserBrave: "com.brave.Browser", model.BrowserCocCoc: "com.coccoc.Coccoc"}[b]
+}
+
+// otherBrowsers – trình duyệt không đọc được tab (OfApp): bundle id + tên file exe / tên app.
+var otherBrowsers = []string{"com.apple.safari", "safari", "org.mozilla.firefox", "firefox", "company.thebrowser.browser", "arc", "com.operasoftware.opera", "opera",
+	"com.vivaldi.vivaldi", "vivaldi", "ru.yandex.desktop.yandex-browser", "org.torproject.torbrowser", "tor browser"}
+
+// OfApp – app (bundle id / đường dẫn exe, tên) có phải trình duyệt; b = model.Browser* khi đọc được tab, "" = trình duyệt khác.
+func OfApp(id, name string) (b string, ok bool) {
+	bare := func(s string) string {
+		return strings.TrimSuffix(strings.ToLower(s[strings.LastIndexAny(s, `\/`)+1:]), ".exe")
+	}
+	id, name = bare(id), bare(name)
+	for _, k := range []string{model.BrowserChrome, model.BrowserEdge, model.BrowserBrave, model.BrowserCocCoc} {
+		if id != "" && id == strings.ToLower(ElementApp(k)) {
+			return k, true
+		}
+	}
+	return "", slices.Contains(otherBrowsers, id) || slices.Contains(otherBrowsers, name)
 }

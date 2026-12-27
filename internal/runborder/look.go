@@ -29,7 +29,7 @@ func LookFor(doing string) (Look, bool) {
 		return Look{R: 0x60, G: 0xA5, B: 0xFA, Alpha: 0.95, Pulse: true}, true
 	case "waiting", "countdown":
 		return Look{R: 0x60, G: 0xA5, B: 0xFA, Alpha: 0.4}, true
-	case "paused", "handoff": // tới lượt người dùng
+	case "paused", "handoff", "approving": // tới lượt người dùng
 		return Look{R: 0xFA, G: 0xCC, B: 0x15, Alpha: 0.9}, true
 	}
 	return Look{}, false

@@ -19,6 +19,7 @@ type Target struct {
 	PID      int
 	Start    int64 // lúc tiến trình bắt đầu (0 = không đọc được) – PID dùng lại không bị nhận nhầm
 	App      string
+	AppID    string // bundle id / đường dẫn exe, như WindowInfo.AppID
 	Title    string
 	Box      model.Rect
 	Popup    bool   // menu xổ, hộp chọn, chú thích… – cửa sổ phụ của app
@@ -32,11 +33,22 @@ func HitTarget(x, y int) (Target, error) { return hitTarget(x, y) }
 // FrontTarget – app đang nhận phím (WindowID / Box có thể trống).
 func FrontTarget() (Target, error) { return frontTarget() }
 
+// LabelAt – tên phần tử nằm dưới (x, y) theo trợ năng; "" + ok = ô nhập (tên của nó là lời nhắc, không phải nhãn nút). ok = false:
+// app không trả lời hoặc phần tử không có tên. Hỏi trong thời gian ngắn, không dựng cả cây.
+func LabelAt(x, y int) (label string, ok bool) { return labelAt(x, y) }
+
 // TargetProbe – cách hỏi (Options.Targets của engine); test thay bằng bản giả.
 type TargetProbe struct {
 	Hit   func(x, y int) (Target, error)
 	Front func() (Target, error)
+	Label func(x, y int) (string, bool) // nil = không hỏi
+	AppID func(name string) string      // bundle id của app tên name, kể cả chưa chạy ("" = không biết)
 }
 
 // SystemTargets – TargetProbe thật.
-func SystemTargets() *TargetProbe { return &TargetProbe{Hit: HitTarget, Front: FrontTarget} }
+func SystemTargets() *TargetProbe {
+	return &TargetProbe{Hit: HitTarget, Front: FrontTarget, Label: LabelAt, AppID: AppID}
+}
+
+// AppID – bundle id của app cài trên máy theo tên / đường dẫn (macOS); hệ khác "".
+func AppID(name string) string { return appID(name) }

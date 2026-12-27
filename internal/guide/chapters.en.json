@@ -737,6 +737,10 @@
         "text": "**The AI does not type into password fields.** When the AI is running and reaches a password field, the app stops typing and shows *The AI needs your help*: type the password yourself, then click **Done** so the AI continues, or **Skip** to make the node fail. While you type, the AI cannot see the screen; pictures sent to the AI also black out the password field. Exception: in a saved script that you allowed the AI to run, a node whose text is exactly one `{{secret.<name>}}` still fills it in – the AI never sees the value. Scripts you run yourself or on a schedule work as before."
       },
       {
+        "kind": "p",
+        "text": "**The AI asks before actions that are hard to undo** (send, pay, delete…) and stays away from apps / sites you blocked. Set it in [[chapter:settings-policy]]."
+      },
+      {
         "kind": "sample",
         "sample": "bi-mat",
         "text": "A sample that uses a secret to sign in."
@@ -801,6 +805,34 @@
       {
         "kind": "p",
         "text": "The MCP switch, the AI's run level, tool selection per kind of AI, a sample config for Claude Desktop and a log of recent AI commands. *Send screenshots to the AI*: turn off when your AI cannot see images – the app drops every image (screenshots, the image at node failure) from results sent to the AI, which then reads the screen as text and saves tokens. How to use: [[chapter:ai-mcp]]."
+      }
+    ]
+  },
+  {
+    "id": "settings-policy",
+    "group": "Settings",
+    "title": "AI limits",
+    "summary": "Apps, sites and actions the AI may not touch or must ask about first.",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Set once: which apps the AI may not touch, which it may not see, which sites it may open, and what it must ask you about. Applied right before every action of every run started by AI; if you change a rule during a run it takes effect from the next action. Scripts you run yourself, schedule or start from the command line are not limited. The AI can neither read nor change these rules."
+      },
+      {
+        "kind": "p",
+        "text": "**Ask before actions that are hard to undo** (on by default): when the AI is about to press a button such as Send, Pay or Delete, or a send / delete key combination, the mini bar shows an *AI asks for permission* card with a picture of the spot. **Allow once**, **Always in this script** (that exact action, until Ghosthand closes) or **No**. You must answer with this computer's real mouse / keyboard. If nobody answers within 90 seconds the node reports `approval_timeout` and nothing is done. If the screen changed by the time you allow it, the app does not click either."
+      },
+      {
+        "kind": "p",
+        "text": "**Apps**: *AI may not act on* – clicking, typing, dragging and opening are blocked and the node reports `policy_denied`. *AI may not see* – the window is blacked out in images, its text and elements are not read, and its title shows as “(ẩn)”; what the AI cannot see it cannot click. *AI may only use* – with at least one app listed, every other app is blocked. The **Hide the private apps** button adds the password managers and messaging apps found on this computer."
+      },
+      {
+        "kind": "p",
+        "text": "**Websites**: enter a domain such as `bank.com`; subdomains are included. **Kinds of action**: choose *Allow*, *Ask* or *Block* for each. Block always wins over Ask."
+      },
+      {
+        "kind": "warn",
+        "text": "This is a safety net, not a wall. A button that is only an icon cannot be recognised as Send or Delete, and a plain Enter key is not asked about. The open page can only be read in Chrome, Edge, Brave and Cốc Cốc. System notifications from a hidden app can still appear in images. If the AI must never touch something, set the AI level to *Edit only* or *Ask before running*."
       }
     ]
   },

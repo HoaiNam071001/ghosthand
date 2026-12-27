@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 )
 
 // Node Ứng dụng (bước 26): kiểm tra / chờ / thoát app khớp AppName (model.MatchApps – mọi tiến trình của app) qua
@@ -103,6 +104,13 @@ func (e *Engine) quitApp(ctx context.Context, s model.Step) (map[string]any, err
 	out["running"], out["windows"] = false, 0
 	if len(procs) == 0 {
 		return out, nil
+	}
+	apps := make([]policy.App, len(procs))
+	for i, a := range procs {
+		apps[i] = policy.App{ID: a.ID, Name: a.Name}
+	}
+	if err := e.guardApps(ctx, s, "", apps...); err != nil {
+		return nil, err
 	}
 	if force {
 		return out, e.forceQuit(ctx, s, procs)

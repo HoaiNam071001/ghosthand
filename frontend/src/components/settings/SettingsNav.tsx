@@ -10,7 +10,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { id: 'storage', key: 'st.storage', sections: [{ id: 'storage', key: 'st.storage.dir' }, { id: 'sync', key: 'st.sync' }] },
   { id: 'run', key: 'st.run', sections: [{ id: 'overlay', key: 'st.overlay' }, { id: 'browser', key: 'st.browser' }] },
   { id: 'security', key: 'st.security', sections: [{ id: 'secrets', key: 'st.secrets' }, { id: 'perms', key: 'st.perms' }] },
-  { id: 'ai', key: 'st.ai', sections: [{ id: 'mcp', key: 'st.mcp' }, { id: 'askai', key: 'st.askai' }, { id: 'servers', key: 'st.servers' }] },
+  { id: 'ai', key: 'st.ai', sections: [{ id: 'mcp', key: 'st.mcp' }, { id: 'policy', key: 'st.policy' }, { id: 'askai', key: 'st.askai' }, { id: 'servers', key: 'st.servers' }] },
   { id: 'api', key: 'st.api', sections: [{ id: 'api', key: 'st.api' }] },
   { id: 'about', key: 'st.about', sections: [{ id: 'about', key: 'st.about' }] },
 ];

@@ -9,8 +9,10 @@ import (
 	"time"
 
 	"ghosthand/internal/ai"
+	"ghosthand/internal/aiview"
 	"ghosthand/internal/device"
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 	"ghosthand/internal/vision"
 	"ghosthand/internal/web"
 )
@@ -46,6 +48,9 @@ type Options struct {
 	Targets      *device.TargetProbe         // hỏi cửa sổ nằm dưới điểm bấm / đang nhận phím (targetcheck.go); nil = không kiểm
 	CheckTarget  bool                        // cùng Targets: kiểm mọi node chuột / phím (lượt AI, Cài đặt → Khi chạy); false = chỉ node đặt onlyInWindow
 	PasteLines   bool                        // lượt AI: chữ có xuống dòng ở giữa thì dán thay vì gõ – Enter ở ô chat là gửi
+	Policy       func() policy.Rules         // lượt AI: luật của người dùng (policyguard.go), đọc lại trước mỗi thao tác; nil = không áp
+	ApproveKey   string                      // cùng Policy: khoá nhớ “Luôn cho ở kịch bản này” ("" = không cho nhớ – kịch bản tạm)
+	View         *aiview.View                // lượt AI: nhìn màn hình qua đây (ẩn app người dùng không cho nhìn); nil = nhìn thẳng
 	WatchClicks  bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
 }
 
@@ -83,6 +88,10 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.ask, e.entry, e.secretEntry = o.Ask, o.Entry, o.SecretEntry
 	e.target = targeting{probe: o.Targets, always: o.CheckTarget, elevate: o.Targets != nil && goruntime.GOOS == "windows"}
 	e.pasteLines = o.PasteLines
+	e.guard = guarding{rules: o.Policy, key: o.ApproveKey}
+	if o.View != nil {
+		e.scr, e.wins, e.elems = o.View.AsScreen(), o.View.AsWindows(), o.View.AsElements()
+	}
 	e.pasteAuto, e.imeCheck = goruntime.GOOS == "windows", true
 	e.step.Store(o.StepMode)
 	if o.KeepShots {

@@ -29,6 +29,9 @@ func (e *Engine) browserTab(ctx context.Context, s model.Step) (map[string]any, 
 				return nil, &invalidErr{fmt.Sprintf("%q không phải URL / đường dẫn file", s.URL)}
 			}
 		}
+		if err := e.guardNewTab(ctx, s, url); err != nil {
+			return nil, err
+		}
 		t, err := e.tabs.NewTab(ctx, s.Browser, url)
 		if err != nil {
 			return nil, err
@@ -131,6 +134,9 @@ func (e *Engine) waitTab(ctx context.Context, s model.Step) (model.TabInfo, erro
 		}
 		return &notFoundErr{msg: msg, detail: tabMiss(tabs)}
 	})
+	if err == nil {
+		err = e.guardTab(ctx, s, t)
+	}
 	return t, err
 }
 

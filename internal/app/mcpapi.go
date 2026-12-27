@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"slices"
 	"time"
 
 	"ghosthand/internal/device"
@@ -172,16 +173,42 @@ func (a *App) MCPSeenClients() []string {
 
 func (b mcpBackend) MCP() store.MCPSettings { return store.CurrentSettings().MCP }
 
+func (b mcpBackend) Limited() bool {
+	r := aiRules()
+	return r.HasAppRules() || r.HasHostRules() || len(r.Deny)+len(r.Ask) > 0
+}
+
 // CheckPage – probe_page: mở trình duyệt là đụng máy → mức Chỉ soạn từ chối; Hỏi / Tự chạy không hỏi (chỉ mở trang).
 func (b mcpBackend) CheckPage(ctx context.Context, url string) (web.PageCheck, error) {
 	if store.CurrentSettings().MCP.RunMode() == store.AIRunEdit {
 		return web.PageCheck{}, errors.New("Cài đặt của app chỉ cho AI soạn kịch bản – không mở trình duyệt thử trang được; hỏi người dùng")
 	}
-	return b.a.checkPage(ctx, url)
+	if err := pageAllowed(url); err != nil {
+		return web.PageCheck{}, err
+	}
+	pc, err := b.a.checkPage(ctx, url)
+	if err == nil {
+		err = pageAllowed(pc.URL) // trang chuyển hướng, hoặc dò lại tab đang mở
+	}
+	if err != nil {
+		return web.PageCheck{}, err
+	}
+	return pc, nil
 }
 
 // ReadOutline – chỉ đọc tab đang mở, không bật trình duyệt: không đụng máy nên mọi mức AI đều dùng được.
 func (b mcpBackend) ReadOutline(ctx context.Context, tab string, onlyDialog, all bool) (web.Outline, []web.Tab, error) {
+	o, tabs, err := b.readOutline(ctx, tab, onlyDialog, all)
+	if err == nil {
+		err = pageAllowed(o.URL)
+	}
+	if err != nil {
+		return web.Outline{}, nil, err
+	}
+	return o, slices.DeleteFunc(tabs, func(t web.Tab) bool { return pageAllowed(t.URL) != nil }), nil
+}
+
+func (b mcpBackend) readOutline(ctx context.Context, tab string, onlyDialog, all bool) (web.Outline, []web.Tab, error) {
 	if w := b.a.wispFor(); w != nil {
 		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		defer cancel()
@@ -210,6 +237,17 @@ func (b mcpBackend) ReadOutline(ctx context.Context, tab string, onlyDialog, all
 
 // TabShot – chỉ chụp tab đang mở, không bật trình duyệt: không đụng chuột / phím nên mọi mức AI đều dùng được.
 func (b mcpBackend) TabShot(ctx context.Context, tab string) (web.TabShot, error) {
+	sh, err := b.tabShot(ctx, tab)
+	if err == nil {
+		err = pageAllowed(sh.URL)
+	}
+	if err != nil {
+		return web.TabShot{}, err
+	}
+	return sh, nil
+}
+
+func (b mcpBackend) tabShot(ctx context.Context, tab string) (web.TabShot, error) {
 	if b.a.handingOff() {
 		return web.TabShot{}, errHandoff
 	}

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 )
 
 // Node Cửa sổ (bước 26): tìm cửa sổ khớp WinApp + WinTitle (model.MatchWindow – trên cùng trước), chờ tới TimeoutMs
@@ -29,6 +30,11 @@ func (e *Engine) windowStep(ctx context.Context, s model.Step) (map[string]any, 
 	w, err := e.waitWindow(ctx, s)
 	if err != nil {
 		return nil, err
+	}
+	if s.WinOp != model.WinRead && s.WinOp != model.WinWaitOpen {
+		if err := e.guardApps(ctx, s, w.Title, policy.App{ID: w.AppID, Name: w.App}); err != nil {
+			return nil, err
+		}
 	}
 	switch s.WinOp {
 	case model.WinFocus:

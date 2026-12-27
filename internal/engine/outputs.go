@@ -22,7 +22,7 @@ func (e *Engine) actionOutput(s model.Step, wait int) map[string]any {
 	case model.StepText:
 		return e.withFocus(map[string]any{"text": s.Text})
 	case model.StepKey:
-		return e.withFocus(map[string]any{"keys": strings.Join(append(append([]string{}, s.Modifiers...), s.Keys...), "+")})
+		return e.withFocus(map[string]any{"keys": keysName(s.Modifiers, s.Keys)})
 	case model.StepScroll:
 		out := map[string]any{"direction": s.Direction, "amount": s.Amount}
 		if e.hasLast { // không có điểm và chưa node chuột nào chạy: không biết chuột ở đâu – không có x, y

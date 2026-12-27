@@ -13,7 +13,7 @@ import { stopRecording, useRecording, useScript } from '../store';
 import { inWails, setWindowMode } from '../windowMode';
 import { counterText, progressNode, progressSteps } from '../flow/progress';
 import { runTitle } from '../flow/runState';
-import { AskCard } from '../components/ask/AskCard';
+import { AskView } from '../components/ask/AskView';
 import { answerAsk, useUserAsk } from '../userAsk';
 
 // Số mẫu khi xem trên trình duyệt (#minibar)
@@ -29,7 +29,7 @@ export default function MiniBar() {
   const ask = useUserAsk();
   if (rec) return <RecordBar since={rec.since} />;
   // node Hỏi người dùng (56 D1): cửa sổ đã nở cao (askapi.go) – thẻ hỏi dưới thanh
-  return ask ? <div className="flex flex-col gap-2"><RunBar /><AskCard key={ask.id} {...ask} onAnswer={answerAsk} /></div> : <RunBar />;
+  return ask ? <div className="flex flex-col gap-2"><RunBar /><AskView ask={ask} onAnswer={answerAsk} /></div> : <RunBar />;
 }
 
 function RecordBar({ since }: { since: number }) {

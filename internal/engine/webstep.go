@@ -110,6 +110,9 @@ func (e *Engine) wheelTo(ctx context.Context, w web.Wheel) error {
 	if err := e.move(ctx, w.At.X, w.At.Y, 0); err != nil {
 		return err
 	}
+	if err := e.checkPressApp(ctx); err != nil {
+		return err
+	}
 	return e.wheel(ctx, w.Dir, min(max(w.Px/100, 1), maxNotches))
 }
 
@@ -119,6 +122,9 @@ const maxNotches = 20
 func (e *Engine) webTryOnce(ctx context.Context, s model.Step, q web.Query, aim bool) (webTry, error) {
 	f, err := e.browser.Find(ctx, q)
 	if err != nil {
+		return webTry{}, err
+	}
+	if err := e.guardPage(ctx, f.Tab); err != nil {
 		return webTry{}, err
 	}
 	if err := e.noteDialog(f); err != nil {
@@ -209,6 +215,7 @@ func (e *Engine) webClick(ctx context.Context, s model.Step) (map[string]any, er
 	if err != nil {
 		return nil, err
 	}
+	e.guard.hint = f.Text
 	out := webOutput(f.Found, lines)
 	n := max(s.Clicks, 1)
 	var mark *web.Mark
@@ -241,6 +248,9 @@ func (e *Engine) webClick(ctx context.Context, s model.Step) (map[string]any, er
 // webPress – một lần bấm của node web: chuột thật, hoặc qua CDP khi chạy nền (nth = lần bấm thứ mấy – double-click).
 func (e *Engine) webPress(ctx context.Context, s model.Step, at model.Point, button string, nth int) error {
 	if s.WebBackground {
+		if err := e.guardBackground(ctx, "Bấm", e.guard.hint); err != nil {
+			return err
+		}
 		return e.browser.BgClick(ctx, at.X, at.Y, button, nth)
 	}
 	if err := e.move(ctx, at.X, at.Y, 0); err != nil {

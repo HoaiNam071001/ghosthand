@@ -58,28 +58,32 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	if watch {
 		yield = hand.touch
 	}
-	var entry device.EntryProbe
+	opt := engine.Options{}
 	if st.Source == SourceAI {
-		entry = m.deps.EntryProbe
+		opt.Entry, opt.SecretEntry, opt.Policy, opt.ApproveKey, opt.View = m.deps.EntryProbe, r.opt.SecretEntry, m.deps.Policy, r.opt.ApproveKey, m.deps.View
 	}
-	eng := engine.New(in, r.sc, engine.Options{
-		Yield: yield, Entry: entry, SecretEntry: r.opt.SecretEntry,
-		Targets: m.deps.Targets, CheckTarget: st.Source == SourceAI || m.deps.CheckTarget(), PasteLines: st.Source == SourceAI,
-		Screen: m.deps.Screen(), Displays: m.deps.Displays(), Debug: st.Source == SourceUser, StepMode: r.opt.Step, FocusClick: true, KeepShots: true, ShotEach: r.opt.ShotEach, WatchClicks: st.Source == SourceAI, AvoidCorners: st.Source == SourceAI, Ask: m.askerFor(st.Source),
-		Browser: br, AllowDanger: canDanger, StopAt: r.opt.StopAt, Seed: r.seed, Pins: r.opt.Pins, ShotsDir: m.deps.ShotsDir(), Secrets: r.secrets, MCP: m.deps.MCP, AIDefault: m.deps.AIDefault().Config(),
-		OnProgress: func(p engine.Progress) {
-			m.mu.Lock()
-			r.status.Progress = &p
-			m.mu.Unlock()
-			m.emit("engine:progress", p)
-			m.noteActivity(r)
-		},
-		OnNode: func(res model.StepResult) {
-			rec.Add(res, types[res.NodeID])
-			m.noteNode(r, res)
-			m.emit("engine:node", res)
-		},
-	})
+	ai := st.Source == SourceAI
+	opt.Yield, opt.Ask = yield, m.askerFor(st.Source)
+	opt.Targets, opt.CheckTarget = m.deps.Targets, ai || m.deps.CheckTarget()
+	opt.PasteLines, opt.WatchClicks, opt.AvoidCorners = ai, ai, ai
+	opt.Screen, opt.Displays, opt.Browser = m.deps.Screen(), m.deps.Displays(), br
+	opt.Debug, opt.StepMode, opt.FocusClick = st.Source == SourceUser, r.opt.Step, true
+	opt.KeepShots, opt.ShotEach, opt.ShotsDir = true, r.opt.ShotEach, m.deps.ShotsDir()
+	opt.AllowDanger, opt.StopAt, opt.Seed, opt.Pins = canDanger, r.opt.StopAt, r.seed, r.opt.Pins
+	opt.Secrets, opt.MCP, opt.AIDefault = r.secrets, m.deps.MCP, m.deps.AIDefault().Config()
+	opt.OnProgress = func(p engine.Progress) {
+		m.mu.Lock()
+		r.status.Progress = &p
+		m.mu.Unlock()
+		m.emit("engine:progress", p)
+		m.noteActivity(r)
+	}
+	opt.OnNode = func(res model.StepResult) {
+		rec.Add(res, types[res.NodeID])
+		m.noteNode(r, res)
+		m.emit("engine:node", res)
+	}
+	eng := engine.New(in, r.sc, opt)
 	hand.ctx, hand.eng = ctx, eng
 	m.mu.Lock()
 	r.eng = eng

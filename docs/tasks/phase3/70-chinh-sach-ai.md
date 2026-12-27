@@ -5,7 +5,7 @@
   - **DeskDive làm:** luật Cấm > Phải duyệt > Cho qua, áp ngay trước mỗi thao tác; bấm thì xét app dưới con trỏ, kéo xét hai đầu, phím xét app đang trước; app có luật mà không đọc được danh tính thì chặn; duyệt xong còn so lại màn hình rồi mới bấm.
   - **Cần trước:** [67](67-nhuong-quyen-that.md) (biết cú bấm duyệt là của người thật), [69](69-kiem-tra-dich.md) (`HitTarget`, `FrontTarget`).
   - **Thứ tự:** C1–C2 (luật + chặn) → C3 (không cho nhìn) → C4–C5 (nhận ra rủi ro + thẻ duyệt) → C6 (từng bước / chạy khô) → C7–C8.
-  - [ ] C1. **Luật thuần** gói mới `internal/policy` (không import `device`, `engine`):
+  - [x] C1. **Luật thuần** gói mới `internal/policy` (không import `device`, `engine`):
     ```go
     type Rules struct {
         DenyApps  []string `json:"denyApps,omitempty"`  // AI không bấm / gõ / mở
@@ -23,17 +23,17 @@
     - So app: macOS theo `AppID` (bundle id) đúng từng chữ, chấp nhận nhập tên app rồi UI đổi ra bundle id; Windows theo tên file exe không phân biệt hoa thường. Không so theo tiêu đề (tiêu đề do trang web đặt được).
     - Có `DenyApps` / `OnlyApps` mà không biết app đích → Deny. Không có luật nào → Allow, không tốn lần dò nào.
     - Bảng node → `Class` đặt ở `internal/policy/classify.go`, test bắt buộc **mọi** loại trong `model.StepTypes` có mặt (loại mới mà quên khai thì test đỏ).
-  - [ ] C2. **Chặn ở engine:** `engine.Options.Guard func(ctx, policy.Action) error` (nil = lượt người dùng / hẹn giờ – không áp). Gọi: đầu `runStep` cho node không dùng chuột (`open`, `app`, `window`, `shell`, `file`, `http`, `mcpTool`); và trong `beforePress` (69 C4) cho chuột, `checkEntry` (68 C4) cho phím.
+  - [x] C2. **Chặn ở engine:** `engine.Options.Guard func(ctx, policy.Action) error` (nil = lượt người dùng / hẹn giờ – không áp). Gọi: đầu `runStep` cho node không dùng chuột (`open`, `app`, `window`, `shell`, `file`, `http`, `mcpTool`); và trong `beforePress` (69 C4) cho chuột, `checkEntry` (68 C4) cho phím.
     - Kéo thả xét cả app ở điểm đầu và điểm cuối. Phím xét `FrontTarget`.
     - `open` URL / node web: lấy host sau khi thay biến; node web so host của **trang đang mở** lúc bấm, không phải URL lúc đầu (trang có thể chuyển hướng). Trình duyệt thường: host đọc được từ ô địa chỉ qua `internal/browser` thì so, không đọc được mà có `OnlyHosts` → Deny.
     - Lỗi mã mới `policy_denied`, `detail: {rule, app|host}`, thông điệp nói rõ luật ở đâu để người dùng sửa, và "đừng thử cách khác" để AI không đi vòng.
     - Node con (`Gọi kịch bản`), `mcpTool`, `shell` mở app hộ: shell không kiểm được bên trong lệnh → khi có `DenyApps` / `OnlyApps`, `shell` tự lên mức Ask. Nói rõ giới hạn này trong UI.
-  - [ ] C3. **Không cho nhìn** (`HideApps`): một điểm chặn chung `internal/app/aiview.go` bọc `mcpBackend.Capture`, `ReadText`, `Elements`, `FindImage`, `Windows` và ảnh lúc node của lượt AI.
+  - [x] C3. **Không cho nhìn** (`HideApps`): một điểm chặn chung `internal/app/aiview.go` bọc `mcpBackend.Capture`, `ReadText`, `Elements`, `FindImage`, `Windows` và ảnh lúc node của lượt AI.
     - macOS: đưa cửa sổ của app ẩn vào `excludingWindows` sẵn có trong `capture_clean` (ScreenCaptureKit vẽ phần phía sau). Windows: tô đen khung cửa sổ **phần nhìn thấy** theo thứ tự chồng (hàm `device.Redact` của 68 C7).
     - Xin đích danh app ẩn (`describe_screen window=…`, `elements app=…`) → `policy_denied`. `list_windows` vẫn liệt kê nhưng tiêu đề = "(ẩn)": AI cần biết có cửa sổ che chỗ đó.
     - `read_web_outline`, `TabShot`: host thuộc `DenyHosts` → từ chối.
     - Gói báo lỗi và lịch sử của lượt AI dùng ảnh đã che (che lúc chụp, không che lúc xuất).
-  - [ ] C4. **Nhận ra rủi ro** gói mới `internal/risk` (thuần):
+  - [x] C4. **Nhận ra rủi ro** gói mới `internal/risk` (thuần):
     ```go
     type Level int // Routine | High
     func Label(s string) (Level, string)          // nhãn nút → mức + từ khớp
@@ -45,7 +45,7 @@
     - Phím: Cmd/Ctrl+Enter, Cmd/Ctrl+Delete, Shift+Delete, Alt+F4, Cmd+Q → High. Enter đơn → High chỉ khi phần tử focus nằm trong app nhắn tin / form mà node trước là gõ chữ? **Không làm** ở bản đầu: nhầm quá nhiều; ghi là giới hạn đã biết.
     - Chữ gõ qua terminal: app đích là Terminal / iTerm / PowerShell / cmd và chữ có xuống dòng → High.
     - Gõ `{{secret.x}}` vào ô thường ở lượt AI (68 C4) → High.
-  - [ ] C5. **Thẻ duyệt đáng tin:** `Options.Approve func(ctx, Approval) error`, phía app ở `internal/app/approveapi.go` (event `ai:approve`, method `AnswerApprove(id, answer)`), dùng lại hàng chờ của `aiGate`.
+  - [x] C5. **Thẻ duyệt đáng tin:** `Options.Approve func(ctx, Approval) error`, phía app ở `internal/app/approveapi.go` (event `ai:approve`, method `AnswerApprove(id, answer)`), dùng lại hàng chờ của `aiGate`.
     ```go
     type Approval struct { ID, Script, Ref, What, Label, App, Window string; Chars int; Shot string; Remember bool }
     ```
@@ -56,11 +56,17 @@
     - 90 s không trả lời → từ chối, mã `approval_timeout`. Không có người ngồi máy là việc bình thường ở mức *Tự chạy*.
     - `DangerOps` giữ nguyên (hỏi trước lượt chạy); C5 hỏi **lúc sắp bấm** cho thứ chỉ biết khi chạy. Node đã nằm trong `DangerOps` được đồng ý thì không hỏi lần hai.
   - [ ] C6. **Từng bước / chạy khô cho lượt AI:** thanh mini, chip mức AI thêm *Từng bước*: mọi thao tác đều qua C5. Dùng `StepMode` sẵn có của engine, mở cho `SourceAI`. `run_script dryRun` = `simulate_script` + kiểm đích thật (tìm ảnh / phần tử trên màn hình đang có, vẽ chỗ **sẽ** bấm bằng lớp vẽ của [73](73-che-do-huong-dan.md)) mà không bấm. Chỉ làm sau 73.
-  - [ ] C7. **Lưu + UI:** `Settings.AIPolicy policy.Rules` ở file mới `internal/store/aipolicy.go`; `syncPolicy` = **không đồng bộ** (cùng nhóm quyền AI). MCP không có tool đọc / sửa luật; `get_preferences` chỉ báo `policy: true`.
+  - [x] C7. **Lưu + UI:** `Settings.AIPolicy policy.Rules` ở file mới `internal/store/aipolicy.go`; `syncPolicy` = **không đồng bộ** (cùng nhóm quyền AI). MCP không có tool đọc / sửa luật; `get_preferences` chỉ báo `policy: true`.
     - `components/settings/AiPolicySettings.tsx`: ba danh sách app (chọn từ app đang chạy / đã cài, có icon), danh sách trang, bảng loại thao tác × (Cho / Hỏi / Cấm), công tắc *Hỏi khi AI sắp bấm nút hậu quả lớn*. Gợi ý một chạm: *Ẩn app riêng tư* (điền trình quản lý mật khẩu + Tin nhắn nếu thấy đã cài).
     - Luật chỉ siết từ phía người dùng; đổi luật khi AI đang chạy → áp ngay ở thao tác kế.
-  - [ ] C8. **Test:** `Decide` theo bảng (Cấm thắng Cho, thiếu danh tính, kéo hai đầu, host con); engine: nút "Thanh toán" → gọi Approve trước khi có sự kiện nhấn, từ chối → không nhấn, duyệt rồi ảnh đổi → không nhấn; câu trả lời không kèm sự kiện vật lý bị bỏ; app ẩn không lọt vào ảnh lẫn chữ (so pixel vùng che); nhả phím không bao giờ qua `Guard`.
-  - **Chờ người dùng chốt:** (a) Ở mức *Tự chạy*, thao tác High vẫn hỏi – *đề xuất có, bật sẵn* (cùng tinh thần "thao tác nguy hiểm vẫn hỏi" đang có), tắt được bằng công tắc C7. Bạn đang để mức *Tự chạy* nên sẽ thấy thẻ này. (b) Áp luật cho cả hẹn giờ / CLI – *đề xuất không*. (c) Giới hạn: nhãn đọc sai hoặc nút chỉ có icon thì không nhận ra; đây là lưới đỡ, không phải tường.
+  - [x] C8. **Test:** `Decide` theo bảng (Cấm thắng Cho, thiếu danh tính, kéo hai đầu, host con); engine: nút "Thanh toán" → gọi Approve trước khi có sự kiện nhấn, từ chối → không nhấn, duyệt rồi ảnh đổi → không nhấn; câu trả lời không kèm sự kiện vật lý bị bỏ; app ẩn không lọt vào ảnh lẫn chữ (so pixel vùng che); nhả phím không bao giờ qua `Guard`.
+  - **Đã làm khác với bản kế hoạch trên** (2026-12-27):
+    - Luật app lưu cả bundle id lẫn tên (`policy.App`), app gõ tay thì Go tra bundle id lúc lưu. `HideApps` kéo theo cấm thao tác: không cho nhìn mà vẫn bấm được là bấm mò.
+    - Không có `Options.Guard`: engine giữ `Options.Policy` và tự xét, vì app đích / trang / nhãn nút chỉ biết sát lúc nhấn (`policypress.go`); node không dùng chuột xét ở `policystep.go`.
+    - Thẻ duyệt đi chung đường *Hỏi người dùng* (`AskQuestion.Kind = approve`), không thêm event / API riêng. `Luôn cho` nhớ theo nội dung kịch bản + node + luật + app + trang + nhãn, tới khi đóng app.
+    - Che app ẩn: macOS 14+ bỏ cửa sổ khỏi ảnh, máy khác tô đen phần nhìn thấy (`internal/aiview`).
+  - **Giới hạn đã biết:** nút chỉ có hình thì không nhận ra; Enter đơn không hỏi; menu ngữ cảnh có thể đóng khi app đích mất focus lúc duyệt (→ `target_changed`, không bấm nhầm); duyệt từ xa qua phần mềm điều khiển máy không được nhận; thông báo hệ thống của app ẩn không che; lệnh shell không xem được bên trong nên chỉ có thể hỏi.
+  - **Người dùng đã chốt (2026-12-27, theo đề xuất):** (a) Ở mức *Tự chạy*, thao tác High vẫn hỏi – *đề xuất có, bật sẵn* (cùng tinh thần "thao tác nguy hiểm vẫn hỏi" đang có), tắt được bằng công tắc C7. Bạn đang để mức *Tự chạy* nên sẽ thấy thẻ này. (b) Áp luật cho cả hẹn giờ / CLI – *đề xuất không*. (c) Giới hạn: nhãn đọc sai hoặc nút chỉ có icon thì không nhận ra; đây là lưới đỡ, không phải tường.
   - Chuẩn bị cho MCP: mã `policy_denied`, `approval_timeout`, trạng thái `current.doing = "approving"`; primer rút câu "App có thể chỉ cho soạn…" để chèn "`policy_denied` = người dùng cấm, đừng đi vòng".
   - Kiểm tra tay: cấm app Ghi chú → AI `open`, bấm Dock, Cmd+Tab rồi gõ đều bị chặn; ẩn 1Password → `screenshot` không thấy, `describe_screen` không có chữ; AI bấm Gửi trên Messenger → thẻ hiện, bấm *Cho lần này* thì gửi đúng một lần; kéo cửa sổ đi khi thẻ đang mở → không bấm nhầm.
   - Xong khi: C1–C5, C7, C8 xong. C6 sau 73.

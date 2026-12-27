@@ -43,7 +43,7 @@ func windowTarget(h uintptr) Target {
 	pid := windowPID(h)
 	p := procOf(pid)
 	owner, _, _ := procGetWindow.Call(h, gwOwner)
-	t := Target{WindowID: uint64(h), PID: int(pid), Start: p.start, App: p.app, Title: windowTitle(h), Box: frameRect(h).rect(),
+	t := Target{WindowID: uint64(h), PID: int(pid), Start: p.start, App: p.app, AppID: p.path, Title: windowTitle(h), Box: frameRect(h).rect(),
 		Popup: owner != 0, Elevated: p.elevated}
 	switch className(h) {
 	case "Shell_TrayWnd", "Shell_SecondaryTrayWnd":
@@ -65,6 +65,7 @@ func className(h uintptr) string {
 type procFacts struct {
 	start    int64
 	app      string
+	path     string
 	elevated bool
 }
 
@@ -78,7 +79,8 @@ func procOf(pid uint32) procFacts {
 	const queryLimited = 0x1000
 	h, _, _ := procOpenProcess.Call(queryLimited, 0, uintptr(pid))
 	if h == 0 {
-		return procFacts{app: processName(pid)}
+		path := processPath(pid)
+		return procFacts{app: exeName(path), path: path}
 	}
 	defer syscall.CloseHandle(syscall.Handle(h))
 	var born, exit, kern, user syscall.Filetime
@@ -89,7 +91,8 @@ func procOf(pid uint32) procFacts {
 	if p, ok := procCache.m[pid]; ok && p.start == start {
 		return p
 	}
-	p := procFacts{start: start, app: processName(pid)}
+	path := processPath(pid)
+	p := procFacts{start: start, app: exeName(path), path: path}
 	if mine, ok := ownIntegrity(); ok {
 		level, denied := integrity(h)
 		p.elevated = denied || level > mine // không cho mở token = tiến trình quyền cao hơn

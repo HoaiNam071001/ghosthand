@@ -11,9 +11,10 @@ import (
 // Một chỗ tính cho viền quanh màn hình (App.OnActivity), API SSE (event run:state), wait_run (current.doing).
 const (
 	DoingCountdown = "countdown"
-	DoingActing    = "acting"  // đang bấm / gõ / kéo – đừng chạm
-	DoingWaiting   = "waiting" // đang chờ ảnh / chữ / phần tử / cửa sổ… (Wait)
-	DoingHandoff   = "handoff" // chờ người dùng tự nhập mật khẩu (68) – AI không được nhìn màn hình
+	DoingActing    = "acting"    // đang bấm / gõ / kéo – đừng chạm
+	DoingWaiting   = "waiting"   // đang chờ ảnh / chữ / phần tử / cửa sổ… (Wait)
+	DoingHandoff   = "handoff"   // chờ người dùng tự nhập mật khẩu (68) – AI không được nhìn màn hình
+	DoingApproving = "approving" // chờ người dùng duyệt việc AI sắp làm (70)
 	DoingPaused    = "paused"
 	DoingDone      = "done"
 	DoingFailed    = "failed"
@@ -53,6 +54,8 @@ func ActivityOf(st Status, now time.Time) Activity {
 		}
 	case p != nil && p.Ask != nil && p.Ask.Kind == engine.AskHandoff:
 		a.Doing, a.What = DoingHandoff, p.Ask.App
+	case p != nil && p.Ask != nil && p.Ask.Kind == engine.AskApprove:
+		a.Doing, a.What = DoingApproving, p.Ask.Message
 	case p != nil && p.Wait != nil:
 		a.Doing, a.WaitKind, a.What = DoingWaiting, p.Wait.Kind, p.Wait.What
 		a.LeftS = ceilS(p.Wait.TimeoutMs - p.Wait.ElapsedMs)

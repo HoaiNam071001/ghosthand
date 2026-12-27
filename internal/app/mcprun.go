@@ -145,6 +145,14 @@ func secretEntryOK(sc model.Script, path string) bool {
 	return path != "" && !sc.IsTrial() && store.CurrentSettings().MCP.RunMode() == store.AIRunAsk
 }
 
+// approveKey – “Luôn cho ở kịch bản này” nhớ theo đúng nội dung; bản tạm / bản AI thử thì không nhớ được (AI viết lại lúc nào cũng được).
+func approveKey(sc model.Script, path string) string {
+	if path == "" || sc.IsTrial() {
+		return ""
+	}
+	return runHash(sc)
+}
+
 // Run – mcpsrv.Backend: đọc file, hỏi quyền, chạy với trần thời gian của AI.
 func (b mcpBackend) Run(sc model.Script, path string, values map[string]any, opt session.Options) (string, error) {
 	refs := map[string]string{}
@@ -160,6 +168,7 @@ func (b mcpBackend) Run(sc model.Script, path string, values map[string]any, opt
 	}
 	opt.MaxMinutes = store.CurrentSettings().MCP.Limit()
 	opt.SecretEntry = secretEntryOK(sc, path)
+	opt.ApproveKey = approveKey(sc, path)
 	noteTrialUsed(sc, path)
 	id, err := b.a.sess.Start(sc, values, opt)
 	if errors.Is(err, session.ErrBusy) {
@@ -183,11 +192,14 @@ func (b mcpBackend) Capture(r model.Rect) (image.Image, []string, error) {
 	if err := device.CaptureArea(r, device.Displays()); err != nil {
 		return nil, nil, err
 	}
-	img, err := device.RobotgoScreen{}.Capture(r)
+	img, masked, err := eyes.Capture(r)
 	if err != nil {
 		return nil, nil, err
 	}
 	img, hidden := b.a.hideSecret(img, r)
+	if masked {
+		hidden = append(hidden, "app người dùng ẩn với AI")
+	}
 	return img, hidden, nil
 }
 func (b mcpBackend) ReadText(img image.Image) ([]vision.TextLine, error) {
@@ -197,18 +209,18 @@ func (b mcpBackend) Elements(app string) ([]element.Node, error) {
 	if b.a.handingOff() {
 		return nil, errHandoff
 	}
-	return device.SystemElements{}.Elements(app)
+	return eyes.AsElements().Elements(app)
 }
 func (b mcpBackend) FindImage(s model.Step, area model.Rect) (engine.FindResult, error) {
 	sc := model.Script{Region: &area}
 	aiDef, aiSecrets := aiOptions(s)
-	return engine.New(nil, sc, engine.Options{Screen: device.MainScreen(), Displays: device.Displays(), AIDefault: aiDef, Secrets: aiSecrets}).FindOnce(s)
+	return engine.New(nil, sc, engine.Options{Screen: device.MainScreen(), Displays: device.Displays(), AIDefault: aiDef, Secrets: aiSecrets, View: &eyes}).FindOnce(s)
 }
 func (b mcpBackend) TemplateScale(img image.Image, r model.Rect) float64 {
 	return device.TemplateScale(img, r)
 }
 func (b mcpBackend) MousePosition() (int, int)            { return device.Location() }
-func (b mcpBackend) Windows() ([]model.WindowInfo, error) { return device.SystemWindows{}.List() }
+func (b mcpBackend) Windows() ([]model.WindowInfo, error) { return eyes.List() }
 
 // showMain – đưa màn chính lên (hộp hỏi cần chỗ).
 func (a *App) showMain() {
