@@ -23,7 +23,7 @@ Nguồn: repo `../deskdive` (Rust, bản 0.5.2, commit 14618ab), đọc 2026-12-
 | Kết quả có kiểm chứng (đúng / sai / chưa chắc) | `src/models/verify/mod.rs` | `screenUnchanged`, `verifyAction` của phần tử | [71](tasks/phase3/71-ket-qua-co-bang-chung.md) |
 | Chặn lặp vô ích, thấy không tiến triển thì dừng | `src/control/gate.rs` (ProgressGuard, RepeatGuard) | `stuck` (3 lỗi giống nhau) | [71](tasks/phase3/71-ket-qua-co-bang-chung.md) |
 | Không gửi lại ảnh khi màn hình không đổi | `docs/host-protocol.md` (`since_observation_id`) | Luôn gửi ảnh mới | [71](tasks/phase3/71-ket-qua-co-bang-chung.md) |
-| Gọi một lần nhiều thao tác, vẫn có rào | `src/control/block.rs`, `docs/host-protocol.md` | `run_step` một node / lần; `run_script` cả kịch bản | [72](tasks/phase3/72-ai-chay-cum-thao-tac.md) |
+| Gọi một lần nhiều thao tác, vẫn có rào | `src/control/block.rs`, `docs/host-protocol.md` | `run_step` một node hoặc cụm ≤ 12 node (đã làm) | [72](tasks/phase3/72-ai-chay-cum-thao-tac.md) |
 | Vẽ chỉ dẫn lên màn hình; chế độ Hướng dẫn chỉ chỉ chỗ, không bấm | `docs/host-protocol.md` (annotations), `src/control/gate.rs` (Guide) | Viền màn hình (`internal/runborder`) | [73](tasks/phase3/73-che-do-huong-dan.md) |
 | Ra lệnh bằng lời ngay trong app, vai trò model, trần chi phí, trí nhớ | `src/models/brain/*`, `src/context/*`, `src/config` | Node Hỏi AI (một câu hỏi – một câu trả lời) | [74](tasks/phase3/74-tro-ly-trong-app.md) |
 | Mượn Claude / Codex đã cài làm bộ não, gõ lệnh ngay trong app | `src/shell/*`, `docs/configuration.md` (Foreground destination) | Chỉ chiều ngược lại (app AI gọi vào Ghosthand) | [74 C0](tasks/phase3/74-tro-ly-trong-app.md) |

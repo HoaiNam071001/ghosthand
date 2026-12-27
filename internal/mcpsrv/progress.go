@@ -15,13 +15,8 @@ import (
 
 const idleAfter = 3
 
-// idleErr – run_step bị chặn vì làm mãi không thấy tác dụng; code: no_progress | repeat_blocked.
-type idleErr struct{ code, msg string }
-
-func (e *idleErr) Error() string { return e.msg }
-
 func idleErrorf(code, format string, a ...any) error {
-	return &idleErr{code, fmt.Sprintf(format, a...)}
+	return &codedErr{code, fmt.Sprintf(format, a...)}
 }
 
 type idleAct struct {

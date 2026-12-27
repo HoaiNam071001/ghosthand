@@ -431,6 +431,22 @@ export namespace engine {
 	        this.max = source["max"];
 	    }
 	}
+	export class Cut {
+	    why: string;
+	    note: string;
+	    next: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Cut(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.why = source["why"];
+	        this.note = source["note"];
+	        this.next = source["next"];
+	    }
+	}
 	export class ElementPick {
 	    selectors: string[];
 	    occurrence: number;
@@ -2572,6 +2588,7 @@ export namespace session {
 	    failedStep?: string;
 	    reached?: boolean;
 	    timedOut?: boolean;
+	    cut?: engine.Cut;
 	    stoppedBy?: string;
 	
 	    static createFrom(source: any = {}) {
@@ -2593,6 +2610,7 @@ export namespace session {
 	        this.failedStep = source["failedStep"];
 	        this.reached = source["reached"];
 	        this.timedOut = source["timedOut"];
+	        this.cut = this.convertValues(source["cut"], engine.Cut);
 	        this.stoppedBy = source["stoppedBy"];
 	    }
 	

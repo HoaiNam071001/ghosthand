@@ -4,6 +4,13 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 72 – AI chạy cụm thao tác (2026-12-27) · [72](phase3/72-ai-chay-cum-thao-tac.md)
+- [ ] Nhờ AI điền form 5 ô (trang mẫu) → 1–2 lần gọi `run_step` thay vì ≥ 5, nhanh hơn thấy rõ
+- [ ] Đang chạy cụm thì mở app khác lên trước → dừng đúng chỗ (`target_changed`), không gõ vào app đó; phần đã làm còn trong nháp
+- [ ] AI làm tiếp phần còn lại sau khi cụm dừng → không ô nào bị gõ hai lần
+- [ ] Chạm chuột giữa cụm → cụm dừng, AI hỏi lại
+- [ ] `draft save` rồi tự bấm Chạy → chạy lại y như vậy
+
 ## 71 – Kết quả có bằng chứng (2026-12-27) · [71](phase3/71-ket-qua-co-bang-chung.md)
 - [ ] Nhờ AI bấm vào chỗ trống vài lần liền → lần thứ 4 bị chặn, AI nói lý do và xem lại màn hình
 - [ ] Nhờ AI bấm nút mở hộp thoại → AI biết là có tác dụng; bấm hỏng thì AI không báo "xong"

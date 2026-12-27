@@ -71,6 +71,9 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	opt.KeepShots, opt.ShotEach, opt.ShotsDir = true, r.opt.ShotEach, m.deps.ShotsDir()
 	opt.AllowDanger, opt.StopAt, opt.Seed, opt.Pins = canDanger, r.opt.StopAt, r.seed, r.opt.Pins
 	opt.Secrets, opt.MCP, opt.AIDefault = r.secrets, m.deps.MCP, m.deps.AIDefault().Config()
+	if r.opt.Burst > 0 {
+		opt.Burst = &engine.Burst{Max: r.opt.Burst, Displays: m.deps.Displays}
+	}
 	opt.OnProgress = func(p engine.Progress) {
 		m.mu.Lock()
 		r.status.Progress = &p
@@ -133,7 +136,7 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	}
 	carry := eng.Carry()
 	m.mu.Lock()
-	r.carry, r.shots, r.status.Reached, r.status.TimedOut = &carry, eng.Shots(), eng.Reached(), eng.TimedOut()
+	r.carry, r.shots, r.status.Reached, r.status.TimedOut, r.status.Cut = &carry, eng.Shots(), eng.Reached(), eng.TimedOut(), eng.Cut()
 	m.mu.Unlock()
 	if r.opt.NoHistory {
 		// kịch bản tạm của AI: vết chạy vẫn giữ trong bộ nhớ (Trace), không ghi thư mục lịch sử

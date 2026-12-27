@@ -33,12 +33,17 @@ func fail(err error) (*mcp.CallToolResult, any, error) {
 	return r, nil, nil
 }
 
-// errorBody – {error, code, detail?}; code: invalid | not_found | conflict | busy | no_progress | repeat_blocked.
+// codedErr – lời gọi bị từ chối trước khi chạy, kèm mã: busy | id_conflict (run_step) | no_progress | repeat_blocked (progress.go).
+type codedErr struct{ code, msg string }
+
+func (e *codedErr) Error() string { return e.msg }
+
+// errorBody – {error, code, detail?}; code: invalid | not_found | conflict | mã của codedErr.
 func errorBody(err error) map[string]any {
 	body := map[string]any{"error": err.Error(), "code": "invalid"}
 	var se *model.ScriptError
 	var ce *store.ConflictError
-	var ie *idleErr
+	var ie *codedErr
 	switch {
 	case errors.As(err, &ce):
 		body["code"], body["revision"] = ce.Code(), ce.Have

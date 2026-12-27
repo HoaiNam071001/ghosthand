@@ -163,7 +163,7 @@ func (e *Engine) decide(ctx context.Context, a policy.Action, v policy.Verdict, 
 	case ans.Answer != model.PortApprove:
 		return true, &policyErr{rule: v.Rule, app: app, byUser: true}
 	}
-	g.ok[key] = true
+	g.ok[key], e.burst.asked = true, true
 	if q.at != nil {
 		return true, e.sameAsApproved(ctx, before)
 	}

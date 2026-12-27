@@ -52,6 +52,7 @@ type Options struct {
 	ApproveKey   string                      // cùng Policy: khoá nhớ “Luôn cho ở kịch bản này” ("" = không cho nhớ – kịch bản tạm)
 	View         *aiview.View                // lượt AI: nhìn màn hình qua đây (ẩn app người dùng không cho nhìn); nil = nhìn thẳng
 	WatchClicks  bool                        // lượt AI: đo tác dụng của node chuột / phím → StepResult.Effect (effect.go); node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
+	Burst        *Burst                      // AI chạy cụm: dừng giữa chừng khi hiện trạng khác lúc bắt đầu (burst.go); nil = không
 }
 
 // Carry – kết quả node (theo id) + biến {{vars.…}} của vòng cuối một lần chạy, để lần sau chạy tiếp mà biến node trước vẫn có.
@@ -87,7 +88,7 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners, e.yield = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners, o.Yield
 	e.ask, e.entry, e.secretEntry = o.Ask, o.Entry, o.SecretEntry
 	e.target = targeting{probe: o.Targets, always: o.CheckTarget, elevate: o.Targets != nil && goruntime.GOOS == "windows"}
-	e.pasteLines = o.PasteLines
+	e.pasteLines, e.burst.opt = o.PasteLines, o.Burst
 	e.guard = guarding{rules: o.Policy, key: o.ApproveKey}
 	if o.View != nil {
 		e.scr, e.wins, e.elems = o.View.AsScreen(), o.View.AsWindows(), o.View.AsElements()

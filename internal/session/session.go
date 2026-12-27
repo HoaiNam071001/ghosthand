@@ -81,6 +81,7 @@ type Options struct {
 	MaxMinutes int                         `json:"maxMinutes,omitempty"` // trần thời gian lượt chạy (AI) – kịch bản đặt dài hơn / không đặt thì dùng trần này
 	ShotEach   bool                        `json:"shotEach,omitempty"`   // chụp màn sau mỗi node thành công (AI xin – shots: each)
 	NoHistory  bool                        `json:"noHistory,omitempty"`  // không ghi lịch sử chạy (AI chạy kịch bản tạm – 46 B1)
+	Burst      time.Duration               `json:"-"`                    // AI chạy cụm node (72): tối đa bấy lâu, hiện trạng đổi thì dừng giữa chừng → Status.Cut
 	// dấu vân tay thao tác nguy hiểm người dùng vừa đồng ý (DangerCheck) – chạy được và ghi nhớ; trống = chỉ chạy khi đã đồng ý trước đó
 	ConfirmDanger string `json:"confirmDanger,omitempty"`
 	// lượt AI, kịch bản đã lưu: người dùng vừa / đã đồng ý cho đúng nội dung này chạy – {{secret.x}} được gõ vào ô mật khẩu (68)
@@ -104,6 +105,7 @@ type Status struct {
 	FailedStep string           `json:"failedStep,omitempty"` // node làm lần chạy dừng vì lỗi
 	Reached    bool             `json:"reached,omitempty"`    // dừng vì đã chạy xong node StopAt
 	TimedOut   bool             `json:"timedOut,omitempty"`   // dừng vì hết thời gian tối đa (kịch bản / trần mỗi lượt AI)
+	Cut        *engine.Cut      `json:"cut,omitempty"`        // cụm node (Options.Burst) dừng giữa chừng: vì sao, node nào chưa chạy
 	StoppedBy  string           `json:"stoppedBy,omitempty"`  // ai dừng: StopBy* ("" = không rõ)
 }
 

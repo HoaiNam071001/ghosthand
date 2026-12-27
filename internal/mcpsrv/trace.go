@@ -77,6 +77,9 @@ func traceView(tr session.Trace, sc model.Script, shotW map[string]int) map[stri
 	if tr.TimedOut {
 		v["timedOut"] = true
 	}
+	if tr.Cut != nil {
+		v["cut"] = tr.Cut
+	}
 	if tr.Error != "" {
 		v["error"] = tr.Error
 	}
@@ -149,6 +152,8 @@ func nextHint(tr session.Trace) string {
 		return "node " + tr.FailedStep + " lỗi: đọc error.detail / ảnh, sửa bằng update_script rồi resume_run (chạy tiếp từ node đó, giữ biến node trước)"
 	case tr.State == session.StateStopped:
 		return "đã dừng – " + stoppedByText[tr.StoppedBy]
+	case tr.Cut != nil:
+		return "cụm dừng giữa chừng (cut) – xem lại màn hình rồi mới làm tiếp phần chưa chạy"
 	case tr.TimedOut:
 		return "dừng vì hết thời gian tối đa (maxMinutes của kịch bản hoặc trần mỗi lượt AI trong Cài đặt) – chưa chắc đã chạy hết; resume_run from node kế nếu cần"
 	case tr.Reached:

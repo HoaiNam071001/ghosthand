@@ -83,6 +83,7 @@ func (e *Engine) runLoop(ctx context.Context, loop int) error {
 	}
 	var trail []string // các node gần nhất – báo lỗi lặp vô hạn
 	e.setProg(func(p *Progress) { p.From, p.Counter = nil, nil })
+	var prev *model.StepResult
 	cur := e.sc.Start
 	for n := 1; cur != ""; n++ {
 		s := e.byID[cur]
@@ -90,6 +91,9 @@ func (e *Engine) runLoop(ctx context.Context, loop int) error {
 			e.failed = s.ID
 			return fmt.Errorf("vòng %d: đã chạy %d node mà chưa xong – có thể lặp vô hạn ở %s; thêm node Đếm để giới hạn số vòng lặp",
 				loop, maxNodeRuns, strings.Join(trail, " → "))
+		}
+		if e.burstStop(ctx, s, prev) {
+			return nil
 		}
 		e.breakBefore(s, loop)
 		prevClick := e.lastClick
@@ -140,7 +144,7 @@ func (e *Engine) runLoop(ctx context.Context, loop int) error {
 				return err
 			}
 		}
-		cur = next
+		cur, prev = next, &res
 	}
 	return nil
 }

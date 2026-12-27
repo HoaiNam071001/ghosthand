@@ -124,6 +124,7 @@ type Engine struct {
 	pasted       bool                         // node đang chạy đã đổi sang dán vì pasteLines
 	entryUnknown bool                         // node đang chạy đã gõ mà không biết ô nhận phím là ô gì
 	lastClick    *clickMark                   // ảnh trước node chuột vừa chạy – node kế lỗi thì so (clickwatch.go)
+	burst        bursting                     // chạy theo cụm: kiểm hiện trạng trước mỗi node (burst.go)
 	fx           effectWatch                  // đo tác dụng của node đang chạy (effect.go)
 	dialogText   string                       // chữ hộp thoại JS node web vừa tự đóng (webdialog.go)
 	ask          Asker                        // Options.Ask (askuser.go) – nil = không có người trả lời

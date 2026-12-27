@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/draw"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -20,11 +21,14 @@ import (
 type liveScreen struct {
 	fakeScreen
 	in    *devicetest.FakeInput
+	mu    sync.Mutex
 	did   time.Time
 	paint func(since time.Duration, rect func(r model.Rect, c color.Color))
 }
 
 func (f *liveScreen) Capture(r model.Rect) (image.Image, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if f.did.IsZero() && slices.ContainsFunc(f.in.Lines(), func(l string) bool { return l == "click left false" || l == "type z" }) {
 		f.did = time.Now()
 	}
@@ -82,7 +86,7 @@ func TestEffectOfClick(t *testing.T) {
 	}{
 		"đứng yên": {still, model.EffectNone, nil},
 		"nút đổi màu": {func(since time.Duration, rect func(model.Rect, color.Color)) {
-			if since > 0 {
+			if since >= 0 {
 				rect(btn, blue)
 			}
 		}, model.EffectSeen, []string{"pixels"}},
@@ -93,12 +97,12 @@ func TestEffectOfClick(t *testing.T) {
 		}, model.EffectSeen, []string{"pixels"}},
 		"video ở góc khác": {func(since time.Duration, rect func(model.Rect, color.Color)) {
 			rect(model.Rect{X: 700, Y: 500, W: 300, H: 200}, color.Gray{uint8(time.Now().UnixMilli() * 7)})
-			if since > 0 {
+			if since >= 0 {
 				rect(model.Rect{X: 700, Y: 500, W: 300, H: 200}, color.Black)
 			}
 		}, model.EffectUnsure, nil},
 		"con trỏ chữ hiện ra": {func(since time.Duration, rect func(model.Rect, color.Color)) {
-			if since > 0 {
+			if since >= 0 {
 				rect(model.Rect{X: 300, Y: 290, W: 2, H: 20}, color.Black)
 			}
 		}, model.EffectUnsure, nil},
@@ -157,6 +161,8 @@ type lateWindow struct {
 
 func (w lateWindow) List() ([]model.WindowInfo, error) {
 	ws, err := w.FakeWindows.List()
+	w.scr.mu.Lock()
+	defer w.scr.mu.Unlock()
 	if !w.scr.did.IsZero() && time.Since(w.scr.did) > 200*time.Millisecond {
 		ws[0].Front = false
 		ws = append([]model.WindowInfo{{ID: 2, PID: 77, App: "Notes", Title: "Lưu?", Front: true}}, ws...)
@@ -172,7 +178,7 @@ func TestEffectOfTyping(t *testing.T) {
 		return func(e *Engine) { e.entry = func() device.Entry { return en } }
 	}
 	typed := func(since time.Duration, rect func(model.Rect, color.Color)) {
-		if since > 0 {
+		if since >= 0 {
 			rect(model.Rect{X: 205, Y: 205, W: 12, H: 14}, color.Black)
 		}
 	}
