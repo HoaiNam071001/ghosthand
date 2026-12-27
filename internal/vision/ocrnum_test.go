@@ -152,3 +152,28 @@ func TestNumRunsSplitsColumns(t *testing.T) {
 		t.Errorf("%+v", rs)
 	}
 }
+
+// Lượt vie bỏ sót chữ sát bên trái con số (“GO 3709” chỉ ra “3709”): đọc miếng rộng hơn, chỉ nhận khi con số vẫn y nguyên.
+func TestFixNumbersRecoversPrefix(t *testing.T) {
+	img := numPage(color.Black, color.White, 4, 100, 40)
+	draw.Draw(img, image.Rect(82, 40, 86, 52), image.NewUniform(color.Black), image.Point{}, draw.Src)
+	draw.Draw(img, image.Rect(88, 40, 92, 52), image.NewUniform(color.Black), image.Point{}, draw.Src)
+	num := numLine("3709", model.Rect{X: 100, Y: 40, W: 22, H: 12})
+	for wide, want := range map[string]string{"GO 3709": "GO 3709", "GO 3708": "3709", "@ 3709": "3709", "": "3709"} {
+		read := func(cs []NumCrop) []TextLine {
+			if len(cs) != 2 || cs[1].X != 82 {
+				t.Fatalf("cần miếng hẹp và miếng lấy thêm bên trái: %+v", cs)
+			}
+			return []TextLine{numLine("3709", model.Rect{W: 22, H: 12}), numLine(wide, model.Rect{W: 40, H: 12})}
+		}
+		if got := FixNumbers(img, []TextLine{num}, nil, read); len(got) != 1 || got[0].Text != want {
+			t.Errorf("%q: %+v, cần %q", wide, got, want)
+		}
+	}
+	// chỗ đó đã có chữ đọc được thì không đọc thêm
+	var seen []NumCrop
+	FixNumbers(img, []TextLine{numLine("Số", model.Rect{X: 82, Y: 40, W: 10, H: 12}), num}, nil, readAs("3709", &seen))
+	if len(seen) != 1 {
+		t.Errorf("%d miếng, cần 1", len(seen))
+	}
+}

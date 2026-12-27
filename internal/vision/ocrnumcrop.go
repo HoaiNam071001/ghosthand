@@ -36,11 +36,12 @@ func gray8(src image.Image) *image.Gray {
 }
 
 // cropNumber nới khung ra hết con số (lượt vie hay cắt lẹm chữ số đầu / cuối), rồi chuẩn hoá: chữ đen nền trắng, cao numHeight.
-// Nền lấy chung cho cả miếng nên nét đậm không bị khoét rỗng như PrepOCR. Trả thêm khung đã nới (px ảnh gốc).
-func cropNumber(g *image.Gray, b model.Rect) (NumCrop, model.Rect) {
+// Nền lấy chung cho cả miếng nên nét đậm không bị khoét rỗng như PrepOCR. Trả thêm khung đã nới (px ảnh gốc)
+// và khung cụm chữ kề bên trái, cách không quá một dấu cách (rỗng = không có).
+func cropNumber(g *image.Gray, b model.Rect) (NumCrop, model.Rect, image.Rectangle) {
 	box := image.Rect(b.X, b.Y, b.X+b.W, b.Y+b.H).Intersect(g.Rect)
 	if box.Dx() < 2 || box.Dy() < numMin/2 {
-		return blankCrop(), b
+		return blankCrop(), b, image.Rectangle{}
 	}
 	// nền = màu của viền quanh khung. Khung to bằng cả nút thì viền đó đã ở ngoài nút (thấy gần như một mảng đặc, hoặc không thấy
 	// nét nào) → lấy màu hay gặp nhất bên trong
@@ -53,7 +54,7 @@ func cropNumber(g *image.Gray, b model.Rect) (NumCrop, model.Rect) {
 		}
 	}
 	if r.Dy() < numMin {
-		return blankCrop(), b
+		return blankCrop(), b, image.Rectangle{}
 	}
 	part := image.NewGray(image.Rect(0, 0, r.Dx(), r.Dy()))
 	for y := range r.Dy() {
@@ -72,7 +73,7 @@ func cropNumber(g *image.Gray, b model.Rect) (NumCrop, model.Rect) {
 		out.Pix[i] = 255
 	}
 	draw.CatmullRom.Scale(out, image.Rect(NumPad, NumPad, NumPad+w, NumPad+numHeight), part, part.Rect, draw.Src, nil)
-	return NumCrop{Img: out, Scale: k, Pad: NumPad, X: r.Min.X, Y: r.Min.Y}, model.Rect{X: r.Min.X, Y: r.Min.Y, W: r.Dx(), H: r.Dy()}
+	return NumCrop{Img: out, Scale: k, Pad: NumPad, X: r.Min.X, Y: r.Min.Y}, model.Rect{X: r.Min.X, Y: r.Min.Y, W: r.Dx(), H: r.Dy()}, m.leftOf(r)
 }
 
 // blankCrop – miếng trống: bộ đọc không ra gì nên con số giữ nguyên như lượt vie.
@@ -196,26 +197,42 @@ func (m *inkMask) dropOutside() {
 	}
 }
 
-// bounds – khung sát nét của con số: từ box nới hai bên tới khi gặp khe rộng hơn numGap.
-func (m *inkMask) bounds(box image.Rectangle) image.Rectangle {
-	ink := func(x0, x1 int) image.Rectangle {
-		var o image.Rectangle
-		for x := x0; x < x1; x++ {
-			for y := m.r.Min.Y; y < m.r.Max.Y; y++ {
-				if m.at(x, y) {
-					o = o.Union(image.Rect(x, y, x+1, y+1))
-				}
+// leftOf – cụm nét kề bên trái r, cách không quá một dấu cách và không cao hơn hẳn r.
+func (m *inkMask) leftOf(r image.Rectangle) image.Rectangle {
+	seed := m.ink(max(m.r.Min.X, r.Min.X-r.Dy()), r.Min.X)
+	if seed.Empty() {
+		return seed
+	}
+	o := m.bounds(seed)
+	o.Max.X = min(o.Max.X, r.Min.X)
+	if o.Dy() > r.Dy()*3/2 {
+		return image.Rectangle{}
+	}
+	return o
+}
+
+// ink – khung sát nét trong các cột [x0, x1).
+func (m *inkMask) ink(x0, x1 int) image.Rectangle {
+	var o image.Rectangle
+	for x := x0; x < x1; x++ {
+		for y := m.r.Min.Y; y < m.r.Max.Y; y++ {
+			if m.at(x, y) {
+				o = o.Union(image.Rect(x, y, x+1, y+1))
 			}
 		}
-		return o
 	}
-	r := ink(box.Min.X, box.Max.X)
+	return o
+}
+
+// bounds – khung sát nét của con số: từ box nới hai bên tới khi gặp khe rộng hơn numGap.
+func (m *inkMask) bounds(box image.Rectangle) image.Rectangle {
+	r := m.ink(box.Min.X, box.Max.X)
 	if r.Empty() {
 		return r
 	}
 	gap := max(2, int(float64(r.Dy())*numGap))
 	for {
-		n := r.Union(ink(max(m.r.Min.X, r.Min.X-gap), r.Min.X)).Union(ink(r.Max.X, min(m.r.Max.X, r.Max.X+gap)))
+		n := r.Union(m.ink(max(m.r.Min.X, r.Min.X-gap), r.Min.X)).Union(m.ink(r.Max.X, min(m.r.Max.X, r.Max.X+gap)))
 		if n == r {
 			return r
 		}

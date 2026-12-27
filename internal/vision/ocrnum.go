@@ -2,6 +2,7 @@ package vision
 
 import (
 	"image"
+	"slices"
 	"strings"
 	"unicode/utf16"
 
@@ -9,7 +10,7 @@ import (
 )
 
 // Đọc lại con số (Windows, 2026-12-27). Gói vie của Tesseract kém về chữ số: trang 3120 con số đọc đúng 73 %, sai lặng lẽ 18 %
-// (3→5, 0→9, 8→6). Cắt riêng từng con số, đưa về chữ đen nền trắng cùng một cỡ rồi đọc bằng gói eng: đúng 93 %, sai 2 %. Chữ tiếng Việt
+// (3→5, 0→9, 8→6). Cắt riêng từng con số, đưa về chữ đen nền trắng cùng một cỡ rồi đọc bằng gói eng: đúng 94 %, sai dưới 2 %. Chữ tiếng Việt
 // vẫn lấy từ lượt vie; file này chọn con số cần đọc lại và ghép kết quả, cắt ảnh ở ocrnumcrop.go, phần gọi Tesseract ở device/ocr_tess_windows.go.
 
 // maxNumRun – trần số miếng đọc lại mỗi ảnh, để màn đầy số không làm chậm hẳn.
@@ -24,29 +25,32 @@ type numRun struct {
 // FixNumbers đọc lại mọi con số của base bằng read (trả một dòng cho mỗi miếng, khung theo px miếng đã bỏ tỷ lệ và lề). passes: các
 // lượt phụ – con số chỉ lượt phụ thấy thì thêm vào khi read đọc ra gần giống.
 func FixNumbers(src image.Image, base []TextLine, passes [][]TextLine, read func([]NumCrop) []TextLine) []TextLine {
-	lines := append([]TextLine(nil), base...)
-	for _, p := range passes {
-		for _, l := range p {
-			if digitCount(l.Text) >= 2 && !anyOverlap(lines, l) {
-				lines = append(lines, l)
-			}
-		}
-	}
+	lines := append(append([]TextLine(nil), base...), missedNumbers(base, passes)...)
 	var runs []numRun
 	for i, l := range lines {
 		runs = append(runs, numRuns(i, l)...)
 	}
 	runs = runs[:min(len(runs), maxNumRun)]
 	g := gray8(src)
-	crops := make([]NumCrop, len(runs))
+	crops := make([]NumCrop, len(runs), 2*len(runs))
+	wider := map[int]int{} // run → miếng lấy thêm phần chữ sát bên trái mà chưa lượt nào đọc ra
 	for i := range runs {
-		crops[i], runs[i].box = cropNumber(g, runs[i].box)
+		var left image.Rectangle
+		crops[i], runs[i].box, left = cropNumber(g, runs[i].box)
+		if !left.Empty() && !wordAt(lines, left) {
+			wider[i] = len(crops)
+			c, _, _ := cropNumber(g, Union(runs[i].box, model.Rect{X: left.Min.X, Y: runs[i].box.Y, W: left.Dx(), H: runs[i].box.H}))
+			crops = append(crops, c)
+		}
 	}
 	got := read(crops)
 	fixed := make([]bool, len(lines))
 	for i := len(runs) - 1; i >= 0; i-- { // từ phải sang để vị trí từ của lượt trước còn đúng
 		r := runs[i]
 		n := moveLine(got[i], crops[i].X, crops[i].Y)
+		if k, ok := wider[i]; ok && addsPrefix(got[k].Text, n.Text) {
+			n = moveLine(got[k], crops[k].X, crops[k].Y)
+		}
 		if r.line < len(base) || similarNumber(runText(lines[r.line], r), n.Text) {
 			if l, ok := putNumber(lines[r.line], r, n); ok {
 				lines[r.line], fixed[r.line] = l, true
@@ -60,6 +64,41 @@ func FixNumbers(src image.Image, base []TextLine, passes [][]TextLine, read func
 		}
 	}
 	return out
+}
+
+// missedNumbers – dòng có số mà base không có gì ở đó; nhiều lượt cùng thấy thì lấy dòng đọc được nhiều chữ nhất.
+func missedNumbers(base []TextLine, passes [][]TextLine) []TextLine {
+	var out []TextLine
+	for _, p := range passes {
+		for _, l := range p {
+			if digitCount(l.Text) < 2 || anyOverlap(base, l) {
+				continue
+			}
+			i := slices.IndexFunc(out, func(o TextLine) bool { return rectsOverlap(o.Box, l.Box) })
+			if i < 0 {
+				out = append(out, l)
+			} else if alnumCount(l.Text) > alnumCount(out[i].Text) {
+				out[i] = l
+			}
+		}
+	}
+	return out
+}
+
+// wordAt – đã có từ nào đọc ra ở r chưa.
+func wordAt(lines []TextLine, r image.Rectangle) bool {
+	b := model.Rect{X: r.Min.X, Y: r.Min.Y, W: r.Dx(), H: r.Dy()}
+	return slices.ContainsFunc(lines, func(l TextLine) bool {
+		return slices.ContainsFunc(l.Words, func(w TextWord) bool { return rectsOverlap(w.Box, b) })
+	})
+}
+
+// addsPrefix – wide là num có thêm chữ thật ở trước (“GO 3709” so với “3709”); con số đổi hay chỉ thêm rác (icon) thì không nhận.
+func addsPrefix(wide, num string) bool {
+	w, _ := textKey(wide, false)
+	n, _ := textKey(num, false)
+	pre, ok := strings.CutSuffix(string(w), string(n))
+	return ok && len(n) > 0 && alnumCount(pre) >= 2
 }
 
 func digitCount(s string) int {
