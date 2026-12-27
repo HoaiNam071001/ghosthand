@@ -59,6 +59,8 @@ type App struct {
 	pickCancel context.CancelFunc // huỷ lần Chọn phần tử đang chờ
 	wispPickB  *wisp.Browser      // kết nối Wisp riêng cho Chọn element (wisppick.go) – không phụ thuộc Cài đặt trình duyệt
 
+	aiLog *store.AILog // dòng thời gian của AI (ailogapi.go)
+
 	upd updateState // bản mới đã hỏi được + đang cập nhật (updateapi.go)
 
 	cloudsync syncState // đồng bộ cloud (syncrun.go)
@@ -70,7 +72,11 @@ func NewApp(background bool) *App {
 	a := &App{mode: ModeMain, winDisp: -1, ovDisp: -1, hub: api.NewHub(), mcpc: &mcpclient.Manager{}, revs: store.NewRevisions(), schedRuns: map[string]model.Schedule{},
 		ai:   aiGate{pending: map[string]chan string{}, allowed: newAllowList()},
 		asks: askGate{pending: map[string]askWaiting{}, always: map[string]bool{}}}
-	a.sess = session.New(a.emit, session.Deps{MCP: a.mcpCall, Stage: a.stageRun, Ask: a.askUser})
+	deps := session.Deps{MCP: a.mcpCall, Stage: a.stageRun, Ask: a.askUser}
+	if a.aiLog = newAILog(); a.aiLog != nil {
+		deps.Timeline = a.aiLog.Add
+	}
+	a.sess = session.New(a.emit, deps)
 	a.sess.OnEnd = a.onRunEnd
 	a.sess.OnActivity = a.onActivity
 	a.background = background
@@ -108,6 +114,9 @@ func (a *App) shutdown(ctx context.Context) {
 	time.AfterFunc(3*time.Second, func() { os.Exit(0) })
 	log.Print("thoát")
 	a.StopScript()
+	if a.aiLog != nil {
+		a.aiLog.Flush()
+	}
 	a.CancelPick()
 	a.stopHotkeys()
 	a.stopAPI()

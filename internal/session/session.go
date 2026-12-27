@@ -121,6 +121,7 @@ type run struct {
 	values  map[string]any
 	secrets map[string]string // giá trị bí mật kịch bản dùng (chỉ trong bộ nhớ, engine che ở mọi kết quả)
 	cancel  context.CancelFunc
+	tl      *timeline // dòng thời gian (lượt AI)
 	eng     *engine.Engine
 	done    chan struct{}
 	err     error // lỗi của lần chạy (nil khi xong / bị dừng) – đọc sau khi done đóng

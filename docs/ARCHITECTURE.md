@@ -149,6 +149,7 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 | MCP cho AI (bước 31, `mcpapi.go`) | `SetMCPSettings`, `MCPLog` (lệnh AI gần đây), `MCPTools`, `MCPSeenClients` |
 | Tự khám (bước 76, `doctorapi.go`) | `Doctor` (nút *Kiểm tra tất cả*; cùng danh sách ở `GET /doctor` cho `ghosthand doctor`, phần hỏng ở `check_permissions`) |
 | Nhật ký app (bước 76, `logapi.go`) | `OpenLogFolder` (thư mục `logs/`); `ExportRunBundle(…, withLog)` kèm nhật ký vào gói lỗi |
+| Dòng thời gian của AI (bước 76, `ailogapi.go`) | `AILogDays`, `AILogEvents(day)`, `AILogImage(day, name)`, `ClearAILog` |
 | Nối app AI (bước 76, `mcphostapi.go`) | `MCPHosts` (app AI trên máy + trạng thái), `ConnectMCPHost(id, replace)`, `DisconnectMCPHost(id)`, `MCPClients` (cấu hình mẫu để dán tay) |
 | Gói kịch bản .zip (28 R3, `packapi.go`) | `ExportPack`, `ImportPack` |
 | Mẫu thử | `Samples`, `OpenSample(id)` (ghi sân thử ra `ConfigDir/sandbox`, trả kịch bản), `OpenSandboxPage(page)` |
@@ -311,6 +312,8 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 `internal/api` – API local (bước 22): `server.go` (route, `Backend`, `Listen` 127.0.0.1 + token, chặn Host lạ, lỗi có mã; 59: `/health` kèm version + commit, `POST /quit` – `App.quitBlocker` chung với nút Cập nhật), `events.go` (SSE `/events`), `hub.go` (phát event tới SSE). `internal/api/batch.go` (61 M2: `/batch`, `/batch/stop`). `internal/cli` – lệnh `run` / `test` / `quit`: `cli.go` (`Parse`, `Main`, mã thoát), `test.go` (61 M2: `ParseTest`, `Client.Test` – bảng qua / lỗi), `quit.go` (59: `ghosthand quit` – thoát êm rồi chờ tắt hẳn; `scripts/dev-install.sh` dùng), `client.go` (nối app qua `api.json`, mở app khi chưa có, theo SSE), `launch.go` (mở app tách terminal; `--background` = mở nền cho `--mcp` – `LaunchBackground`, `IsBackground`) + `console_*.go` (gắn console Windows).
 
 `internal/device/lane.go` – luồng riêng có hạn cho mọi lời gọi COM (76 C10): app khác treo thì bỏ luồng kẹt, dựng luồng mới; lỗi `ErrAppHung` → mã `timeout`.
+
+Dòng thời gian của AI (76 C6): `session/timeline.go` đổi kết quả node + việc đang làm thành `model.RunEvent` → `store/ailog.go` ghi `ai-log/<ngày>.jsonl` trên goroutine riêng (7 ngày); ảnh quanh chỗ bấm từ `engine/pressclip.go`. Giao diện: `flow/aiLog.ts` (gom lượt, chữ) → `components/runs/AiTimeline.tsx` → `AiLogView.tsx` (nối Go). Không ghi chữ đã gõ.
 
 `internal/applog` – nhật ký app (76 C8): `applog.go` (`Start` chuyển gói `log` chuẩn sang `logs/ghosthand.log` 2 MB × 3, vết sập ở `crash.log`), `redact.go` (che khoá, mật khẩu, thư mục nhà ở mọi dòng). Muốn ghi thêm thì `log.Printf`; không ghi tên kịch bản, chữ trên màn hình.
 

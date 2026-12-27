@@ -123,6 +123,7 @@ func (e *Engine) runLoop(ctx context.Context, loop int) error {
 		if e.onNode != nil {
 			e.onNode(shown)
 		}
+		e.fx.clip = nil // node điều khiển kế tiếp không đo gì, đừng nhận nhầm ảnh của node này
 		if res.Status == model.StatusCancelled {
 			return ctx.Err()
 		}

@@ -26,6 +26,7 @@ type Options struct {
 	Displays     []model.Rect // khung các màn (tìm "cả màn", kiểm tra vùng chụp); nil = không kiểm tra
 	OnProgress   func(Progress)
 	OnNode       func(model.StepResult)       // mỗi node chạy xong
+	PressClips   bool                         // giữ ảnh nhỏ trước / sau quanh chỗ bấm của node vừa chạy (Engine.PressClip, gọi trong OnNode); cần WatchClicks
 	Debug        bool                         // dừng ở node có Breakpoint (chạy từ app)
 	StepMode     bool                         // dừng trước mỗi node (chạy từng node)
 	KeepShots    bool                         // chụp màn hình lúc node thất bại (lịch sử chạy)
@@ -92,6 +93,7 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.annotate, e.guideOnly = o.Annotate, o.GuideOnly
 	e.ask, e.entry, e.secretEntry = o.Ask, o.Entry, o.SecretEntry
 	e.target = targeting{probe: o.Targets, always: o.CheckTarget, elevate: o.Targets != nil && goruntime.GOOS == "windows"}
+	e.pressClips = o.PressClips
 	e.pasteLines, e.burst.opt = o.PasteLines, o.Burst
 	e.guard = guarding{rules: o.Policy, key: o.ApproveKey}
 	if o.View != nil {

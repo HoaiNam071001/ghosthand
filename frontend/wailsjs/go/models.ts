@@ -1280,6 +1280,24 @@ export namespace model {
 		    return a;
 		}
 	}
+	export class Clip {
+	    before: string;
+	    after?: string;
+	    x: number;
+	    y: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Clip(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.before = source["before"];
+	        this.after = source["after"];
+	        this.x = source["x"];
+	        this.y = source["y"];
+	    }
+	}
 	
 	export class Edge {
 	    id: string;
@@ -1485,6 +1503,71 @@ export namespace model {
 	        this.count = source["count"];
 	        this.delayMs = source["delayMs"];
 	    }
+	}
+	export class RunEvent {
+	    seq: number;
+	    // Go type: time
+	    at: any;
+	    kind: string;
+	    runId?: string;
+	    script?: string;
+	    ref?: string;
+	    type?: string;
+	    name?: string;
+	    what?: string;
+	    status?: string;
+	    code?: string;
+	    msg?: string;
+	    ms?: number;
+	    chars?: number;
+	    effect?: Effect;
+	    clip?: Clip;
+	    by?: string;
+	    lost?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new RunEvent(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.seq = source["seq"];
+	        this.at = this.convertValues(source["at"], null);
+	        this.kind = source["kind"];
+	        this.runId = source["runId"];
+	        this.script = source["script"];
+	        this.ref = source["ref"];
+	        this.type = source["type"];
+	        this.name = source["name"];
+	        this.what = source["what"];
+	        this.status = source["status"];
+	        this.code = source["code"];
+	        this.msg = source["msg"];
+	        this.ms = source["ms"];
+	        this.chars = source["chars"];
+	        this.effect = this.convertValues(source["effect"], Effect);
+	        this.clip = this.convertValues(source["clip"], Clip);
+	        this.by = source["by"];
+	        this.lost = source["lost"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class StepError {
 	    code: string;

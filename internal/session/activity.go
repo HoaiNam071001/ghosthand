@@ -77,10 +77,15 @@ func (m *Manager) noteActivity(r *run) {
 	a := ActivityOf(r.status, m.deps.Now())
 	changed := a.Doing != r.doing.Doing || a.PausedBy != r.doing.PausedBy || a.What != r.doing.What
 	r.doing = a
+	tl, touchBy := r.tl, ""
+	if r.status.Progress != nil {
+		touchBy = r.status.Progress.TouchBy
+	}
 	m.mu.Unlock()
 	if !changed {
 		return
 	}
+	tl.doing(a, touchBy)
 	m.emit("run:state", a)
 	if m.OnActivity != nil {
 		m.OnActivity(a)

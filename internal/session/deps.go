@@ -60,6 +60,8 @@ type Deps struct {
 	// SelfGuard – lượt AI: bọc Input để không bấm / gõ vào cửa sổ của chính app (hộp hỏi quyền, Cài đặt).
 	SelfGuard func(in device.Input) device.Input
 	SaveRun   func(rec model.RunRecord, path string, shots map[string]image.Image) error
+	// Timeline – nơi ghi dòng thời gian của lượt AI (76 C6); nil = không ghi.
+	Timeline Timeline
 	// ShotsDir – thư mục ảnh trong Cài đặt (node Chụp màn hình để trống saveDir), đọc lúc bắt đầu mỗi phiên.
 	ShotsDir func() string
 	// KeepAwake – giữ máy thức trong lúc chạy (Script.KeepAwake); nil = thật (macOS caffeinate, Windows SetThreadExecutionState).

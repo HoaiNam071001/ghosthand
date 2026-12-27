@@ -108,6 +108,7 @@ type Engine struct {
 	gameArea    *model.Rect                          // khung game Wisp của node đang chạy (resolveGameArea)
 	browser     web.Browser                          // node web (webstep.go) – nil = không điều khiển trình duyệt
 
+	pressClips   bool                         // Options.PressClips
 	onNode       func(model.StepResult)       // mỗi node chạy xong (event engine:node) – có thể nil
 	shots        map[string]image.Image       // ảnh màn hình lúc node thất bại theo tên file (nil = không chụp – runlog.go)
 	failN        int                          // số ảnh lúc lỗi đã chụp (shots còn có ảnh sau mỗi node)

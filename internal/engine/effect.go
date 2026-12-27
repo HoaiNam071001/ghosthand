@@ -32,6 +32,7 @@ type effectWatch struct {
 	step   *model.Step // nil = node này không đo
 	before *effectShot
 	runs   map[string]int // id node → số lần đã đo
+	clip   *PressClip     // ảnh nhỏ quanh chỗ bấm (pressclip.go)
 }
 
 // effectShot – màn hình ngay trước thao tác.
@@ -45,11 +46,13 @@ type effectShot struct {
 	pids   []int
 	entry  device.Entry
 	clip   string
+
+	clipArea model.Rect // khung ảnh nhỏ (pressclip.go)
 }
 
 // startEffect – đầu mỗi lần chạy node s.
 func (e *Engine) startEffect(s model.Step) {
-	e.fx.step, e.fx.before = nil, nil
+	e.fx.step, e.fx.before, e.fx.clip = nil, nil, nil
 	if e.watchClicks && (mouseSteps[s.Type] || s.Type == model.StepText || s.Type == model.StepKey) {
 		e.fx.step = &s
 	}
@@ -75,6 +78,7 @@ func (e *Engine) markEffect() {
 		return
 	}
 	b.screen = vision.Thumb(img)
+	e.clipBefore(img, b)
 	if ws != nil {
 		b.front, _ = foreground(ws)
 		b.pids = []int{b.front.PID}
@@ -109,15 +113,20 @@ func (e *Engine) glance(on model.Rect) (image.Image, []model.WindowInfo) {
 
 // grayOf – phần area của ảnh img chụp màn on.
 func grayOf(img image.Image, on, area model.Rect) vision.Gray {
-	b := img.Bounds()
-	kx, ky := float64(b.Dx())/float64(on.W), float64(b.Dy())/float64(on.H) // Retina: ảnh lớn hơn vùng chụp
-	r := image.Rect(int(float64(area.X-on.X)*kx), int(float64(area.Y-on.Y)*ky), int(float64(area.X-on.X+area.W)*kx), int(float64(area.Y-on.Y+area.H)*ky))
+	r := pixelsOf(img, on, area)
 	if s, ok := img.(interface {
 		SubImage(image.Rectangle) image.Image
 	}); ok {
-		return vision.ToGray(s.SubImage(r.Add(b.Min)))
+		return vision.ToGray(s.SubImage(r))
 	}
 	return vision.ToGray(img)
+}
+
+// pixelsOf – khung điểm ảnh của vùng area trong ảnh img chụp màn on (Retina: ảnh lớn hơn vùng chụp).
+func pixelsOf(img image.Image, on, area model.Rect) image.Rectangle {
+	b := img.Bounds()
+	kx, ky := float64(b.Dx())/float64(on.W), float64(b.Dy())/float64(on.H)
+	return image.Rect(int(float64(area.X-on.X)*kx), int(float64(area.Y-on.Y)*ky), int(float64(area.X-on.X+area.W)*kx), int(float64(area.Y-on.Y+area.H)*ky)).Add(b.Min)
 }
 
 // displayAt – màn chứa p; không rõ thì màn kịch bản đang dùng.
@@ -245,7 +254,9 @@ func (e *Engine) lookEffect(b *effectShot) (by []string, area, screen float64, o
 			by = append(by, "window")
 		}
 	}
-	if now := e.focusNow(); now.State != device.EntryUnknown && b.entry.State != device.EntryUnknown && now != b.entry {
+	now := e.focusNow()
+	e.clipAfter(img, b, now)
+	if now.State != device.EntryUnknown && b.entry.State != device.EntryUnknown && now != b.entry {
 		by = append(by, "focus")
 	}
 	if copies(*e.fx.step) {

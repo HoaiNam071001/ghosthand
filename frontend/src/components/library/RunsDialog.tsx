@@ -12,6 +12,7 @@ import { runHead, runRows } from '../../flow/run';
 import type { StepResult } from '../../types';
 import { libraryRun, runDot, runStatsParts } from './runs';
 import RunsDelete from './RunsDelete';
+import AiLogView from '../runs/AiLogView';
 import RunTreeView from '../runs/RunTreeView';
 import Segmented from '../Segmented';
 
@@ -38,7 +39,7 @@ export function RunsBody({ onClose, closable = false }: { onClose: () => void; c
   const [sel, setSel] = useState(history[0]?.id ?? '');
   const [run, setRun] = useState<{ summary: RunSummary; results: StepResult[] } | null>(null);
   const [error, setError] = useState('');
-  const [as, setAs] = useState<'tree' | 'list'>('tree'); // bước 60: cây node (mặc định) hoặc danh sách từng bước
+  const [as, setAs] = useState<'tree' | 'list' | 'ai'>('tree'); // bước 60: cây node (mặc định), danh sách từng bước; 76: mọi việc AI đã làm (không theo kịch bản)
   const loadShot = useCallback((shot: string) => runShotUrl(sel, shot), [sel]);
   useEffect(() => {
     let live = true;
@@ -75,7 +76,7 @@ export function RunsBody({ onClose, closable = false }: { onClose: () => void; c
             {statsLine && <div className="text-xs text-muted" title={t('runs.statsTip')}>{statsLine}</div>}
             {error && <div className="text-[13px] text-danger-text">{error}</div>}
           </div>
-          <Segmented label={t('runs.viewKind')} value={as} onChange={setAs} options={[{ id: 'tree', label: t('runs.tree') }, { id: 'list', label: t('runs.list') }]} />
+          <Segmented label={t('runs.viewKind')} value={as} onChange={setAs} options={[{ id: 'tree', label: t('runs.tree') }, { id: 'list', label: t('runs.list') }, { id: 'ai', label: t('runs.ai') }]} />
           <label className="flex flex-none items-center gap-1.5 text-xs text-muted" title={t('runs.withLogTip')}>
             <input type="checkbox" checked={withLog} onChange={(e) => setWithLog(e.target.checked)} className="accent-accent" />{t('runs.withLog')}</label>
           <button disabled={!sel} onClick={exportBundle} className="h-8 rounded-control border border-line px-2.5 text-[13px] enabled:hover:bg-hover disabled:opacity-50"
@@ -85,7 +86,7 @@ export function RunsBody({ onClose, closable = false }: { onClose: () => void; c
             title={t('runs.viewFlowTip')}>{t('runs.viewFlow')}</button>
           {closable && <button onClick={onClose} aria-label={t('smp.close')} className="h-8 w-8 rounded-control text-muted hover:bg-hover hover:text-ink">✕</button>}
         </div>
-        <div className="flex min-h-0 flex-1">
+        {as === 'ai' ? <div className="min-h-0 flex-1"><AiLogView /></div> : <div className="flex min-h-0 flex-1">
           <ol className="w-[260px] flex-none overflow-y-auto border-r border-line p-1.5">
             {history.map((h) => {
               const r = libraryRun(h, h.id === sel);
@@ -112,7 +113,7 @@ export function RunsBody({ onClose, closable = false }: { onClose: () => void; c
                 onSelect={() => {}} loadShot={loadShot} />
             ) : <p className="grid h-full place-items-center text-muted">{sel ? t('runs.reading') : t('runs.pick')}</p>}
           </div>
-        </div>
+        </div>}
     </>
   );
 }

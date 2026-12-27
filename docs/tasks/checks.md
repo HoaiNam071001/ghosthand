@@ -4,6 +4,12 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C6 – Dòng thời gian của AI (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Nhờ AI làm một việc khoảng 20 bước → Lịch sử chạy → *AI đã làm*: đủ các bước, ảnh trước / sau đúng chỗ, chấm đỏ đúng nút đã bấm
+- [ ] Trong lúc AI làm: chạm chuột, từ chối một lần xin phép, bấm dừng → mỗi việc có một dòng nói đúng lý do
+- [ ] Nhờ AI gõ một đoạn chữ và bấm vào ô mật khẩu → chỉ thấy số ký tự, không có ảnh
+- [ ] Bấm *Xoá* → danh sách trống, thư mục `ai-log` không còn file
+
 ## 76 C10 – App khác treo (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] macOS: mở Ghi chú, Terminal gõ `killall -STOP Notes`, chạy node tìm phần tử ở Notes → báo *app không trả lời* sau vài giây; tìm ở app khác ngay sau đó vẫn chạy; xong gõ `killall -CONT Notes`
 - [ ] macOS: bấm phần tử / đọc bảng ở Chrome trang nặng vẫn đủ như trước

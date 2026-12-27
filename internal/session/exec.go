@@ -90,18 +90,26 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 		m.emit("engine:progress", p)
 		m.noteActivity(r)
 	}
+	tl := m.newTimeline(r)
+	m.mu.Lock()
+	r.tl = tl
+	m.mu.Unlock()
+	opt.PressClips = tl != nil
+	var eng *engine.Engine
 	opt.OnNode = func(res model.StepResult) {
+		tl.node(res, eng.PressClip())
 		rec.Add(res, types[res.NodeID])
 		m.noteNode(r, res)
 		m.emit("engine:node", res)
 	}
-	eng := engine.New(in, r.sc, opt)
+	eng = engine.New(in, r.sc, opt)
 	hand.ctx, hand.eng = ctx, eng
 	m.mu.Lock()
 	r.eng = eng
 	m.mu.Unlock()
 	context.AfterFunc(ctx, func() { held.ReleaseAll() }) // dừng (F8, góc, AI): nhả ngay, không đợi engine về tới chỗ nhả
 
+	tl.add(model.RunEvent{Kind: model.EvStart, Script: st.Script}, nil, nil)
 	m.emit("run:started", Started{RunID: st.RunID, Source: st.Source, Script: st.Script, Path: st.Path, Preset: st.Preset})
 	m.emit("engine:state", true)
 	m.noteActivity(r)
@@ -191,10 +199,11 @@ func (m *Manager) finish(r *run, err error) {
 	if m.cur == r {
 		m.cur = nil
 	}
-	st := r.status
+	st, tl := r.status, r.tl
 	m.mu.Unlock()
 	close(r.done)
 	m.noteActivity(r)
+	tl.add(model.RunEvent{Kind: model.EvEnd, Status: state, By: st.StoppedBy, Ms: st.DurationMs}, nil, nil)
 	m.emit("run:ended", st)
 	if m.OnEnd != nil {
 		m.OnEnd(st, r.err)

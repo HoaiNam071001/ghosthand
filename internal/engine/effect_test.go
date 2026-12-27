@@ -266,3 +266,56 @@ func TestEffectDoesNotSlowLoops(t *testing.T) {
 		t.Errorf("lượt người dùng: %+v", res.Effect)
 	}
 }
+
+// Ảnh nhỏ quanh chỗ bấm (76 C6): trước là nút xanh, sau là nút đã đổi màu; gõ chữ hoặc bấm vào ô mật khẩu thì không có ảnh.
+func TestPressClip(t *testing.T) {
+	t.Parallel()
+	red := color.RGBA{230, 40, 40, 255}
+	paint := func(since time.Duration, rect func(model.Rect, color.Color)) {
+		if since < 0 {
+			rect(btn, blue)
+		} else {
+			rect(btn, red)
+		}
+	}
+	run := func(s model.Step, entry func() device.Entry) *PressClip {
+		in := &devicetest.FakeInput{}
+		e := newEngine(in, scripttest.Linear(model.Script{Loops: 1, Steps: []model.Step{s}}), nil)
+		e.scr, e.watchClicks, e.pressClips, e.screen, e.displays = &liveScreen{in: in, paint: paint}, true, true, fxScreen, []model.Rect{fxScreen}
+		e.wins, e.entry = &devicetest.FakeWindows{}, entry
+		var clip *PressClip
+		e.onNode = func(model.StepResult) { clip = e.PressClip() }
+		if err := e.Run(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if e.PressClip() != nil {
+			t.Error("ảnh của node trước còn lại cho node sau")
+		}
+		return clip
+	}
+	c := run(clickAt(300, 300), nil)
+	if c == nil || c.After == nil || c.Size.W != clipW || c.Size.H != clipH {
+		t.Fatalf("%+v", c)
+	}
+	if got := c.Before.At(c.At.X, c.At.Y); got != blue {
+		t.Errorf("ảnh trước, tại chỗ bấm: %v", got)
+	}
+	if got := c.After.At(c.At.X, c.At.Y); got != red {
+		t.Errorf("ảnh sau: %v", got)
+	}
+	if c = run(clickAt(5, 5), nil); c == nil || c.At.X != 5 || c.At.Y != 5 {
+		t.Errorf("sát mép màn hình: %+v", c)
+	}
+	if c = run(modeltest.Step(model.StepText, func(s *model.Step) { s.Text = "z" }), nil); c != nil {
+		t.Error("gõ chữ không được có ảnh")
+	}
+	asks := 0
+	if c = run(clickAt(300, 300), func() device.Entry {
+		if asks++; asks == 1 {
+			return device.Entry{State: device.EntryClear, PID: 1}
+		}
+		return device.Entry{State: device.EntryProtected, PID: 1}
+	}); c != nil {
+		t.Error("bấm vào ô mật khẩu không được có ảnh")
+	}
+}

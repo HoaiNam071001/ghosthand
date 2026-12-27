@@ -1,14 +1,17 @@
 // Màn #demo-runtree (bước 60): Lịch sử chạy dạng cây với kịch bản mẫu Bảng giá + lần chạy giả (thành công / lỗi lượt 3 –
-// ?run=fail), không cần Go. Cùng giao diện hộp thoại Lịch sử chạy (RunTreeView).
+// ?run=fail), không cần Go; ?view=ai: dòng thời gian của AI. Cùng giao diện hộp thoại Lịch sử chạy (RunTreeView).
 import { useMemo, useState } from 'react';
 import Segmented from '../components/Segmented';
+import AiTimeline from '../components/runs/AiTimeline';
 import RunTreeView from '../components/runs/RunTreeView';
+import { DEMO_AI_EVENTS, demoAiImage } from '../demo/aiLogDemo';
 import { demoDataScript, demoRun } from '../demo/dataDemo';
 
 export default function DemoRunTree() {
   const sc = useMemo(demoDataScript, []);
   const [which, setWhich] = useState<'ok' | 'fail'>(new URLSearchParams(location.search).get('run') === 'fail' ? 'fail' : 'ok');
   const results = useMemo(() => demoRun(which === 'fail'), [which]);
+  if (new URLSearchParams(location.search).get('view') === 'ai') return <div className="h-screen bg-surface text-ink"><AiTimeline events={DEMO_AI_EVENTS} loadImage={demoAiImage} /></div>;
   return (
     <div className="flex h-screen flex-col bg-bg text-ink">
       <div className="flex flex-none items-center gap-3 border-b border-line bg-chrome px-4 py-2.5">

@@ -6,10 +6,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** 76.
+- **Đang làm:** không có (dừng theo yêu cầu người dùng 2026-12-27; 76 còn C3, C7, C11).
 - **Xong code, chờ kiểm tra tay:** 73, 72, 71 (C5, nén ảnh C6 chờ số đo), 70, 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-12-27 (73, 72, 71, 70, 69, 68, 67, 66).
+- **Tiếp theo:** 76 C11, C3 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (76, 73, 72, 71, 70, 69, 68, 67, 66).
 
 ## Tính năng của hệ thống
 
@@ -93,7 +93,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Lịch sử chạy, debug | Lưu 50 lần chạy gần nhất / kịch bản, mở lại từ thư viện; điểm dừng, từng node (F10), chạy từ node, chạy riêng một node | [20 F5](phase3/20-flow.md), [20 F7](phase3/20-flow.md) |
 | 🧪 | Hẹn giờ, thông báo, CLI / API local | Chạy lúc HH:mm, báo Telegram / Discord / webhook, lệnh `ghosthand run`, API local cho chương trình khác (tắt mặc định). **Xong code 2026-10-20**, chưa thử tay | [22](phase3/22-hen-gio-cli-api.md) |
 | 🧪 | Kiểm tra cửa sổ đích ngay trước khi bấm / gõ | Cửa sổ khác chen lên thì không bấm; cửa sổ dời thì bấm theo; lượt AI luôn bật, lượt người dùng tuỳ chọn | [69](phase3/69-kiem-tra-dich.md) |
-| ⬜ | Dòng thời gian lượt chạy, tự khám, nhật ký | Xem lại từng thao tác của AI; `ghosthand doctor` / `self-check`; log xoay vòng đã che bí mật | [76](phase3/76-van-hanh.md) |
+| 🧪 | Dòng thời gian lượt chạy, tự khám, nhật ký | Xem lại từng thao tác của AI 7 ngày gần đây; `ghosthand doctor`; log xoay vòng đã che bí mật | [76](phase3/76-van-hanh.md) |
 
 ### AI
 
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**75 / 86 bước xong code** · 🧪 **[421 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**75 / 86 bước xong code** · 🧪 **[425 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -196,7 +196,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🟡 đang làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 5 / 7 | [6 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 8 / 8 | [5 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 7 / 7 | [7 việc](checks.md) |
-| 🟡 đang làm | [76. Vận hành](phase3/76-van-hanh.md) | 6 / 11 | [13 việc](checks.md) |
+| 🟡 đang làm | [76. Vận hành](phase3/76-van-hanh.md) | 8 / 11 | [17 việc](checks.md) |
 | ⬜ chưa làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 0 / 13 |  |
 | ⬜ chưa làm | [75. Giọng nói](phase3/75-giong-noi.md) | 0 / 9 |  |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |
