@@ -85,11 +85,12 @@ func (s *Server) screenshot(ctx context.Context, _ *mcp.CallToolRequest, in shot
 	if err != nil {
 		return fail(err)
 	}
-	img, err := s.back.Capture(r)
+	img, hidden, err := s.back.Capture(r)
 	if err != nil {
 		return fail(err)
 	}
 	out := map[string]any{"area": r}
+	noteHidden(out, hidden)
 	if in.Marks {
 		var shown image.Image
 		if shown, err = s.markImage(img, r, in.areaIn, in.App, out); err != nil {
@@ -117,6 +118,13 @@ func (s *Server) screenshot(ctx context.Context, _ *mcp.CallToolRequest, in shot
 	}
 	res.Content = append(res.Content, c)
 	return res, nil, nil
+}
+
+// noteHidden – báo AI phần ảnh đã bị che để khỏi tưởng là lỗi chụp.
+func noteHidden(out map[string]any, hidden []string) {
+	if len(hidden) > 0 {
+		out["hidden"] = hidden
+	}
 }
 
 // tabShot – ảnh một tab Chrome của app (webTab "active" = tab đang hiện); chỉ trang http(s) như read_web_outline.
@@ -153,7 +161,7 @@ func (s *Server) describeScreen(_ context.Context, _ *mcp.CallToolRequest, in de
 	if in.Elements {
 		return s.describeElements(in, r)
 	}
-	img, err := s.back.Capture(r)
+	img, hidden, err := s.back.Capture(r)
 	if err != nil {
 		return fail(err)
 	}
@@ -169,6 +177,7 @@ func (s *Server) describeScreen(_ context.Context, _ *mcp.CallToolRequest, in de
 			W: int(float64(b.W) / k), H: int(float64(b.H) / k)}})
 	}
 	out := map[string]any{"area": r, "lines": lines}
+	noteHidden(out, hidden)
 	if len(read) > maxLines {
 		out["omittedLines"] = len(read) - maxLines
 	}

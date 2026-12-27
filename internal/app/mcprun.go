@@ -139,6 +139,12 @@ func (a *App) stopAIRun(m store.MCPSettings) {
 	a.ai.mu.Unlock()
 }
 
+// secretEntryOK – kịch bản đã lưu (không phải bản AI thử) vừa qua hộp hỏi / đã được cho phép: người dùng biết nó sẽ chạy nên
+// {{secret.x}} được gõ vào ô mật khẩu. Mức Tự chạy không hỏi ai nên không tính là đã đồng ý.
+func secretEntryOK(sc model.Script, path string) bool {
+	return path != "" && !sc.IsTrial() && store.CurrentSettings().MCP.RunMode() == store.AIRunAsk
+}
+
 // Run – mcpsrv.Backend: đọc file, hỏi quyền, chạy với trần thời gian của AI.
 func (b mcpBackend) Run(sc model.Script, path string, values map[string]any, opt session.Options) (string, error) {
 	refs := map[string]string{}
@@ -153,6 +159,7 @@ func (b mcpBackend) Run(sc model.Script, path string, values map[string]any, opt
 		return "", err
 	}
 	opt.MaxMinutes = store.CurrentSettings().MCP.Limit()
+	opt.SecretEntry = secretEntryOK(sc, path)
 	noteTrialUsed(sc, path)
 	id, err := b.a.sess.Start(sc, values, opt)
 	if errors.Is(err, session.ErrBusy) {
@@ -169,16 +176,27 @@ func (b mcpBackend) Trace(id string) (session.Trace, error) { return b.a.sess.Tr
 func (b mcpBackend) Stop(id string) bool                    { return b.a.sess.Stop(id, session.StopByAI) }
 
 // Capture – chụp vùng r; cửa sổ app đang ở màn chính thì vẫn chụp như người dùng thấy (không ẩn – AI cần thấy cả app).
-func (b mcpBackend) Capture(r model.Rect) (image.Image, error) {
-	if err := device.CaptureArea(r, device.Displays()); err != nil {
-		return nil, err
+func (b mcpBackend) Capture(r model.Rect) (image.Image, []string, error) {
+	if b.a.handingOff() {
+		return nil, nil, errHandoff
 	}
-	return device.RobotgoScreen{}.Capture(r)
+	if err := device.CaptureArea(r, device.Displays()); err != nil {
+		return nil, nil, err
+	}
+	img, err := device.RobotgoScreen{}.Capture(r)
+	if err != nil {
+		return nil, nil, err
+	}
+	img, hidden := b.a.hideSecret(img, r)
+	return img, hidden, nil
 }
 func (b mcpBackend) ReadText(img image.Image) ([]vision.TextLine, error) {
 	return device.SystemOCR{}.ReadText(img)
 }
 func (b mcpBackend) Elements(app string) ([]element.Node, error) {
+	if b.a.handingOff() {
+		return nil, errHandoff
+	}
 	return device.SystemElements{}.Elements(app)
 }
 func (b mcpBackend) FindImage(s model.Step, area model.Rect) (engine.FindResult, error) {

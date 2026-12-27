@@ -47,6 +47,7 @@ type fakeBackend struct {
 	probed        string
 	elems         []element.Node // Elements trả (43 A)
 	elemReads     int
+	hidden        []string     // Capture trả: thứ đã che
 	captures      int          // số lần NoteCapture
 	found         model.Step   // node FindImage nhận lần cuối
 	batch         *batch.Batch // run_batch (batch_test.go)

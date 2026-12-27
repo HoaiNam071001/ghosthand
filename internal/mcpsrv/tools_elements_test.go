@@ -163,3 +163,20 @@ func TestCaptureNotes(t *testing.T) {
 		t.Fatalf("captures = %d, cần 2 (describe_screen + screenshot, không tính get_mouse_position)", back.captures)
 	}
 }
+
+// Ảnh có phần bị che thì báo AI, không lấy làm ảnh mẫu (68).
+func TestHiddenSecret(t *testing.T) {
+	cs, back := connect(t)
+	if out, _ := call(t, cs, "screenshot", map[string]any{}); out["hidden"] != nil {
+		t.Errorf("không che gì mà có hidden: %v", out)
+	}
+	back.hidden = []string{"ô mật khẩu"}
+	for _, tool := range []string{"screenshot", "describe_screen"} {
+		if out, isErr := call(t, cs, tool, map[string]any{}); isErr || len(out["hidden"].([]any)) != 1 {
+			t.Errorf("%s: %v", tool, out)
+		}
+	}
+	if _, isErr := call(t, cs, "capture_template", map[string]any{"x": 1, "y": 1, "w": 50, "h": 50}); !isErr {
+		t.Error("ảnh mẫu có ô mật khẩu phải bị từ chối")
+	}
+}

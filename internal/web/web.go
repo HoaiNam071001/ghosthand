@@ -83,6 +83,7 @@ type Found struct {
 	Count    int        // số phần tử đang hiện khớp selector đã dùng
 	Counts   []SelCount // số khớp từng selector đã xét (không thấy: mọi selector) – chi tiết lỗi cho AI
 	NoDialog bool       // Query.Scope dialog nhưng trang không có hộp thoại đang mở
+	Secret   bool       // phần tử là ô mật khẩu
 	Value    string     // Query.Read: giá trị đọc được
 	Wheel    *Wheel     // Query.Wheel và phần tử ngoài khung nhìn: khung cần lăn (OK = false, Rect là khung phần tử)
 	Dialog   *Dialog    // trang đang mở hộp thoại JS, Query.Dialog "" – chưa tìm (OK = false)

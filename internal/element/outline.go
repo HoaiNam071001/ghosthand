@@ -18,6 +18,7 @@ type Item struct {
 	Name        string     `json:"name,omitempty"`
 	Value       string     `json:"value,omitempty"`
 	Box         model.Rect `json:"box"`
+	Secret      bool       `json:"secret,omitempty"`      // ô mật khẩu
 	Interactive bool       `json:"interactive,omitempty"` // bấm / gõ được (A1 chỉ vẽ số lên các phần tử này)
 }
 
@@ -49,7 +50,7 @@ func Outline(nodes []Node, o OutlineOpts) (items []Item, omitted int) {
 		if !n.Shown() || skipNode(nodes, i) {
 			continue
 		}
-		it := Item{Index: i, Role: n.Role, Name: clip(n.Name()), Box: n.Box, Interactive: n.Interactive()}
+		it := Item{Index: i, Role: n.Role, Name: clip(n.Name()), Box: n.Box, Secret: n.Secret, Interactive: n.Interactive()}
 		if v := clip(n.Value); v != it.Name && (editable(n.Role) || n.Role == "checkbox" || n.Role == "switch" || n.Role == "slider") {
 			it.Value = v
 		}
@@ -109,6 +110,9 @@ func (it Item) Line() string {
 	}
 	if it.Value != "" {
 		s += fmt.Sprintf(" = %q", it.Value)
+	}
+	if it.Secret {
+		s += " (mật khẩu)"
 	}
 	return s + fmt.Sprintf(" {%d,%d,%d,%d}", it.Box.X, it.Box.Y, it.Box.W, it.Box.H)
 }

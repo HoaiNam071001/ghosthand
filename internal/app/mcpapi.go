@@ -210,6 +210,9 @@ func (b mcpBackend) ReadOutline(ctx context.Context, tab string, onlyDialog, all
 
 // TabShot – chỉ chụp tab đang mở, không bật trình duyệt: không đụng chuột / phím nên mọi mức AI đều dùng được.
 func (b mcpBackend) TabShot(ctx context.Context, tab string) (web.TabShot, error) {
+	if b.a.handingOff() {
+		return web.TabShot{}, errHandoff
+	}
 	if w := b.a.wispFor(); w != nil {
 		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		defer cancel()

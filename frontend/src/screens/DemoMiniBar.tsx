@@ -72,6 +72,10 @@ export default function DemoMiniBar() {
         <MiniBarView title="Đang chờ bạn trả lời · còn 4 phút" lines={['n2 · Hỏi người dùng', 'vòng 1 / 1   0 click   00:09']} icon="askUser" progress={0.1} paused={false} countdown={0} canPause onPause={noop} onStop={noop} />
         <AskCard message="Gửi 3 email nháp này?" items={['an@vidu.vn', 'binh@vidu.vn', 'chi@vidu.vn']} input onAnswer={noop} />
       </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-xs text-muted">AI tới ô mật khẩu – nhờ người dùng tự nhập (68)</span>
+        <AskCard message="" kind="handoff" app="Safari" onAnswer={noop} />
+      </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted">Lần chạy từ AI / hẹn giờ đã xong – thanh mini giữ lại, nút Mở app (57 B2)</span>
         <MiniBarView title="Đã chạy xong" lines={['vòng 1 / 1   3 click   00:12']} icon="click" progress={1} paused={false} countdown={0} canPause={false} onPause={noop} onStop={noop} idle />

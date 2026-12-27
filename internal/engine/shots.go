@@ -3,8 +3,10 @@ package engine
 import (
 	"context"
 	"fmt"
+	"image"
 	"slices"
 
+	"ghosthand/internal/device"
 	"ghosthand/internal/model"
 	"ghosthand/internal/vision"
 )
@@ -16,6 +18,20 @@ const (
 	eachShotW = 1280 // ảnh sau mỗi node: cỡ ảnh AI nhận (mcpsrv imgMaxW)
 )
 
+// redactEntry – lượt AI: tô đen ô mật khẩu đang focus (68).
+func (e *Engine) redactEntry(img image.Image, area model.Rect) image.Image {
+	if e.entry == nil {
+		return img
+	}
+	at := e.entryMem.Resolve(e.entry())
+	if at.State != device.EntryProtected {
+		return img
+	}
+	wins, _ := e.wins.List()
+	out, _ := vision.Redact(img, area, at.SecretBoxes(wins, area))
+	return out
+}
+
 // shoot chụp màn chứa vùng kịch bản lúc node thất bại (tối đa maxShots mỗi lần chạy); lỗi chụp thì bỏ qua.
 func (e *Engine) shoot(res *model.StepResult) {
 	if e.shots == nil || e.failN >= maxShots || res.Error == nil || res.Error.Code == model.ErrPermission || res.Error.Code == model.ErrEnd {
@@ -25,6 +41,7 @@ func (e *Engine) shoot(res *model.StepResult) {
 	if err != nil {
 		return
 	}
+	img = e.redactEntry(img, e.searchArea(model.Step{SearchArea: "screen"}))
 	e.failN++
 	res.Shot = fmt.Sprintf("%d.png", e.failN)
 	e.shots[res.Shot] = vision.Shrink(img, shotMaxW)
@@ -45,6 +62,7 @@ func (e *Engine) shootAfter(ctx context.Context, res *model.StepResult, wait int
 	if err != nil {
 		return 0
 	}
+	img = e.redactEntry(img, e.searchArea(model.Step{SearchArea: "screen"}))
 	e.eachN++ // số thứ tự ảnh trong lần chạy – tên không trùng kể cả node chạy lại / ảnh cũ đã bỏ
 	name := fmt.Sprintf("each-%d-%s.png", e.eachN, res.Ref)
 	res.Shot = name

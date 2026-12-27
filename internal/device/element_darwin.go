@@ -319,14 +319,18 @@ func readPid(pid C.pid_t, name string) ([]element.Node, error) {
 	out := make([]element.Node, 0, int(n))
 	for _, c := range unsafe.Slice(ns, int(n)) {
 		raw, sub := C.GoString(c.role), C.GoString(c.subrole)
-		out = append(out, element.Node{
+		nd := element.Node{
 			Role: element.RoleFromAX(raw, sub), Raw: raw,
 			Title: oneLine(C.GoString(c.title)), Desc: oneLine(C.GoString(c.desc)), Value: C.GoString(c.value),
 			Placeholder: oneLine(C.GoString(c.placeholder)), Selected: C.GoString(c.selected),
 			Box: model.Rect{X: int(math.Round(float64(c.x))), Y: int(math.Round(float64(c.y))),
 				W: int(math.Round(float64(c.w))), H: int(math.Round(float64(c.h)))},
-			Depth: int(c.depth),
-		})
+			Depth: int(c.depth), Secret: sub == "AXSecureTextField",
+		}
+		if nd.Secret {
+			nd.Value, nd.Selected = "", ""
+		}
+		out = append(out, nd)
 	}
 	return out, nil
 }

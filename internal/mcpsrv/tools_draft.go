@@ -129,7 +129,7 @@ func (s *Server) stepShot() []byte {
 	if err != nil {
 		return nil
 	}
-	img, err := s.back.Capture(r)
+	img, _, err := s.back.Capture(r)
 	if err != nil {
 		return nil
 	}

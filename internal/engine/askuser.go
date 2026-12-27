@@ -20,6 +20,8 @@ type AskQuestion struct {
 	Items     []string `json:"items,omitempty"`
 	Input     bool     `json:"input,omitempty"`     // có ô nhập chữ
 	TimeoutMs int      `json:"timeoutMs,omitempty"` // 0 = không giới hạn
+	Kind      string   `json:"kind,omitempty"`      // "" = node Hỏi người dùng; AskHandoff = nhờ tự nhập mật khẩu (entryguard.go)
+	App       string   `json:"app,omitempty"`       // AskHandoff: app có ô mật khẩu
 }
 
 // AskAnswer – câu trả lời: Answer approve | deny, Text = chữ ô nhập.
@@ -46,16 +48,7 @@ func (e *Engine) askUser(ctx context.Context, s model.Step) (map[string]any, err
 		e.note("lượt chạy này không có người trả lời (hẹn giờ / CLI / API) – đi cổng timeout")
 		return out(model.PortTimeout, ""), nil
 	}
-	actx, cancel := ctx, context.CancelFunc(func() {})
-	if s.TimeoutMs > 0 {
-		actx, cancel = context.WithTimeout(ctx, time.Duration(s.TimeoutMs)*time.Millisecond)
-	}
-	defer cancel()
-	e.update(true, func(p *Progress) {
-		p.Ask, p.Wait = &q, &WaitProgress{Kind: "ask", TimeoutMs: int64(s.TimeoutMs), What: cut(q.Message, 40)}
-	})
-	defer e.update(true, func(p *Progress) { p.Ask, p.Wait = nil, nil })
-	a, err := e.ask(actx, q)
+	a, err := e.askWait(ctx, q)
 	switch {
 	case ctx.Err() != nil:
 		return nil, ctx.Err()
@@ -67,6 +60,24 @@ func (e *Engine) askUser(ctx context.Context, s model.Step) (map[string]any, err
 		return out(model.PortDeny, a.Text), nil
 	}
 	return out(model.PortApprove, a.Text), nil
+}
+
+// askWait hỏi người ngồi máy và chờ (tối đa q.TimeoutMs); trong lúc chờ Progress.Ask giữ câu hỏi.
+func (e *Engine) askWait(ctx context.Context, q AskQuestion) (AskAnswer, error) {
+	actx, cancel := ctx, context.CancelFunc(func() {})
+	if q.TimeoutMs > 0 {
+		actx, cancel = context.WithTimeout(ctx, time.Duration(q.TimeoutMs)*time.Millisecond)
+	}
+	defer cancel()
+	kind := q.Kind
+	if kind == "" {
+		kind = "ask"
+	}
+	e.update(true, func(p *Progress) {
+		p.Ask, p.Wait = &q, &WaitProgress{Kind: kind, TimeoutMs: int64(q.TimeoutMs), What: cut(q.Message, 40)}
+	})
+	defer e.update(true, func(p *Progress) { p.Ask, p.Wait = nil, nil })
+	return e.ask(actx, q)
 }
 
 func cut(s string, n int) string {

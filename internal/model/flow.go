@@ -39,6 +39,7 @@ const (
 	ErrWindowMismatch = "window_mismatch" // node chuột / phím đặt onlyInWindow nhưng cửa sổ đích mất hoặc không ở trước – chưa thao tác gì
 	ErrFailsafeZone   = "failsafe_zone"   // lượt AI: điểm nằm ở góc dừng khẩn cấp – chưa thao tác gì (66 C3)
 	ErrInterrupted    = "interrupted"     // người dùng chạm máy giữa lúc kéo / giữ phím kèm – đã thả ở chỗ dở (67)
+	ErrProtectedEntry = "protected_entry" // lượt AI gõ tới ô mật khẩu – đã dừng gõ, để người dùng tự nhập (68)
 	ErrWebDialog      = "web_dialog"      // trang đang mở hộp thoại JS (alert / confirm / prompt) – node web đặt webDialog "" (56 B1)
 	ErrInternal       = "internal"
 )

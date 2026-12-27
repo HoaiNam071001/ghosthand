@@ -143,6 +143,8 @@ func (e *Engine) readByElement(s model.Step, q element.Query) (readGot, error) {
 		return readGot{}, err
 	case !r.Found:
 		return readGot{why: missWhy(r, nodes, max(s.Occurrence, 1)), miss: func() map[string]any { return elementMiss(s.Selectors, nodes, r, q) }}, nil
+	case s.ReadNear == "" && r.Hit.Secret:
+		return readGot{}, &entryErr{app: s.ElementApp, read: true}
 	case s.ReadNear == "":
 		return readGot{ok: true, raw: r.Hit.Text(), box: r.Hit.Box, role: r.Hit.Role, count: r.Count}, nil
 	case !r.Hit.Shown():

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"ghosthand/internal/api"
+	"ghosthand/internal/device"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/mcpclient"
 	"ghosthand/internal/mcpsrv"
@@ -46,6 +47,7 @@ type App struct {
 	quitting  bool                      // đã hỏi xong, đóng thật
 	ai        aiGate                    // hỏi quyền AI chạy (mcprun.go)
 	asks      askGate                   // node Hỏi người dùng đang chờ trả lời (askapi.go)
+	entries   device.EntryMemory        // cửa sổ đang đứng ở ô mật khẩu – ảnh cho AI che ô đó (handoff.go)
 	batches   batchState                // lượt chạy nhiều kịch bản (batchrun.go)
 	// app do AI mở nền (`--background`, bước 31b): khởi động ẩn, AI chạy thì chỉ hiện thanh mini
 	background bool

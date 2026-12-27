@@ -62,6 +62,9 @@ func (e *Engine) webType(ctx context.Context, s model.Step) (map[string]any, err
 	if !ok {
 		return nil, &notFoundErr{msg: fmt.Sprintf("đã click vào “%s” nhưng ô nhập không nhận focus (đang focus: %s) – cách tìm có trỏ đúng ô nhập không?", lines[f.Selector], at)}
 	}
+	if err := e.checkSecretField(f.Secret, ""); err != nil {
+		return nil, err
+	}
 	if err := e.webKeys(ctx, s); err != nil {
 		return nil, err
 	}

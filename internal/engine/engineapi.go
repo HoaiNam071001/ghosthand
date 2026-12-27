@@ -41,6 +41,8 @@ type Options struct {
 	Ask          Asker                       // node Hỏi người dùng: hỏi người ngồi máy (app – thanh mini); nil = hẹn giờ / CLI / API, đi cổng timeout
 	Yield        func(by string)             // khác nil: ngay trước khi bấm mà chuột bị dời khỏi chỗ vừa đặt thì gọi (phiên tạm dừng nhường người dùng) thay vì bấm nhầm chỗ (yield.go)
 	AvoidCorners bool                        // lượt AI: điểm nằm ở góc dừng khẩn cấp → lỗi failsafe_zone, không đưa chuột tới (cornerguard.go)
+	Entry        device.EntryProbe           // lượt AI: dò ô đang nhận phím trước khi gõ – ô mật khẩu thì dừng, nhờ người dùng tự nhập (entryguard.go); nil = không xét
+	SecretEntry  bool                        // cùng Entry: người dùng đã đồng ý cho kịch bản này – node chỉ gồm một {{secret.<tên>}} được gõ vào ô mật khẩu
 	WatchClicks  bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
 }
 
@@ -75,7 +77,7 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.stopAt, e.seed, e.shotsDir, e.pins, e.sim = o.StopAt, o.Seed, o.ShotsDir, o.Pins, o.Simulate
 	e.rv.secrets, e.mask = o.Secrets, newMasker(o.Secrets)
 	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners, e.yield = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners, o.Yield
-	e.ask = o.Ask
+	e.ask, e.entry, e.secretEntry = o.Ask, o.Entry, o.SecretEntry
 	e.pasteAuto, e.imeCheck = goruntime.GOOS == "windows", true
 	e.step.Store(o.StepMode)
 	if o.KeepShots {

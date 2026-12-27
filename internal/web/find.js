@@ -179,6 +179,7 @@
     }
     window.__acTarget = el;
     Object.assign(out, { sel: i, x: p.box.x, y: p.box.y, w: p.box.w, h: p.box.h, text: clean(ownText(el)).slice(0, 200), inView: p.inView, count: visible.length });
+    if (el.type === 'password') out.secret = true;
     if (read) out.value = readOf(el).slice(0, 10000);
     // tâm ngoài vùng nhìn thấy (chưa cuộn) → chưa bấm được, nhưng webWait vẫn tính là thấy
     if (p.inView) out.covered = coverOf(el, p.cx, p.cy);

@@ -29,6 +29,7 @@ func fakeSession() (*session.Manager, *devicetest.FakeInput) {
 		Browser:     func(func(x, y int) error) (web.Browser, func(), error) { return nil, func() {}, nil },
 		Corners:     func(context.Context, *device.TrackingInput, func()) {},
 		Touch:       func(context.Context, *device.TrackingInput, func() bool, func()) {},
+		EntryProbe:  func() device.Entry { return device.Entry{State: device.EntryClear} },
 		Physical:    func(context.Context, func(device.PhysEvent)) error { return device.ErrPhysUnsupported },
 		YieldUser:   func() bool { return false },
 		YieldKeys:   func() bool { return true },
@@ -47,8 +48,8 @@ func (f *fakeBackend) Wait(ctx context.Context, id string) error {
 }
 func (f *fakeBackend) Trace(id string) (session.Trace, error) { return f.sess.Trace(id) }
 func (f *fakeBackend) Stop(id string) bool                    { return f.sess.Stop(id, session.StopByAI) }
-func (f *fakeBackend) Capture(r model.Rect) (image.Image, error) {
-	return image.NewRGBA(image.Rect(0, 0, r.W, r.H)), nil
+func (f *fakeBackend) Capture(r model.Rect) (image.Image, []string, error) {
+	return image.NewRGBA(image.Rect(0, 0, r.W, r.H)), f.hidden, nil
 }
 func (f *fakeBackend) ReadText(image.Image) ([]vision.TextLine, error) {
 	return []vision.TextLine{{Text: "Gửi", Box: model.Rect{X: 10, Y: 20, W: 30, H: 10}}}, nil

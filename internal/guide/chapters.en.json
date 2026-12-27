@@ -729,6 +729,10 @@
         "text": "Add a secret (name + value) and use it in text fields as `{{secret.<name>}}`. The value is not in the script file – sending a script to someone else does not leak the password – and every log / output / AI only sees `••••`."
       },
       {
+        "kind": "p",
+        "text": "**The AI does not type into password fields.** When the AI is running and reaches a password field, the app stops typing and shows *The AI needs your help*: type the password yourself, then click **Done** so the AI continues, or **Skip** to make the node fail. While you type, the AI cannot see the screen; pictures sent to the AI also black out the password field. Exception: in a saved script that you allowed the AI to run, a node whose text is exactly one `{{secret.<name>}}` still fills it in – the AI never sees the value. Scripts you run yourself or on a schedule work as before."
+      },
+      {
         "kind": "sample",
         "sample": "bi-mat",
         "text": "A sample that uses a secret to sign in."

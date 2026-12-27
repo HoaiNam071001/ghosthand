@@ -9,6 +9,7 @@ import (
 
 	"ghosthand/internal/device"
 	"ghosthand/internal/device/devicetest"
+	"ghosthand/internal/engine"
 	"ghosthand/internal/model"
 )
 
@@ -234,5 +235,63 @@ func TestStopReleases(t *testing.T) {
 	h.m.Wait(context.Background(), id)
 	if got := toggles(h.in); len(got) != 2 {
 		t.Errorf("nhấn / nhả: %v", got)
+	}
+}
+
+// AI tới ô mật khẩu (68): nhờ người dùng nhập – phím của họ không tính là chen tay, trạng thái là handoff.
+func TestHandoffKeysDoNotYield(t *testing.T) {
+	h := newHandoverRig(t, 0)
+	h.m.deps.EntryProbe = func() device.Entry { return device.Entry{State: device.EntryProtected, App: "Safari"} }
+	asked, done := make(chan engine.AskQuestion, 1), make(chan struct{})
+	h.m.deps.Ask = func(ctx context.Context, q engine.AskQuestion) (engine.AskAnswer, error) {
+		asked <- q
+		select {
+		case <-done:
+		case <-ctx.Done():
+		}
+		return engine.AskAnswer{Answer: model.PortApprove}, ctx.Err()
+	}
+	id, err := h.m.Start(stepScript(model.Step{Type: model.StepText, Text: "abc"}, model.Step{Type: model.StepWait, DelayAfter: 1}), nil, Options{Source: SourceAI})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case q := <-asked:
+		if q.Kind != engine.AskHandoff || q.App != "Safari" {
+			t.Errorf("câu hỏi %+v", q)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("không nhờ người dùng")
+	}
+	h.send(device.PhysKey)
+	h.send(device.PhysMove) // sự kiện sau được nhận = phím trước đã xét xong
+	st, _ := h.m.Status(id)
+	if a := ActivityOf(st, time.Now()); a.Doing != DoingHandoff || st.Progress.Paused {
+		t.Errorf("đang chờ nhập mà trạng thái %+v, tạm dừng %v", a, st.Progress.Paused)
+	}
+	close(done)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if st, err := h.m.Wait(ctx, id); err != nil || st.State != StateSuccess {
+		t.Fatalf("%+v %v", st, err)
+	}
+	if slices.ContainsFunc(h.in.Lines(), func(l string) bool { return strings.HasPrefix(l, "type") }) {
+		t.Errorf("đã gõ vào ô mật khẩu: %v", h.in.Lines())
+	}
+}
+
+// Lượt người dùng tự bấm Chạy: không dò ô, gõ như trước.
+func TestUserRunIgnoresEntry(t *testing.T) {
+	h := newHandoverRig(t, 0)
+	h.m.deps.EntryProbe = func() device.Entry {
+		t.Error("lượt người dùng không được dò ô")
+		return device.Entry{State: device.EntryProtected}
+	}
+	id, err := h.m.Start(stepScript(model.Step{Type: model.StepText, Text: "ab"}), nil, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st, err := h.m.Wait(context.Background(), id); err != nil || st.State != StateSuccess || !slices.Contains(h.in.Lines(), "type b") {
+		t.Errorf("%+v %v %v", st, err, h.in.Lines())
 	}
 }

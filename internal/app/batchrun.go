@@ -108,7 +108,8 @@ func (a *App) runBatchItem(ctx context.Context, it batch.Item, req batch.Request
 		return batch.Row{State: batch.RowFail, Code: "invalid", Error: err.Error()}, false
 	}
 	values := batchValues(sc, it.Path, req)
-	id, err := a.sess.Start(sc, values, session.Options{Path: it.Path, Source: o.source, Preset: req.Preset, NoHistory: true, MaxMinutes: o.maxMinutes})
+	id, err := a.sess.Start(sc, values, session.Options{Path: it.Path, Source: o.source, Preset: req.Preset, NoHistory: true, MaxMinutes: o.maxMinutes,
+		SecretEntry: o.source == session.SourceAI && secretEntryOK(sc, it.Path)})
 	if err != nil {
 		row := batch.Row{State: batch.RowFail, Code: "invalid", Error: err.Error()}
 		if se := (*model.ScriptError)(nil); errors.As(err, &se) {

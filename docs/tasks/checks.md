@@ -4,6 +4,14 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 68 – Ô mật khẩu (2026-12-27) · [68](phase3/68-o-mat-khau.md)
+- [ ] Nhờ AI gõ chữ vào ô mật khẩu (Safari, Chrome, một app Electron) → không ký tự nào vào; thẻ *AI đang nhờ bạn* hiện, con trỏ vẫn ở ô mật khẩu; tự nhập, bấm *Xong* → AI làm tiếp đúng cửa sổ; *Bỏ qua* → node lỗi `protected_entry`
+- [ ] Trong lúc thẻ hiện: nhờ AI chụp màn hình → bị từ chối; gõ phím không làm hiện "đang nhường"
+- [ ] Con trỏ đứng ở ô mật khẩu, AI chụp màn hình → ảnh có ô đen, kết quả có `hidden`
+- [ ] Kịch bản đã lưu có node Gõ chữ chỉ gồm `{{secret.x}}`, bạn đồng ý cho AI chạy → tự điền được; kịch bản bạn tự bấm Chạy / hẹn giờ không đổi gì
+- [ ] Terminal bật *Secure Keyboard Entry* → AI vẫn gõ lệnh được
+- [ ] Windows: các việc trên với hộp Đăng nhập, Chrome, một app WPF / WinForms
+
 ## 67 – Nhường quyền thật (2026-12-27) · [67](phase3/67-nhuong-quyen-that.md)
 - [ ] AI đang gõ một đoạn dài → bạn bấm một phím: dừng ngay, chữ không chen; thanh mini ghi "Bạn đang gõ phím · tự chạy tiếp sau … s"; gõ liên tục 10 giây thì không chạy tiếp
 - [ ] AI đang giữ chuột 5 giây (thử trên thanh trượt) → chạm phím: nút nhả thật; chạy tiếp thì giữ nốt phần còn lại. Đang kéo → thả ngay, node lỗi `interrupted`

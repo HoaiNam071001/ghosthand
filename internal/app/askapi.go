@@ -41,19 +41,29 @@ func (a *App) askUser(ctx context.Context, q engine.AskQuestion) (engine.AskAnsw
 	ch := make(chan engine.AskAnswer, 1)
 	g.pending[id] = ch
 	g.mu.Unlock()
+	handoff := q.Kind == engine.AskHandoff
+	restore := func() {}
+	if handoff {
+		restore = keepFront()
+	}
 	defer func() {
 		g.mu.Lock()
 		delete(g.pending, id)
 		g.mu.Unlock()
 		a.emit("run:ask-done", id)
-		a.askBar(false)
+		a.askBar(false, false)
+		restore()
 	}()
-	a.askBar(true)
+	a.askBar(true, !handoff)
 	a.emit("run:ask", UserAsk{ID: id, AskQuestion: q})
 	go func() { // thông báo chỉ để người dùng để ý – lỗi (thiếu quyền Thông báo) thì thôi
 		tctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		_ = toast.System{}.Show(tctx, "Ghosthand đang hỏi bạn", q.Message)
+		title := "Ghosthand đang hỏi bạn"
+		if handoff {
+			title = "Ghosthand nhờ bạn nhập mật khẩu"
+		}
+		_ = toast.System{}.Show(tctx, title, q.Message)
 	}()
 	select {
 	case ans := <-ch:
@@ -79,8 +89,9 @@ func (a *App) AnswerAsk(id, answer, text string) {
 	}
 }
 
-// askBar – thanh mini nở ra đủ chỗ cho thẻ hỏi và nhận phím (ô nhập); hỏi xong trả về như cũ.
-func (a *App) askBar(on bool) {
+// askBar – thanh mini nở ra đủ chỗ cho thẻ hỏi; focus = nhận phím (ô nhập) – nhờ nhập mật khẩu thì không, con trỏ phải ở lại
+// ô mật khẩu. Hỏi xong trả về như cũ.
+func (a *App) askBar(on, focus bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.ctx == nil || a.mode != ModeMinibar {
@@ -91,7 +102,7 @@ func (a *App) askBar(on bool) {
 		h = askBarH
 	}
 	runtime.WindowSetSize(a.ctx, miniBarW, h)
-	if on {
+	if on && focus {
 		runtime.WindowShow(a.ctx)
 		winfloat.Set(true, true)
 		return

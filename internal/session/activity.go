@@ -13,6 +13,7 @@ const (
 	DoingCountdown = "countdown"
 	DoingActing    = "acting"  // đang bấm / gõ / kéo – đừng chạm
 	DoingWaiting   = "waiting" // đang chờ ảnh / chữ / phần tử / cửa sổ… (Wait)
+	DoingHandoff   = "handoff" // chờ người dùng tự nhập mật khẩu (68) – AI không được nhìn màn hình
 	DoingPaused    = "paused"
 	DoingDone      = "done"
 	DoingFailed    = "failed"
@@ -26,7 +27,7 @@ type Activity struct {
 	Source    string `json:"source"`
 	Script    string `json:"script,omitempty"`
 	WaitKind  string `json:"waitKind,omitempty"`  // waiting: engine.WaitProgress.Kind
-	What      string `json:"what,omitempty"`      // waiting: thứ đang chờ
+	What      string `json:"what,omitempty"`      // waiting: thứ đang chờ; handoff: app có ô mật khẩu
 	LeftS     int    `json:"leftS,omitempty"`     // waiting: giây còn lại tới hết giờ
 	PausedBy  string `json:"pausedBy,omitempty"`  // paused: touch | ""
 	ResumeInS int    `json:"resumeInS,omitempty"` // paused vì đụng chuột: giây nữa tự chạy tiếp
@@ -50,6 +51,8 @@ func ActivityOf(st Status, now time.Time) Activity {
 		if p.PausedBy == engine.PausedTouch && p.ResumeAt > 0 {
 			a.ResumeInS = ceilS(p.ResumeAt - now.UnixMilli())
 		}
+	case p != nil && p.Ask != nil && p.Ask.Kind == engine.AskHandoff:
+		a.Doing, a.What = DoingHandoff, p.Ask.App
 	case p != nil && p.Wait != nil:
 		a.Doing, a.WaitKind, a.What = DoingWaiting, p.Wait.Kind, p.Wait.What
 		a.LeftS = ceilS(p.Wait.TimeoutMs - p.Wait.ElapsedMs)

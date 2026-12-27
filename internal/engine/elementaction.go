@@ -43,6 +43,11 @@ func (e *Engine) elementAction(ctx context.Context, s model.Step) (map[string]an
 			done = n // đã đúng trạng thái
 			return true, 100, nil
 		}
+		if act == model.ElActSetValue {
+			if err := e.checkSecretField(n.Secret, s.ElementApp); err != nil {
+				return false, 0, err
+			}
+		}
 		realAct := act
 		if act == model.ElActCheck || act == model.ElActUncheck {
 			realAct = model.ElActPress // checkbox / switch: bấm là đảo
@@ -84,7 +89,7 @@ func (e *Engine) verifyAction(act, text, app string, q element.Query) (ok bool, 
 	n = r.Hit.Node
 	switch act {
 	case model.ElActSetValue:
-		if n.Value != text {
+		if n.Value != text && !n.Secret { // ô mật khẩu không đọc lại được
 			return false, n, fmt.Sprintf("app nhận lệnh nhưng giá trị vẫn là %q (ô web dựng bằng React có thể không nhận – dùng node Gõ chữ)", n.Value)
 		}
 	case model.ElActCheck, model.ElActUncheck:

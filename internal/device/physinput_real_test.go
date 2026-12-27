@@ -10,7 +10,7 @@ import (
 
 // GHOSTHAND_REAL=1: cảm biến thật tạo được, dừng gọn, và thao tác của chính engine không bị tính là người chạm.
 func TestRealPhysicalIgnoresEngine(t *testing.T) {
-	if os.Getenv("GHOSTHAND_REAL") == "" {
+	if os.Getenv("GHOSTHAND_REAL") != "1" {
 		t.Skip("đặt GHOSTHAND_REAL=1 để chạy với chuột thật")
 	}
 	ctx, cancel := context.WithCancel(context.Background())

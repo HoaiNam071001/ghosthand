@@ -5,7 +5,7 @@ import { AnswerAsk } from '../wailsjs/go/app/App';
 import { EventsOn } from '../wailsjs/runtime/runtime';
 import { inWails } from './windowMode';
 
-export type UserAsk = { id: string; ref: string; message: string; items?: string[]; input?: boolean; timeoutMs?: number };
+export type UserAsk = { id: string; ref: string; message: string; items?: string[]; input?: boolean; timeoutMs?: number; kind?: 'handoff'; app?: string };
 
 let ask: UserAsk | null = null;
 const listeners = new Set<() => void>();

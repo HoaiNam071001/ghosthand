@@ -26,6 +26,8 @@ type Deps struct {
 	Browser func(move func(x, y int) error) (b web.Browser, close func(), err error)
 	// Corners – dừng khẩn khi chuột chạm góc màn hình (chạy tới khi ctx huỷ).
 	Corners func(ctx context.Context, in *device.TrackingInput, onHit func())
+	// EntryProbe – ô đang nhận phím có phải ô mật khẩu không (68, chỉ lượt AI); nil = device.ReadEntry.
+	EntryProbe device.EntryProbe
 	// Touch – lượt AI: người dùng đụng chuột (chuột tới chỗ engine không đưa tới) → onTouch (chạy tới khi ctx huỷ).
 	Touch func(ctx context.Context, in *device.TrackingInput, paused func() bool, onTouch func())
 	// Physical – cảm biến chuột / phím vật lý (67); nil = device.WatchPhysical.
@@ -116,6 +118,9 @@ func (d Deps) withDefaults() Deps {
 		d.Touch = func(ctx context.Context, in *device.TrackingInput, paused func() bool, onTouch func()) {
 			device.WatchTouch(ctx, device.Location, in, paused, onTouch)
 		}
+	}
+	if d.EntryProbe == nil {
+		d.EntryProbe = device.ReadEntry
 	}
 	if d.Physical == nil {
 		d.Physical = device.WatchPhysical

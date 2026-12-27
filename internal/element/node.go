@@ -19,6 +19,7 @@ type Node struct {
 	Placeholder string     // chữ mờ của ô nhập
 	Selected    string     // đoạn chữ đang bôi đen trong ô soạn thảo (macOS AXSelectedText; trống = không có / chưa đọc được)
 	Box         model.Rect // khung theo toạ độ màn hình của robotgo (macOS: point)
+	Secret      bool       // ô mật khẩu – Value luôn rỗng
 	Depth       int        // độ sâu trong cây (0 = cửa sổ)
 }
 

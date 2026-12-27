@@ -94,9 +94,12 @@ func (s *Server) captureTemplate(_ context.Context, _ *mcp.CallToolRequest, in c
 	if r.W < 8 || r.H < 8 {
 		return fail(errors.New("vùng quá nhỏ (< 8 px) – ảnh mẫu cần có chi tiết"))
 	}
-	img, err := s.back.Capture(r)
+	img, hidden, err := s.back.Capture(r)
 	if err != nil {
 		return fail(err)
+	}
+	if hidden != nil {
+		return fail(errors.New("vùng này có ô mật khẩu đang nhập – không lấy làm ảnh mẫu"))
 	}
 	png, err := vision.EncodePNG(img)
 	if err != nil {

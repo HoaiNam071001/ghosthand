@@ -69,7 +69,7 @@ type Backend interface {
 	StopBatch(id string) bool
 
 	// Nhìn màn hình (31b).
-	Capture(r model.Rect) (image.Image, error)
+	Capture(r model.Rect) (img image.Image, hidden []string, err error) // hidden – thứ đã che trong ảnh (ô mật khẩu – 68)
 	ReadText(img image.Image) ([]vision.TextLine, error)
 	Windows() ([]model.WindowInfo, error) // theo thứ tự chồng – trên cùng trước
 	// Elements – cây phần tử AX / UIA của app ("" = app có cửa sổ trên cùng) – cây rút gọn, ảnh đánh số, selector (43 A).

@@ -113,6 +113,11 @@ type Engine struct {
 	eachShot     bool                         // chụp sau mỗi node thành công (AI xin – shots.go)
 	watchClicks  bool                         // Options.WatchClicks (clickwatch.go)
 	avoidCorners bool                         // Options.AvoidCorners (cornerguard.go)
+	entry        device.EntryProbe            // Options.Entry (entryguard.go) – nil = không xét ô mật khẩu
+	entryMem     device.EntryMemory           // cửa sổ đang đứng ở ô mật khẩu
+	secretEntry  bool                         // Options.SecretEntry
+	entrySecret  bool                         // node đang chạy được gõ bí mật vào ô mật khẩu (setEntry)
+	entryUnknown bool                         // node đang chạy đã gõ mà không biết ô nhận phím là ô gì
 	lastClick    *clickMark                   // ảnh trước node chuột vừa chạy – node kế lỗi thì so (clickwatch.go)
 	dialogText   string                       // chữ hộp thoại JS node web vừa tự đóng (webdialog.go)
 	ask          Asker                        // Options.Ask (askuser.go) – nil = không có người trả lời

@@ -23,7 +23,14 @@ func (e *Engine) pressKeys(ctx context.Context, s model.Step) error {
 			in.KeyToggle(held[i], false, nil)
 		}
 	}()
+	typed := 0
 	press := func(k string, mods []string) error {
+		if typesText(k, mods) {
+			if err := e.checkEntry(typed); err != nil {
+				return err
+			}
+			typed++
+		}
 		if err := in.KeyToggle(k, true, mods); err != nil {
 			return err
 		}

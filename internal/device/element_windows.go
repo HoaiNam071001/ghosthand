@@ -102,7 +102,7 @@ func uiaInit() error {
 			return err
 		}
 		for _, p := range []uintptr{propBounding, propControlType, propLocalized, propName, propHelpText, propOffscreen,
-			propValue, propIsSelected, propToggle, propAriaRole} {
+			propValue, propIsSelected, propToggle, propAriaRole, propIsPassword} {
 			vcall(req, "CacheRequest.AddProperty", 3, p) // thuộc tính máy cũ chưa có thì bỏ qua
 		}
 		if err := vcall(req, "CacheRequest.put_TreeScope", 7, 7 /* TreeScope_Subtree */); err != nil {
@@ -199,6 +199,9 @@ func uiaNode(el *comObj, depth int) element.Node {
 				n.Value = map[bool]string{true: "1", false: "0"}[s]
 			}
 		}
+	}
+	if n.Secret, _ = cachedBool(el, propIsPassword); n.Secret {
+		n.Value = ""
 	}
 	var r struct{ L, T, R, B int32 }
 	if vcall(el, "get_CachedBoundingRectangle", 75, uintptr(unsafe.Pointer(&r))) == nil {

@@ -82,6 +82,8 @@ type Options struct {
 	NoHistory  bool                        `json:"noHistory,omitempty"`  // không ghi lịch sử chạy (AI chạy kịch bản tạm – 46 B1)
 	// dấu vân tay thao tác nguy hiểm người dùng vừa đồng ý (DangerCheck) – chạy được và ghi nhớ; trống = chỉ chạy khi đã đồng ý trước đó
 	ConfirmDanger string `json:"confirmDanger,omitempty"`
+	// lượt AI, kịch bản đã lưu: người dùng vừa / đã đồng ý cho đúng nội dung này chạy – {{secret.x}} được gõ vào ô mật khẩu (68)
+	SecretEntry bool `json:"-"`
 }
 
 // Status – trạng thái một phiên (GET /status, event "run:ended").

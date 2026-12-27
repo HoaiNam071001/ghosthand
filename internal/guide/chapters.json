@@ -299,6 +299,7 @@
     "summary": "Lưu mật khẩu / token để kịch bản dùng mà không lộ ra.",
     "blocks": [
       { "kind": "p", "text": "Thêm bí mật (tên + giá trị) rồi dùng trong ô chữ bằng `{{secret.<tên>}}`. Giá trị không nằm trong file kịch bản – gửi kịch bản cho người khác không lộ mật khẩu – và mọi nhật ký / output / AI chỉ thấy `••••`." },
+      { "kind": "p", "text": "**AI không gõ vào ô mật khẩu.** Khi AI đang chạy mà tới một ô mật khẩu, app dừng gõ và hiện thẻ *AI đang nhờ bạn*: bạn tự nhập vào ô đó rồi bấm **Xong** để AI làm tiếp, hoặc **Bỏ qua** để node báo lỗi. Trong lúc bạn nhập, AI không xem được màn hình; ảnh AI nhận cũng tô đen ô mật khẩu. Ngoại lệ: kịch bản đã lưu mà bạn đã đồng ý cho AI chạy, node có ô chữ chỉ gồm đúng một `{{secret.<tên>}}` thì vẫn tự điền – AI không thấy giá trị. Kịch bản bạn tự bấm Chạy hoặc hẹn giờ không đổi gì." },
       { "kind": "sample", "sample": "bi-mat", "text": "Mẫu dùng bí mật để đăng nhập." }
     ]
   },

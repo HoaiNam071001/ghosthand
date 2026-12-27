@@ -55,6 +55,7 @@ func (e *Engine) typeKeys(ctx context.Context, text string) error {
 			keys = append(keys, humanize.Key{Text: string(r)})
 		}
 	}
+	typed := 0
 	for _, k := range keys {
 		if err := Sleep(ctx, k.WaitMs); err != nil {
 			return err
@@ -66,11 +67,16 @@ func (e *Engine) typeKeys(ctx context.Context, text string) error {
 			if err := e.pressKeys(ctx, model.Step{Keys: []string{"backspace"}}); err != nil {
 				return err
 			}
+			typed--
 			continue
+		}
+		if err := e.checkEntry(typed); err != nil {
+			return err
 		}
 		if err := e.in.TypeStr(k.Text); err != nil {
 			return err
 		}
+		typed += len([]rune(k.Text))
 	}
 	return nil
 }

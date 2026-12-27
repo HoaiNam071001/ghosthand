@@ -97,6 +97,9 @@ func (e *Engine) savePdf(ctx context.Context, s model.Step) (map[string]any, err
 	if err := e.pressKeys(ctx, model.Step{Keys: []string{"a"}, Modifiers: []string{shortcutMod()}}); err != nil {
 		return nil, err
 	}
+	if err := e.checkEntry(0); err != nil {
+		return nil, err
+	}
 	if err := e.in.TypeStr(path); err != nil {
 		return nil, err
 	}

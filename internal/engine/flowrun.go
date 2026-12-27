@@ -8,12 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"ghosthand/internal/browser"
-	"ghosthand/internal/device"
-	"ghosthand/internal/mcpclient"
 	"ghosthand/internal/model"
 	"ghosthand/internal/script"
-	"ghosthand/internal/web"
 )
 
 // Engine chạy flow (bước 20): từ node start, chạy node → StepResult → đi theo cạnh của cổng ra → node kế.
@@ -264,7 +260,9 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 		} else if model.IsControl(s.Type) {
 			port, out, err = e.runControl(ctx, rs, logf)
 		} else {
+			e.setEntry(s)
 			out, err = e.runStep(ctx, rs, wait)
+			out, err = e.handoff(ctx, s.Ref, out, err)
 			port = actionPort(rs, out)
 			for _, n := range e.notes {
 				logf("warn", "%s", n)
@@ -272,6 +270,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 			e.notes = nil
 		}
 		if err == nil {
+			out = e.noteEntry(out)
 			if rs.Type == model.StepOpen {
 				wait = 0 // openStep đã tự chờ DelayAfter (dò cửa sổ mới trong lúc chờ)
 			}
@@ -282,7 +281,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 			return res, wait
 		}
 		failOut = out
-		if ctx.Err() != nil {
+		if ctx.Err() != nil || errCode(err) == model.ErrProtectedEntry { // thử lại chỉ hỏi người dùng thêm lần nữa
 			break
 		}
 		if t < tries {
@@ -301,57 +300,6 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 	res.Error = &model.StepError{Code: errCode(err), Message: err.Error(), Detail: errDetail(err)}
 	logf("error", "%v", err)
 	return res, 0
-}
-
-func errCode(err error) string {
-	var nf *notFoundErr
-	var end *endErr
-	var bad *invalidErr
-	var noBrowser *web.BrowserError
-	var badQuery *web.QueryError
-	var status *httpStatusErr
-	var network *networkErr
-	var aiFail *aiErr
-	var mcpFail *mcpErr
-	var late *timeoutErr
-	var exit *exitErr
-	var mismatch *windowMismatchErr
-	var dialog *dialogErr
-	var corner *cornerErr
-	switch {
-	case errors.As(err, &nf), errors.Is(err, browser.ErrTabGone):
-		return model.ErrNotFound
-	case errors.As(err, &end):
-		return model.ErrEnd
-	case errors.As(err, &bad), errors.As(err, &badQuery):
-		return model.ErrInvalidInput
-	case errors.As(err, &noBrowser), errors.Is(err, browser.ErrNotRunning):
-		return model.ErrBrowser
-	case errors.As(err, &status):
-		return model.ErrHTTPStatus
-	case errors.As(err, &network):
-		return model.ErrNetwork
-	case errors.As(err, &aiFail):
-		return model.ErrAI
-	case errors.As(err, &mcpFail):
-		return model.ErrMCP
-	case errors.As(err, &mismatch):
-		return model.ErrWindowMismatch
-	case errors.Is(err, errInterrupted):
-		return model.ErrInterrupted
-	case errors.As(err, &corner):
-		return model.ErrFailsafeZone
-	case errors.As(err, &dialog):
-		return model.ErrWebDialog
-	case errors.As(err, &exit):
-		return model.ErrExitCode
-	case errors.As(err, &late):
-		return model.ErrTimeout
-	case errors.Is(err, device.ErrNoPermission), errors.Is(err, device.ErrNoAccessibility), errors.Is(err, errDangerNotAllowed), errors.Is(err, mcpclient.ErrDenied),
-		errors.Is(err, browser.ErrNoAutomation), errors.Is(err, device.ErrNoFinder), errors.Is(err, device.ErrSelfInput):
-		return model.ErrPermission
-	}
-	return model.ErrInternal
 }
 
 // restMinMs – nghỉ sau node từ mức này trở lên mới báo "đang chờ" (nghỉ ngắn giữa hai cú click không làm thanh mini / viền nháy).
