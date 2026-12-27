@@ -410,3 +410,4 @@
 - 2026-12-27: job `try` trên Windows đạt: `doctor` không còn mục cần xem, `self-check` đủ 4 dòng ✓ (nhìn, tìm, bấm thật), nhật ký app có chữ.
 - 2026-12-27: sửa tab Chèn node bị cắt nút ở mép phải khi cửa sổ hẹp – nhóm `flex-none` rộng hơn khung nên không tự xuống dòng. Nhóm dài gãy hàng, thêm nút ▲▼ (`ribbon/useRowScroll.ts`). Đo 800–2400 px: 70 nút đều hiện trọn; 642 test OK.
 - 2026-12-27: Windows đọc sai số – gói vie của Tesseract sai lặng lẽ 17 % con số; đọc lại từng con số bằng gói eng (`vision.FixNumbers`): đúng 73 % → 94 %, sai 17 % → 2 % (6240 con số, đo trên Mac cùng gói ngôn ngữ).
+- 2026-12-27: đọc số trên Windows – đẩy main, `self-check` đạt 5 / 6 lượt; phần còn sót (mất chữ sát trước con số) người dùng hoãn, ghi hai hướng sửa ở bước 40.
