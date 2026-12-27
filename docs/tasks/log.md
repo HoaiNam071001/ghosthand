@@ -404,3 +404,4 @@
 - 2026-12-27: 76 C7 – quay màn hình lúc AI thao tác (macOS, tắt sẵn): SCStream → mp4, ngừng khi AI nhường / chờ người dùng, đen ở ô mật khẩu, app ẩn không có trong hình, giữ 7 ngày / 2 GB. Test Go OK, quay thật OK. 68 C1 đo trong app (p50 1–3 ms, p95 4–11 ms), C8 trên Chrome thật OK → xong bước 68.
 - 2026-12-27: 71 C5 – bỏ: đo lượt soạn thật 13 ảnh, 0 cặp giống hệt.
 - 2026-12-27: thử trợ lý đầu–cuối bằng AI giả: lưu kịch bản, gợi ý, chạy lại không AI (ra 42), dừng giữa lúc nghĩ, trần tiền đều đúng. Sửa: AI trên máy chưa mở thì báo ngay thay vì thử lại ~40 s; lời báo trần ghi đúng số lẻ. 64 L3 quét lại → xong bước 64.
+- 2026-12-27: 76 C11 – thử canh màn hình trên app thử: canh cửa sổ và canh chữ đều kích hoạt, mỗi lần hiện chạy đúng một lượt nguồn `schedule`. Chưa thử kiểu báo.

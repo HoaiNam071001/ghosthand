@@ -53,6 +53,7 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 - [ ] Sau khi đẩy code: GitHub → Actions → *Build Windows* → job `try` xem kết quả trên Windows
 
 ## 76 C11 – Canh màn hình (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [x] Kiểu *Chạy kịch bản*, nghỉ 10 s: mở Calculator → chạy một lần, để mở 14 s không chạy lại, đóng rồi mở lại → chạy lần nữa; mở trang có chữ đang canh → chạy một lần *(app thử, đặt hẹn thẳng trong file cấu hình; còn kiểu báo và phần đặt trên giao diện thì bạn thử)*
 - [ ] Cài đặt chạy → *Tự chạy* → *Khi thấy trên màn hình* → chữ "Có đơn mới" → *Báo cho tôi*; mở Ghi chú gõ đúng chữ đó → vài giây sau có thông báo, để yên không báo lại
 - [ ] Đổi sang *Chạy kịch bản*, xoá chữ rồi gõ lại sau 1 phút → kịch bản chạy đúng một lần
 - [ ] *Cửa sổ mở* với tên một app → mở cửa sổ app đó thì báo
