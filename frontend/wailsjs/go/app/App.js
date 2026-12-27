@@ -10,10 +10,6 @@ export function AckWispPick(arg1) {
   return window['go']['app']['App']['AckWispPick'](arg1);
 }
 
-export function AddToClaudeDesktop() {
-  return window['go']['app']['App']['AddToClaudeDesktop']();
-}
-
 export function AnswerAIRun(arg1, arg2) {
   return window['go']['app']['App']['AnswerAIRun'](arg1, arg2);
 }
@@ -58,10 +54,6 @@ export function CheckUpdate() {
   return window['go']['app']['App']['CheckUpdate']();
 }
 
-export function ClaudeDesktopConfigPath() {
-  return window['go']['app']['App']['ClaudeDesktopConfigPath']();
-}
-
 export function ClearPin(arg1, arg2, arg3) {
   return window['go']['app']['App']['ClearPin'](arg1, arg2, arg3);
 }
@@ -76,6 +68,10 @@ export function ClearSyncPassphrase() {
 
 export function ConfirmQuit() {
   return window['go']['app']['App']['ConfirmQuit']();
+}
+
+export function ConnectMCPHost(arg1, arg2) {
+  return window['go']['app']['App']['ConnectMCPHost'](arg1, arg2);
 }
 
 export function DangerCheck(arg1, arg2, arg3) {
@@ -96,6 +92,10 @@ export function DeleteRun(arg1, arg2, arg3) {
 
 export function DeleteSecret(arg1) {
   return window['go']['app']['App']['DeleteSecret'](arg1);
+}
+
+export function DisconnectMCPHost(arg1) {
+  return window['go']['app']['App']['DisconnectMCPHost'](arg1);
 }
 
 export function Displays() {
@@ -220,6 +220,10 @@ export function LoadDraft() {
 
 export function MCPClients() {
   return window['go']['app']['App']['MCPClients']();
+}
+
+export function MCPHosts() {
+  return window['go']['app']['App']['MCPHosts']();
 }
 
 export function MCPLibrary() {

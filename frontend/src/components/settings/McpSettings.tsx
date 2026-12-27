@@ -1,8 +1,8 @@
-// Cài đặt – AI qua MCP (bước 31): bật / tắt, mức chạy (31b – AiRunSettings), thêm vào Claude Desktop (hỏi trước khi ghi file của Claude), đoạn cấu
-// hình mẫu cho từng client AI, các lệnh AI đã gọi gần đây.
+// Cài đặt – AI qua MCP (bước 31): bật / tắt, mức chạy (31b – AiRunSettings), nối vào app AI trên máy (76 – McpHosts), đoạn cấu hình mẫu cho từng client
+// AI, các lệnh AI đã gọi gần đây.
 import { useEffect, useState } from 'react';
-import { AddToClaudeDesktop, ClaudeDesktopConfigPath, MCPClients, MCPLog, MCPSeenClients, MCPTools } from '../../../wailsjs/go/app/App';
-import { mcpsrv, store } from '../../../wailsjs/go/models';
+import { MCPClients, MCPLog, MCPSeenClients, MCPTools } from '../../../wailsjs/go/app/App';
+import { mcphost, mcpsrv, store } from '../../../wailsjs/go/models';
 import { errorText } from '../../engineStore';
 import { tr, useLang } from '../../i18n';
 import Select from '../Select';
@@ -10,16 +10,16 @@ import { selectBox } from '../stepform/shared';
 import { Switch } from '../Switch';
 import AiRunSettings from './AiRunSettings';
 import McpCallLog from './McpCallLog';
+import McpHosts from './McpHosts';
 import McpTools from './McpTools';
 import { CopyButton, SettingCode } from './parts';
 
 export default function McpSettings({ mcp, onChange }: { mcp: store.MCPSettings; onChange: (patch: Partial<store.MCPSettings>) => void }) {
   useLang();
   const enabled = mcp.enabled;
-  const [clients, setClients] = useState<mcpsrv.ClientConfig[]>([]);
+  const [clients, setClients] = useState<mcphost.ClientConfig[]>([]);
   const [client, setClient] = useState('Claude Desktop');
   const [log, setLog] = useState<mcpsrv.Call[]>([]);
-  const [confirm, setConfirm] = useState(''); // đường dẫn file Claude Desktop đang hỏi ghi
   const [msg, setMsg] = useState('');
   const [tools, setTools] = useState<mcpsrv.ToolInfo[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
@@ -33,10 +33,6 @@ export default function McpSettings({ mcp, onChange }: { mcp: store.MCPSettings;
     MCPSeenClients().then(setSeen).catch(() => {});
   }, [enabled]);
 
-  const add = () => {
-    setConfirm('');
-    AddToClaudeDesktop().then(() => setMsg(tr('mcp.added'))).catch((e) => setMsg(errorText(e)));
-  };
   const cfg = clients.find((c) => c.client === client) ?? clients[0];
 
   return (
@@ -51,20 +47,10 @@ export default function McpSettings({ mcp, onChange }: { mcp: store.MCPSettings;
         <>
           <AiRunSettings mcp={mcp} onChange={onChange} />
           <McpTools mcp={mcp} tools={tools} seen={seen} client={toolClient} onClient={setToolClient} onChange={onChange} />
-          {confirm ? (
-            <div className="flex flex-col gap-1.5 rounded-control bg-soft p-2 text-xs">
-              {tr('mcp.confirmA')}<span className="font-mono break-all">{confirm}</span>{tr('mcp.confirmB')}
-              <span className="flex gap-1.5">
-                <button onClick={add} className="btn-primary rounded-control px-3 py-1 text-on-accent">{tr('mcp.write')}</button>
-                <button onClick={() => setConfirm('')} className="rounded-control border border-line px-3 py-1 hover:bg-hover">{tr('mcp.cancel')}</button>
-              </span>
-            </div>
-          ) : (
-            <button onClick={() => ClaudeDesktopConfigPath().then(setConfirm).catch((e) => setMsg(errorText(e)))}
-              className="self-start rounded-control border border-line px-3 py-1.5 hover:bg-hover">{tr('mcp.addDesktop')}</button>
-          )}
+          <McpHosts />
           {cfg && (
             <div className="flex flex-col gap-1 text-muted">
+              <span className="text-xs">{tr('mcph.byHand')}</span>
               <span className="flex items-center gap-1.5">
                 <Select value={cfg.client} onChange={setClient} options={clients.map((c) => ({ value: c.client, label: c.client }))}
                   className={`${selectBox} flex-1`} aria-label={tr('mcp.clientAria')} />

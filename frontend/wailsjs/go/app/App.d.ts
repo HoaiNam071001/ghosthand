@@ -5,13 +5,14 @@ import {model} from '../models';
 import {app} from '../models';
 import {mcpmap} from '../models';
 import {update} from '../models';
+import {mcphost} from '../models';
 import {script} from '../models';
 import {pack} from '../models';
 import {engine} from '../models';
 import {store} from '../models';
 import {procinfo} from '../models';
-import {mcpsrv} from '../models';
 import {mcplib} from '../models';
+import {mcpsrv} from '../models';
 import {perm} from '../models';
 import {policy} from '../models';
 import {session} from '../models';
@@ -21,8 +22,6 @@ import {wisp} from '../models';
 export function AIScripts():Promise<Array<string>>;
 
 export function AckWispPick(arg1:string):Promise<void>;
-
-export function AddToClaudeDesktop():Promise<string>;
 
 export function AnswerAIRun(arg1:string,arg2:string):Promise<void>;
 
@@ -46,8 +45,6 @@ export function CheckSyncMCP(arg1:mcpmap.Mapping):Promise<Array<string>>;
 
 export function CheckUpdate():Promise<update.Info>;
 
-export function ClaudeDesktopConfigPath():Promise<string>;
-
 export function ClearPin(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function ClearRuns(arg1:string,arg2:string):Promise<void>;
@@ -55,6 +52,8 @@ export function ClearRuns(arg1:string,arg2:string):Promise<void>;
 export function ClearSyncPassphrase():Promise<void>;
 
 export function ConfirmQuit():Promise<void>;
+
+export function ConnectMCPHost(arg1:string,arg2:boolean):Promise<mcphost.Info>;
 
 export function DangerCheck(arg1:model.Script,arg2:Record<string, any>,arg3:string):Promise<app.DangerCheck>;
 
@@ -65,6 +64,8 @@ export function DeleteMCPServer(arg1:string):Promise<void>;
 export function DeleteRun(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function DeleteSecret(arg1:string):Promise<void>;
+
+export function DisconnectMCPHost(arg1:string):Promise<mcphost.Info>;
 
 export function Displays():Promise<Array<app.DisplayInfo>>;
 
@@ -126,7 +127,9 @@ export function ListWindows():Promise<Array<model.WindowInfo>>;
 
 export function LoadDraft():Promise<store.Draft>;
 
-export function MCPClients():Promise<Array<mcpsrv.ClientConfig>>;
+export function MCPClients():Promise<Array<mcphost.ClientConfig>>;
+
+export function MCPHosts():Promise<Array<mcphost.Info>>;
 
 export function MCPLibrary():Promise<Array<mcplib.Entry>>;
 

@@ -4,6 +4,12 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C4–C5 – Nối / gỡ app AI (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Cài đặt → AI → *Kết nối*: đúng các app AI đang có trên máy, chấm trạng thái đúng
+- [ ] Chép file cấu hình ra chỗ khác, bấm *Nối* rồi *Gỡ* từng app → `diff` hai file không khác gì
+- [ ] Nối xong, thoát hẳn rồi mở lại app AI → thấy các tool của Ghosthand (thử Claude Code đang mở, Codex)
+- [ ] Terminal: `/Applications/Ghosthand.app/Contents/MacOS/ghosthand connect --list` in đúng như trong app
+
 ## 70 C6 – Từng bước, chạy khô có vẽ (2026-12-27) · [70](phase3/70-chinh-sach-ai.md)
 - [ ] Giới hạn AI → bật *Từng bước*, nhờ AI điền một form → thẻ *AI xin phép* hiện trước từng cú bấm / đoạn gõ, có khung quanh chỗ sắp bấm
 - [ ] Nhờ AI "cho tôi xem sẽ bấm vào đâu, chưa bấm gì" → số 1, 2, 3 hiện đúng chỗ khoảng 12 giây rồi mất, chuột đứng yên

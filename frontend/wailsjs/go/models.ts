@@ -844,6 +844,51 @@ export namespace mcpclient {
 
 }
 
+export namespace mcphost {
+	
+	export class ClientConfig {
+	    client: string;
+	    where: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ClientConfig(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.client = source["client"];
+	        this.where = source["where"];
+	        this.text = source["text"];
+	    }
+	}
+	export class Info {
+	    id: string;
+	    name: string;
+	    path: string;
+	    state: string;
+	    target?: string;
+	    reason?: string;
+	    snippet?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Info(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.path = source["path"];
+	        this.state = source["state"];
+	        this.target = source["target"];
+	        this.reason = source["reason"];
+	        this.snippet = source["snippet"];
+	    }
+	}
+
+}
+
 export namespace mcplib {
 	
 	export class Param {
@@ -1038,22 +1083,6 @@ export namespace mcpsrv {
 		    }
 		    return a;
 		}
-	}
-	export class ClientConfig {
-	    client: string;
-	    where: string;
-	    text: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new ClientConfig(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.client = source["client"];
-	        this.where = source["where"];
-	        this.text = source["text"];
-	    }
 	}
 	export class ToolInfo {
 	    name: string;

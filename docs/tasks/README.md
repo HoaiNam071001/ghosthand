@@ -117,7 +117,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | AI chạy cụm thao tác | `run_step` nhận nhiều node, ghim cửa sổ, gọi lại không chạy hai lần | [72](phase3/72-ai-chay-cum-thao-tac.md) |
 | ⬜ | Trợ lý trong app | Ra lệnh bằng lời ngay trong Ghosthand, xong lưu thành kịch bản; trần chi phí, model trên máy | [74](phase3/74-tro-ly-trong-app.md) |
 | ⬜ | Giọng nói | Giữ phím để nói, nói "dừng" để dừng | [75](phase3/75-giong-noi.md) |
-| ⬜ | Nối / gỡ app AI một nút | Claude Code, Cursor, Codex, Gemini… giữ nguyên phần còn lại của file cấu hình | [76](phase3/76-van-hanh.md) |
+| 🧪 | Nối / gỡ app AI một nút | Claude Code, Cursor, Codex, Gemini… giữ nguyên phần còn lại của file cấu hình | [76](phase3/76-van-hanh.md) |
 
 ### Giao diện & nền tảng
 
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**75 / 86 bước xong code** · 🧪 **[408 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**75 / 86 bước xong code** · 🧪 **[412 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -196,7 +196,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🟡 đang làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 5 / 7 | [6 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 8 / 8 | [5 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 7 / 7 | [7 việc](checks.md) |
-| ⬜ chưa làm | [76. Vận hành](phase3/76-van-hanh.md) | 0 / 11 |  |
+| 🟡 đang làm | [76. Vận hành](phase3/76-van-hanh.md) | 2 / 11 | [4 việc](checks.md) |
 | ⬜ chưa làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 0 / 13 |  |
 | ⬜ chưa làm | [75. Giọng nói](phase3/75-giong-noi.md) | 0 / 9 |  |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |

@@ -1,5 +1,5 @@
 // Dữ liệu giả cho màn #demo-mcp (bước 55 M8) – không cần Go.
-import { app, mcplib } from '../../wailsjs/go/models';
+import { app, mcphost, mcplib } from '../../wailsjs/go/models';
 
 export const DEMO_SERVERS = [
   { id: 's1', name: 'Filesystem', kind: 'stdio', command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', '/Users/ban/Documents'], enabled: true,
@@ -32,3 +32,14 @@ export const DEMO_SCHEMA = {
     options: { type: 'object' },
   },
 };
+
+export const DEMO_HOSTS = [
+  { id: 'claude-desktop', name: 'Claude Desktop', path: '/Users/ban/Library/Application Support/Claude/claude_desktop_config.json', state: 'ok' },
+  { id: 'claude-code', name: 'Claude Code', path: '/Users/ban/.claude.json', state: 'none' },
+  { id: 'cursor', name: 'Cursor', path: '/Users/ban/.cursor/mcp.json', state: 'missing', target: '/Users/ban/Downloads/Ghosthand.app/Contents/MacOS/ghosthand' },
+  { id: 'codex', name: 'Codex', path: '/Users/ban/.codex/config.toml', state: 'other', target: 'http://127.0.0.1:47800/mcp' },
+  { id: 'gemini', name: 'Gemini CLI', path: '/Users/ban/.gemini/settings.json', state: 'manual', reason: 'không phải JSON thuần (hỏng hoặc có ghi chú)',
+    snippet: '{\n  "mcpServers": {\n    "ghosthand": {\n      "command": "/Applications/Ghosthand.app/Contents/MacOS/ghosthand",\n      "args": ["--mcp"]\n    }\n  }\n}' },
+  { id: 'opencode', name: 'OpenCode', path: '', state: 'absent' },
+  { id: 'copilot', name: 'GitHub Copilot CLI', path: '', state: 'absent' },
+].map((h) => mcphost.Info.createFrom(h));

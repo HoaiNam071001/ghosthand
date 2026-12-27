@@ -13,7 +13,7 @@
     - Quyền macOS gắn theo app: `doctor` chạy từ Terminal mà tự hỏi quyền sẽ ra quyền **của Terminal** → luôn hỏi qua app.
   - [ ] C3. **Tự thử nhìn – tìm – bấm:** `ghosthand self-check` mở một cửa sổ mẫu của chính app có nút ở chỗ ngẫu nhiên, chạy kịch bản *tìm chữ → bấm → chờ chữ đổi*, đóng. Đường thật từ đầu tới cuối, dùng được trên CI Windows. Cần cho riêng lượt này bỏ `SelfGuardInput`; cờ chỉ đặt được trong Go, không lộ qua API.
   - **B. Nối / gỡ app AI**
-  - [ ] C4. **Gói `internal/mcphost`** (tách khỏi `mcpsrv/clients.go`): mỗi app một `Host{ID, Name, Detect(), Path(), Connect(entry), Disconnect(entry), State()}`:
+  - [x] C4. **Gói `internal/mcphost`** (tách khỏi `mcpsrv/clients.go`): mỗi app một `Host{ID, Name, Detect(), Path(), Connect(entry), Disconnect(entry), State()}`:
 
     | App | File | Dạng |
     |---|---|---|
@@ -30,7 +30,8 @@
     - **Sửa điểm yếu của `AddToClaudeDesktop`:** đang đọc vào `map` rồi ghi lại nên xáo thứ tự khoá của người dùng, và số lớn có thể đổi dạng. Đổi sang chèn / xoá đúng một mục trên văn bản gốc (JSON: tìm vị trí bằng `json.Decoder` + `InputOffset`; TOML: thêm / bỏ đúng một khối).
     - `Connect`: đã có mục `ghosthand` trỏ exe khác → báo "đang trỏ tới …, thay không?", không ghi đè lặng lẽ. `Disconnect`: chỉ xoá mục trỏ tới **chính exe này**; mục người dùng sửa tay để yên.
     - `~/.claude.json` do Claude Code đang chạy ghi liên tục → đọc lại ngay trước khi đổi tên, khác thì làm lại (≤ 3 lần). Nếu có lệnh `claude` thì ưu tiên gọi `claude mcp add / remove`.
-  - [ ] C5. **UI + CLI:** Cài đặt → AI → *Kết nối*: danh sách app tìm thấy, chấm trạng thái (chưa nối / đã nối / trỏ sai chỗ), nút *Nối* / *Gỡ*; `ghosthand connect <app>` / `disconnect <app>` / `connect --list`. App dời chỗ (mục trỏ exe không còn) → `doctor` báo, một nút sửa. Xong thì nhắc mở lại app AI đó.
+    - Làm khác plan: **không gọi `claude mcp add`** – app giao diện không có PATH của terminal và lệnh không cho biết mục cũ trỏ đâu; đọc lại file trước khi thay đã đủ an toàn. OpenCode bản 1 để server ở `mcp.<tên>`, bản 2 ở `mcp.servers.<tên>`: file đã có server thì theo đúng dạng đang dùng, chưa có gì thì không đoán, đưa đoạn dán tay. App chạy từ `.dmg` / thư mục tạm của macOS → từ chối nối. Trỏ lại bản này thì chỉ đổi `command` + `args`, giữ `env` người dùng tự thêm. Bỏ luôn việc dọn mục tên cũ `autoclicker` (đã quá hạn 2026-12-21).
+  - [x] C5. **UI + CLI:** Cài đặt → AI → *Kết nối*: danh sách app tìm thấy, chấm trạng thái (chưa nối / đã nối / trỏ sai chỗ), nút *Nối* / *Gỡ*; `ghosthand connect <app>` / `disconnect <app>` / `connect --list`. App dời chỗ (mục trỏ exe không còn) → `doctor` báo, một nút sửa. Xong thì nhắc mở lại app AI đó.
   - **C. Xem lại lượt chạy**
   - [ ] C6. **Dòng thời gian của lượt AI** (rẻ, làm trước video): Lịch sử → lượt AI → danh sách mốc: thao tác, `effect` (71), ảnh nhỏ trước / sau vùng bấm có chấm đỏ, lúc nhường / duyệt / bị chặn kèm lý do. Dữ liệu ở `internal/store/runevents.go`, JSONL `{seq, at, kind, node, …}`; mất sự kiện thì ghi dòng `gap` chứ không im lặng. **Không** ghi chữ đã gõ (chỉ số ký tự), phím, tiêu đề của app ẩn (70 C3).
   - [ ] C7. **Quay màn hình lượt AI** (tuỳ chọn, mặc định **tắt**): macOS `SCStream` + `AVAssetWriter`; Windows Graphics Capture + Media Foundation (công lớn hơn nhiều → làm macOS trước, Windows để bước riêng). 10 hình / giây, ≤ 1280 px, tự xoá sau 7 ngày, trần 2 GB.

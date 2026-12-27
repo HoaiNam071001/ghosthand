@@ -44,35 +44,6 @@ func (a *App) MCPLog() []mcpsrv.Call {
 	return a.mcp.Log()
 }
 
-// MCPClients – đoạn cấu hình mẫu cho từng client AI (exe của app + --mcp; HTTP khi API cho chương trình khác bật).
-func (a *App) MCPClients() ([]mcpsrv.ClientConfig, error) {
-	exe, err := os.Executable()
-	if err != nil {
-		return nil, err
-	}
-	port, api := 0, store.CurrentSettings().API
-	if api.Enabled {
-		port = api.Port
-	}
-	return mcpsrv.ClientConfigs(exe, port, api.Token), nil
-}
-
-// ClaudeDesktopConfigPath – file cấu hình của Claude Desktop (hiện trong câu hỏi trước khi ghi).
-func (a *App) ClaudeDesktopConfigPath() (string, error) { return mcpsrv.ClaudeDesktopConfig() }
-
-// AddToClaudeDesktop ghi mục ghosthand vào cấu hình Claude Desktop (frontend đã hỏi người dùng). Trả đường dẫn file.
-func (a *App) AddToClaudeDesktop() (string, error) {
-	exe, err := os.Executable()
-	if err != nil {
-		return "", err
-	}
-	path, err := mcpsrv.ClaudeDesktopConfig()
-	if err != nil {
-		return "", err
-	}
-	return path, mcpsrv.AddToClaudeDesktop(path, exe)
-}
-
 // AIScripts – trong danh sách mở gần đây, file nào do AI tạo (chip AI ở thư viện).
 func (a *App) AIScripts() []string {
 	out := []string{}

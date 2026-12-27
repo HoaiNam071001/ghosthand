@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -23,6 +24,7 @@ const (
 
 const usage = `Cách dùng:
   ghosthand run <file.json> [--preset "Tên bộ"] [--set KEY=GIÁ_TRỊ]… [--countdown GIÂY] [--no-wait]
+%s
 %s
   ghosthand quit      thoát app đang mở (từ chối khi đang chạy kịch bản / kịch bản chưa lưu), chờ tới khi tắt hẳn
 
@@ -44,7 +46,7 @@ type Args struct {
 
 // IsCommand – args (không gồm tên chương trình) là lệnh CLI (không mở giao diện).
 func IsCommand(args []string) bool {
-	return len(args) > 0 && (args[0] == "run" || args[0] == "test" || args[0] == "quit" || args[0] == "help" || args[0] == "--help" || args[0] == "-h")
+	return len(args) > 0 && slices.Contains([]string{"run", "test", "connect", "disconnect", "quit", "help", "--help", "-h"}, args[0])
 }
 
 var errHelp = errors.New("help")
@@ -112,7 +114,14 @@ func Main(args []string, c *Client, out, errOut io.Writer) int {
 	if len(args) == 1 && args[0] == "quit" {
 		return c.Quit(out, errOut)
 	}
-	help := fmt.Sprintf(usage, testUsage)
+	help := fmt.Sprintf(usage, testUsage, connectUsage)
+	if args[0] == "connect" || args[0] == "disconnect" {
+		req, err := parseConnect(args)
+		if code, done := parseResult(err, help, out, errOut); done {
+			return code
+		}
+		return connect(req, out, errOut)
+	}
 	if args[0] == "test" {
 		req, err := ParseTest(args)
 		if code, done := parseResult(err, help, out, errOut); done {

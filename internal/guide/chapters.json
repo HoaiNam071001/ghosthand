@@ -237,7 +237,7 @@
       { "kind": "p", "text": "MCP là cách để AI (Claude Desktop, Claude Code, Codex…) dùng Ghosthand như một công cụ: xem màn hình, tìm phần tử, soạn kịch bản, chạy thử. AI đọc cùng hướng dẫn này để chọn đúng node." },
       { "kind": "steps", "items": [
         "Bật MCP ở **Cài đặt → AI (MCP)**.",
-        "Bấm *Thêm vào Claude Desktop* hoặc chép cấu hình mẫu vào AI bạn dùng (dạng lệnh `ghosthand --mcp` hoặc địa chỉ HTTP).",
+        "Ở mục *Kết nối*, bấm *Nối* cạnh app AI bạn dùng (Claude Desktop, Claude Code, Cursor, Codex, Gemini CLI, OpenCode, GitHub Copilot CLI), rồi thoát hẳn và mở lại app đó. App khác thì chép cấu hình mẫu (dạng lệnh `ghosthand --mcp` hoặc địa chỉ HTTP). Bấm *Gỡ* để bỏ ra; phần khác trong file của app AI giữ nguyên.",
         "Chọn **mức chạy** của AI: *Chỉ soạn*, *Hướng dẫn*, *Hỏi trước khi chạy* hay *Tự chạy*. Ở mức *Hướng dẫn*, AI chỉ khoanh chỗ cần bấm kèm lời ([[node:guide]]) để bạn tự làm, app chặn mọi thao tác bấm / gõ / mở của AI. Ở mức hỏi, *Cho phép đến khi đóng app* chỉ áp cho đúng nội dung bạn vừa duyệt – AI sửa kịch bản rồi chạy thì app hỏi lại.",
         "Chọn tool cho từng loại AI. AI mặc định soạn bằng node tìm ảnh / chữ trên màn hình; muốn dùng node trình duyệt (web) thì nói với AI."
       ] },
@@ -336,7 +336,7 @@
     "title": "AI (MCP)",
     "summary": "Bật MCP, mức chạy của AI, tool, lệnh AI gần đây.",
     "blocks": [
-      { "kind": "p", "text": "Công tắc MCP, mức chạy của AI, chọn tool cho từng loại AI, cấu hình mẫu cho Claude Desktop và nhật ký các lệnh AI vừa gọi. *Gửi ảnh màn hình cho AI*: tắt khi AI bạn dùng không xem được ảnh – app bỏ mọi ảnh (chụp màn hình, ảnh lúc node lỗi) khỏi kết quả gửi AI, AI đọc màn hình bằng chữ, đỡ tốn token. Cách dùng: [[chapter:ai-mcp]]." }
+      { "kind": "p", "text": "Công tắc MCP, mức chạy của AI, chọn tool cho từng loại AI, nối / gỡ ở các app AI trên máy (dòng lệnh: `ghosthand connect --list`, `ghosthand connect codex`, `ghosthand disconnect codex`) và nhật ký các lệnh AI vừa gọi. *Gửi ảnh màn hình cho AI*: tắt khi AI bạn dùng không xem được ảnh – app bỏ mọi ảnh (chụp màn hình, ảnh lúc node lỗi) khỏi kết quả gửi AI, AI đọc màn hình bằng chữ, đỡ tốn token. Cách dùng: [[chapter:ai-mcp]]." }
     ]
   },
   {
