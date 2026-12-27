@@ -130,6 +130,8 @@ export const en: Record<MsgKey, string> = {
   'rb.soon': 'Coming soon ({when})',
   'rb.file': 'File',
   'rb.t.file': 'File page: scripts, samples, run history, settings',
+  'rb.rowUp': 'Previous row of nodes',
+  'rb.rowDown': 'More nodes below',
   'rb.collapse': 'Collapse ribbon',
   'rb.t.collapse': 'Collapse ribbon (Ctrl+F1)',
   'rb.t.inputsRun': 'Shift + click to edit inputs before running',

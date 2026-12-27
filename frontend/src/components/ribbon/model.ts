@@ -241,3 +241,9 @@ export function columnsOf(items: RibbonItem[], rows = 3): RibbonItem[][] {
   }
   return cols;
 }
+
+// Hàng kế tiếp khi cuộn ribbon: tops – đỉnh từng hàng (tăng dần), y – đang cuộn tới đâu. Không còn hàng → undefined. Lệch 2 px vì
+// scrollTop có thể lẻ khi màn phóng to.
+export function nextRow(tops: number[], y: number, dir: 1 | -1): number | undefined {
+  return dir > 0 ? tops.find((t) => t > y + 2) : tops.findLast((t) => t < y - 2);
+}

@@ -128,6 +128,8 @@ export const vi = {
   'rb.soon': 'Sắp có ({when})',
   'rb.file': 'Tệp',
   'rb.t.file': 'Trang Tệp: kịch bản, mẫu thử, lịch sử chạy, cài đặt',
+  'rb.rowUp': 'Hàng node phía trên',
+  'rb.rowDown': 'Còn node ở hàng dưới',
   'rb.collapse': 'Thu gọn ribbon',
   'rb.t.collapse': 'Thu gọn ribbon (Ctrl+F1)',
   'rb.t.inputsRun': 'Shift + bấm để sửa input trước khi chạy',

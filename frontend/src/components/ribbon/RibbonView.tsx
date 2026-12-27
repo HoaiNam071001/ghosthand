@@ -1,11 +1,12 @@
 // Hàng tab + thân ribbon kiểu Word (bước 63) – chỉ hiển thị: tab, nhóm nút (nút lớn / nhỏ, nhãn nhóm), thu gọn. Việc của từng nút
 // do model.ts đưa vào; RibbonHost nối store. Dùng chung app thật và màn mẫu (#demo*).
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode } from 'react';
 import { MsgKey, useT } from '../../i18n';
 import { StepIcon } from '../icons';
 import { RibbonIcon } from './ribbonIcons';
 import { RegionBadge, regionCaption } from './RegionBadge';
 import { columnsOf, RibbonGroup, RibbonItem } from './model';
+import { useRowScroll } from './useRowScroll';
 import type { RibbonTabId } from '../../shellStore';
 
 export type RibbonViewProps = {
@@ -22,33 +23,9 @@ export type RibbonViewProps = {
   onFile: () => void;
 };
 
-// Cuộn dọc đúng một hàng nhóm mỗi lần lăn chuột (lăn nhanh / touchpad cũng chỉ nhích một hàng, có giãn cách)
-function useRowScroll(on: boolean) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!on || !el) return;
-    let last = 0;
-    const onWheel = (e: WheelEvent) => {
-      if (!e.deltaY) return;
-      e.preventDefault();
-      const now = Date.now();
-      if (now - last < 180) return;
-      last = now;
-      const tops = [...new Set([...el.children].map((c) => (c as HTMLElement).offsetTop))].sort((a, b) => a - b);
-      const y = el.scrollTop + (el.children[0] as HTMLElement | undefined ? (el.children[0] as HTMLElement).offsetTop : 0);
-      const next = e.deltaY > 0 ? tops.find((t) => t > y + 2) : [...tops].reverse().find((t) => t < y - 2);
-      if (next !== undefined) el.scrollTo({ top: next - (el.children[0] as HTMLElement).offsetTop, behavior: 'smooth' });
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, [on]);
-  return ref;
-}
-
 export default function RibbonView({ tabs, tab, collapsed, fileActive, groups, lead, wrap, right, onTab, onToggle, onFile }: RibbonViewProps) {
   const tt = useT();
-  const body = useRowScroll(!!wrap);
+  const rows = useRowScroll(!!wrap && !collapsed, groups);
   return (
     <div className={`flex-none bg-chrome ${fileActive ? 'invisible' : ''}`} aria-hidden={fileActive}>
       <div role="tablist" aria-label="Ribbon" className="drag flex h-[34px] items-end gap-0.5 px-2.5">
@@ -66,9 +43,16 @@ export default function RibbonView({ tabs, tab, collapsed, fileActive, groups, l
       {!collapsed && (
         <div className="relative flex h-[98px] border-y border-line bg-surface">
           {lead}
-          <div ref={body} role="tabpanel" className={`flex h-full min-w-0 flex-1 py-1.5 pr-9 pl-2 ${wrap ? "flex-wrap content-start overflow-y-auto overflow-x-hidden" : "items-stretch overflow-x-auto overflow-y-hidden"}`}>
+          {/* wrap: lề trên / dưới để ngoài phần cuộn (my), không thì hàng kề bên lộ ra ở đó */}
+          <div ref={rows.ref} role="tabpanel" className={`flex min-w-0 flex-1 ${wrap ? '[scrollbar-width:none] mr-9 ml-2 my-1.5 flex-wrap content-start overflow-x-hidden overflow-y-auto' : 'items-stretch overflow-x-auto overflow-y-hidden py-1.5 pr-9 pl-2'}`}>
             {groups.map((g) => <Group key={g.id} group={g} wrap={wrap} />)}
           </div>
+          {wrap && (rows.more.up || rows.more.down) && (
+            <div className="absolute top-1.5 right-1 flex w-7 flex-col items-center gap-0.5">
+              <RowButton label={tt('rb.rowUp')} off={!rows.more.up} onClick={() => rows.step(-1)}>▲</RowButton>
+              <RowButton label={tt('rb.rowDown')} off={!rows.more.down} onClick={() => rows.step(1)}>▼</RowButton>
+            </div>
+          )}
           <button onClick={onToggle} aria-label={tt('rb.collapse')} title={tt('rb.t.collapse')}
             className="absolute right-1 bottom-1 grid h-7 w-7 place-items-center rounded-md bg-surface/90 text-muted hover:bg-hover hover:text-ink">
             <RibbonIcon name="up" className="h-3.5 w-3.5" />
@@ -79,16 +63,24 @@ export default function RibbonView({ tabs, tab, collapsed, fileActive, groups, l
   );
 }
 
+function RowButton({ label, off, onClick, children }: { label: string; off: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button onClick={onClick} disabled={off} aria-label={label} title={label}
+      className="grid h-[22px] w-7 place-items-center rounded-md text-[9px] text-muted hover:bg-hover hover:text-ink disabled:opacity-35 disabled:hover:bg-transparent">{children}</button>
+  );
+}
+
+// wrap: nhóm dài hơn cửa sổ gãy thành nhiều hàng, hàng nào cũng cao đủ 3 nút (65 px) để hàng dưới không lộ ra; khe giữa hai hàng bằng
+// đúng chỗ của nhãn, nhãn dính đáy nên hàng nào cũng thấy tên nhóm.
 function Group({ group, wrap }: { group: RibbonGroup; wrap?: boolean }) {
   return (
-    <div role="group" aria-label={group.label} className="flex flex-none flex-col border-r border-line px-2 last:border-r-0">
-      <div className={`flex flex-1 items-start gap-0.5 ${wrap ? "flex-wrap" : ""}`}>
+    <div role="group" aria-label={group.label} className={`flex flex-none flex-col border-r border-line px-2 last:border-r-0 ${wrap ? 'max-w-full' : ''}`}>
+      <div className={`flex flex-1 items-start gap-x-0.5 ${wrap ? 'flex-wrap content-start gap-y-[22px]' : ''}`}>
         {columnsOf(group.items).map((col, i) => (
-          col[0].size === 'big' || (col.length === 1 && col[0].custom) ? <Cell key={i} item={col[0]} />
-            : <div key={i} className="flex flex-col gap-px">{col.map((it) => <Cell key={it.id} item={it} />)}</div>
+          <div key={i} data-col className={`flex flex-col gap-px ${wrap ? 'min-h-[65px]' : ''}`}>{col.map((it) => <Cell key={it.id} item={it} />)}</div>
         ))}
       </div>
-      <div className="truncate pt-0.5 pb-1 text-center text-[11px] text-faint">{group.label}</div>
+      <div className={`truncate pt-0.5 pb-1 text-center text-[11px] text-faint ${wrap ? 'sticky bottom-0' : ''}`}>{group.label}</div>
     </div>
   );
 }

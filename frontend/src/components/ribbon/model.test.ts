@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildRibbon, columnsOf, RIBBON_TABS, RibbonActions, RibbonCtx, RibbonItem } from './model';
+import { buildRibbon, columnsOf, nextRow, RIBBON_TABS, RibbonActions, RibbonCtx, RibbonItem } from './model';
 import { translate } from '../../i18n/core';
 import type { PaletteGroup } from '../PaletteView';
 
@@ -89,5 +89,17 @@ describe('columnsOf', () => {
   it('nút lớn đứng riêng, nút nhỏ xếp chồng 3 / cột', () => {
     const cols = columnsOf([it3('a', 'big'), it3('b'), it3('c'), it3('d'), it3('e'), it3('f', 'big'), it3('g')]);
     expect(cols.map((c) => c.map((i) => i.id).join(''))).toEqual(['a', 'bcd', 'e', 'f', 'g']);
+  });
+});
+
+describe('nextRow', () => {
+  it('nhích một hàng, hết hàng thì thôi, bỏ qua lệch lẻ của scrollTop', () => {
+    const tops = [0, 87, 174];
+    expect(nextRow(tops, 0, 1)).toBe(87);
+    expect(nextRow(tops, 86.5, 1)).toBe(174);
+    expect(nextRow(tops, 174, 1)).toBeUndefined();
+    expect(nextRow(tops, 87.4, -1)).toBe(0);
+    expect(nextRow(tops, 0, -1)).toBeUndefined();
+    expect(nextRow([], 0, 1)).toBeUndefined();
   });
 });
