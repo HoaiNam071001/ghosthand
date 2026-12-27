@@ -77,13 +77,33 @@ func (a *App) cloudAuth() *gdrive.Auth {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.auth == nil {
-		s.auth = &gdrive.Auth{Store: gdrive.KeychainTokens{Backend: secrets.System{}}}
+		s.auth = &gdrive.Auth{Store: gdrive.KeychainTokens{Backend: syncKeys{a}}}
 	}
 	return s.auth
 }
 
-func syncPassphrase() string {
-	v, _ := secrets.System{}.Get(context.Background(), syncPassName)
+// syncKeys – Keychain cho đồng bộ. App đang ẩn (AI hay lệnh mở nền) thì không được bật hộp mật khẩu của macOS: hộp đó hiện sau mỗi lần
+// cập nhật app và chắn đúng việc đang làm.
+type syncKeys struct{ a *App }
+
+func (k syncKeys) Get(ctx context.Context, name string) (string, error) {
+	k.a.mu.Lock()
+	hidden := k.a.background
+	k.a.mu.Unlock()
+	if hidden {
+		ctx = secrets.NoPrompt(ctx)
+	}
+	return secrets.System{}.Get(ctx, name)
+}
+func (syncKeys) Set(ctx context.Context, name, value string) error {
+	return secrets.System{}.Set(ctx, name, value)
+}
+func (syncKeys) Delete(ctx context.Context, name string) error {
+	return secrets.System{}.Delete(ctx, name)
+}
+
+func (a *App) syncPassphrase() string {
+	v, _ := syncKeys{a}.Get(context.Background(), syncPassName)
 	return v
 }
 
@@ -116,7 +136,7 @@ func (a *App) SyncStatus() SyncStatus {
 	cfg := store.CurrentSettings().Sync
 	st := SyncStatus{
 		HasClient: cfg.UsesMCP() || gdrive.HasClient(), LoggedIn: a.syncConnected(cfg), Backend: cfg.Backend,
-		HasPassphrase: syncPassphrase() != "", Device: cfg.DeviceName(),
+		HasPassphrase: a.syncPassphrase() != "", Device: cfg.DeviceName(),
 	}
 	s := &a.cloudsync
 	s.mu.Lock()
@@ -171,7 +191,7 @@ func (a *App) buildSyncer(ctx context.Context, interactive bool) (*cloud.Syncer,
 		}, cloud.SettingsPath)
 	}
 	if cfg.Secrets {
-		sl := &cloud.SecretsLocal{Store: store.Secrets(), Pass: syncPassphrase(), Salt: loadSalt(), OnSalt: saveSalt}
+		sl := &cloud.SecretsLocal{Store: store.Secrets(), Pass: a.syncPassphrase(), Salt: loadSalt(), OnSalt: saveSalt}
 		if err := a.prepareSecrets(ctx, remote, sl); err != nil {
 			return nil, nil, err
 		}

@@ -15,6 +15,7 @@
     - Quyền macOS gắn theo app: `doctor` chạy từ Terminal mà tự hỏi quyền sẽ ra quyền **của Terminal** → luôn hỏi qua app.
   - [x] C3. **Tự thử nhìn – tìm – bấm:** `ghosthand self-check` mở một cửa sổ mẫu của chính app có nút ở chỗ ngẫu nhiên, chạy kịch bản *tìm chữ → bấm → chờ chữ đổi*, đóng. Đường thật từ đầu tới cuối, dùng được trên CI Windows. Cần cho riêng lượt này bỏ `SelfGuardInput`; cờ chỉ đặt được trong Go, không lộ qua API.
     - Làm khác plan: engine chạy thẳng bằng thiết bị thật, **không qua session** (session thu cửa sổ về thanh mini trước khi chạy), nên cũng không cần cờ bỏ `SelfGuardInput`: lượt AI vẫn bị chặn như cũ, không có tool MCP nào gọi được lệnh này. Bốn dòng kết quả: mở cửa sổ, nhìn thấy, bấm trúng (nút tự báo đã nhận cú bấm, không chỉ dựa vào chữ), thấy chữ đổi. Xong thì trả chuột và cửa sổ về như cũ.
+    - Thử thật 2026-12-27 lộ hai lỗi, đã sửa: danh sách cửa sổ bỏ cửa sổ luôn ở trên cùng / của chính app nên không tìm ra cửa sổ mẫu (→ `device.OwnWindow`); macOS nuốt cú bấm đầu vào cửa sổ chưa active (→ bấm trước một cái vào chỗ trống). Sau sửa: hai lượt liền đủ bốn dòng ✓.
     - CI: job `try` trong *Build Windows* chạy `doctor` + `self-check` trên máy Windows của GitHub, chưa chặn build khi hỏng.
   - **B. Nối / gỡ app AI**
   - [x] C4. **Gói `internal/mcphost`** (tách khỏi `mcpsrv/clients.go`): mỗi app một `Host{ID, Name, Detect(), Path(), Connect(entry), Disconnect(entry), State()}`:

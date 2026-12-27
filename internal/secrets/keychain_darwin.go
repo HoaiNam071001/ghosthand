@@ -26,12 +26,17 @@ static int kc_set(const char *name, const char *value) {
 }
 
 // Trả 0 và *out = chuỗi malloc (UTF-8), hoặc mã lỗi Security.
-static int kc_get(const char *name, char **out) {
+// quiet: không bật hộp mật khẩu (errSecInteractionNotAllowed). Cờ của Security là chung cả tiến trình nên bên Go khoá lại.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+static int kc_get(const char *name, char **out, int quiet) {
 	NSMutableDictionary *q = kc_query(name);
 	q[(__bridge id)kSecReturnData] = @YES;
 	q[(__bridge id)kSecMatchLimit] = (__bridge id)kSecMatchLimitOne;
 	CFTypeRef res = NULL;
+	if (quiet) SecKeychainSetUserInteractionAllowed(false);
 	OSStatus st = SecItemCopyMatching((__bridge CFDictionaryRef)q, &res);
+	if (quiet) SecKeychainSetUserInteractionAllowed(true);
 	if (st != errSecSuccess) return (int)st;
 	NSData *data = (__bridge_transfer NSData *)res;
 	*out = malloc(data.length + 1);
@@ -39,6 +44,7 @@ static int kc_get(const char *name, char **out) {
 	(*out)[data.length] = 0;
 	return 0;
 }
+#pragma clang diagnostic pop
 
 static int kc_delete(const char *name) {
 	return (int)SecItemDelete((__bridge CFDictionaryRef)kc_query(name));
@@ -49,10 +55,19 @@ import "C"
 import (
 	"context"
 	"fmt"
+	"sync"
 	"unsafe"
 )
 
-const errSecItemNotFound = -25300
+const (
+	errSecItemNotFound          = -25300
+	errSecInteractionNotAllowed = -25308
+	errSecAuthFailed            = -25293
+)
+
+// quietMu – lúc đang tắt hộp hỏi thì không lượt đọc nào khác được chạy (nó sẽ hỏng oan). Lượt đọc thường chỉ giữ khoá đọc: hộp hỏi
+// của nó có thể mở rất lâu, nên lượt im lặng không chờ mà báo ErrLocked luôn.
+var quietMu sync.RWMutex
 
 // System – Backend thật: Keychain đăng nhập, mục "Ghosthand" / <tên>.
 type System struct{}
@@ -61,13 +76,26 @@ func kcErr(op string, st C.int) error {
 	return fmt.Errorf("Keychain %s lỗi (mã %d)", op, int(st))
 }
 
-func (System) Get(_ context.Context, name string) (string, error) {
+func (System) Get(ctx context.Context, name string) (string, error) {
+	quiet := C.int(0)
+	if mayPrompt(ctx) {
+		quietMu.RLock()
+		defer quietMu.RUnlock()
+	} else {
+		if !quietMu.TryLock() {
+			return "", ErrLocked
+		}
+		defer quietMu.Unlock()
+		quiet = 1
+	}
 	cn := C.CString(name)
 	defer C.free(unsafe.Pointer(cn))
 	var out *C.char
-	switch st := C.kc_get(cn, &out); {
+	switch st := C.kc_get(cn, &out, quiet); {
 	case st == errSecItemNotFound:
 		return "", ErrNotFound
+	case quiet == 1 && (st == errSecInteractionNotAllowed || st == errSecAuthFailed):
+		return "", ErrLocked
 	case st != 0:
 		return "", kcErr("đọc", st)
 	}

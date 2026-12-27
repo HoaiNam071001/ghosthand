@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"os"
 	"sync"
 	"time"
 
@@ -111,7 +110,11 @@ func (a *App) showSelfCheck(ctx context.Context, t selfcheck.Target) (model.Rect
 		select {
 		case <-ready:
 			time.Sleep(300 * time.Millisecond) // hiệu ứng hiện cửa sổ
-			return ownWindow()
+			r, err := ownWindow(ctx)
+			if err == nil {
+				wakeOwnWindow(r)
+			}
+			return r, err
 		case <-again.C:
 		case <-give:
 			return model.Rect{}, errors.New("cửa sổ mẫu không hiện sau 10 giây")
@@ -133,14 +136,29 @@ func (a *App) closeSelfCheck(mode string) {
 	}
 }
 
-func ownWindow() (model.Rect, error) {
-	wins, err := device.SystemWindows{}.List()
-	if err != nil {
-		return model.Rect{}, err
+// wakeOwnWindow bấm vào chỗ trống dưới đáy cửa sổ mẫu: app đang chạy nền không tự giành được quyền đang dùng, và macOS chỉ
+// dùng cú bấm đầu để đưa cửa sổ lên chứ không đưa cho nút. Có cửa sổ khác che đúng chỗ đó thì thôi, không bấm nhầm vào nó.
+func wakeOwnWindow(r model.Rect) {
+	x, y := r.X+r.W/2, r.Y+r.H*95/100
+	if own, err := device.OwnWindowAt(x, y); err != nil || !own {
+		return
 	}
-	for _, w := range wins {
-		if w.PID == os.Getpid() && !w.Minimized && w.Box.W > 200 && w.Box.H > 200 {
-			return w.Box, nil
+	in := device.RobotgoInput{}
+	if in.Move(x, y) == nil && in.Click("left", false) == nil {
+		time.Sleep(300 * time.Millisecond)
+	}
+}
+
+// ownWindow chờ cửa sổ hiện hẳn: gọi từ dòng lệnh thì app thường đang chạy nền, cửa sổ đang ẩn.
+func ownWindow(ctx context.Context) (model.Rect, error) {
+	for range 30 {
+		if r, ok := device.OwnWindow(); ok && r.W > 200 && r.H > 200 {
+			return r, nil
+		}
+		select {
+		case <-ctx.Done():
+			return model.Rect{}, ctx.Err()
+		case <-time.After(100 * time.Millisecond):
 		}
 	}
 	return model.Rect{}, errors.New("không thấy cửa sổ của Ghosthand trên màn hình")

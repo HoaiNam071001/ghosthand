@@ -60,7 +60,7 @@ func (a *App) GetSyncSettings() store.SyncSettings { return store.CurrentSetting
 
 // SetSyncSettings lưu cấu hình. Bật đồng bộ bí mật phải có cụm mật khẩu trước.
 func (a *App) SetSyncSettings(c store.SyncSettings) error {
-	if c.Secrets && syncPassphrase() == "" {
+	if c.Secrets && a.syncPassphrase() == "" {
 		return cloud.ErrNoPassphrase
 	}
 	old := store.CurrentSettings().Sync
@@ -84,7 +84,7 @@ func (a *App) SetSyncPassphrase(pass string, rotate bool) error {
 		if err := a.verifyPassphrase(pass); err != nil {
 			return err
 		}
-	} else if err := a.verifyPassphrase(syncPassphrase()); err != nil && syncPassphrase() != "" {
+	} else if err := a.verifyPassphrase(a.syncPassphrase()); err != nil && a.syncPassphrase() != "" {
 		return fmt.Errorf("cụm mật khẩu hiện tại không mở được kho trên cloud, chưa thể đổi: %w", err)
 	}
 	if err := (secrets.System{}).Set(context.Background(), syncPassName, pass); err != nil {

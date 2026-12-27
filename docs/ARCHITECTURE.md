@@ -269,7 +269,7 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 
 `internal/display` – `display.go` (`Backend`, `FindAudio`), `display_darwin.go` (cgo CoreAudio + DisplayServices, `defaults` / `osascript` / `afplay`), `display_windows.go` (PowerShell), `display_other.go`.
 
-`internal/secrets` – `secrets.go` (`Backend`, `Store`: chỉ mục tên + `Resolve`), `keychain_darwin.go` (cgo Security), `keychain_windows.go` (Credential Manager), `keychain_other.go`; `store.Secrets()` là bản dùng chung; engine che giá trị ở `engine/mask.go`, session lấy bí mật kịch bản dùng ở `secretsFor`.
+`internal/secrets` – `secrets.go` (`Backend`, `Store`: chỉ mục tên + `Resolve`), `keychain_darwin.go` (cgo Security), `keychain_windows.go` (Credential Manager), `keychain_other.go`, `prompt.go` (`NoPrompt`: app đang ẩn thì đồng bộ không được bật hộp mật khẩu macOS, `app/syncrun.go` `syncKeys`); `store.Secrets()` là bản dùng chung; engine che giá trị ở `engine/mask.go`, session lấy bí mật kịch bản dùng ở `secretsFor`.
 
 `internal/mcplib` – thư viện MCP server gợi ý (55 M6): `mcplib.go` (`Entry` – nhóm, env / header chỉ `{{secret.*}}`, `Entries` kèm máy có npx / uvx chưa, `Fill`), `library.go` (danh sách chọn tay – thêm server ở đây); test kiểm mọi mục là cấu hình `store.MCPServer` hợp lệ. UI: `settings/McpLibrary.tsx` (nhóm + ô tìm – `groupLibrary` ở `flow/mcpServer.ts`).
 
@@ -321,11 +321,11 @@ Dòng thời gian của AI (76 C6): `session/timeline.go` đổi kết quả nod
 
 `internal/applog` – nhật ký app (76 C8): `applog.go` (`Start` chuyển gói `log` chuẩn sang `logs/ghosthand.log` 2 MB × 3, vết sập ở `crash.log`), `redact.go` (che khoá, mật khẩu, thư mục nhà ở mọi dòng). Muốn ghi thêm thì `log.Printf`; không ghi tên kịch bản, chữ trên màn hình.
 
-`internal/selfcheck` – tự thử nhìn, tìm, bấm (76 C3): `Run` (bốn dòng kết quả, kịch bản mẫu, chỗ nút ngẫu nhiên); nối thiết bị + cửa sổ ở `app/selfcheckapi.go`, màn thử `screens/SelfCheckScreen.tsx`, lệnh `cli/selfcheck.go`.
+`internal/selfcheck` – tự thử nhìn, tìm, bấm (76 C3): `Run` (bốn dòng kết quả, kịch bản mẫu, chỗ nút ngẫu nhiên); nối thiết bị + cửa sổ ở `app/selfcheckapi.go` (khung cửa sổ của chính app: `device/ownwindow_*.go`), màn thử `screens/SelfCheckScreen.tsx`, lệnh `cli/selfcheck.go`.
 
 Trợ lý trong app (bước 74 đợt 0): câu gõ ở khung trợ lý → `app/assistantapi.go` → khớp nguyên câu thì `internal/instant` (kịch bản, tên tắt, lệnh có sẵn) chạy ngay với nguồn `quick`; còn lại → `internal/assistant` (`Manager` giữ một việc, `prompt.go` lời nhắc, `save.go` nháp → kịch bản) → `internal/agentcli` (`detect.go` dò app, `claude.go` / `codex.go` cờ lệnh + đọc JSON từng dòng, `tree_unix.go` / `tree_windows.go` giết cả cây tiến trình) → app đó gọi lại `ghosthand --mcp` kèm mã lượt (`agentcli.RunEnv` → `mcpsrv.RunHeader` → `session.Options.Token`), `App.assistantAuto` so mã để bỏ hộp hỏi khi chọn *Tự làm*. Cài đặt `store/assistant.go`. Giao diện: `assistantStore.ts`, `flow/assistant.ts`, `components/assistant/`, `settings/AssistantSettings.tsx`, màn mẫu `#demo-assistant`.
 
-`internal/doctor` – tự khám (76 C1): `doctor.go` (`Run`: mỗi mục trần 3 s, mục đụng màn hình chạy lần lượt), `screen.go` (quyền, chụp ra đen, đọc chữ mẫu `sample.png`, đọc cây), `system.go` (môi trường, cổng, app AI, bản mới, ổ đĩa), `os_windows.go` / `os_other.go`. Lệnh `ghosthand doctor` ở `internal/cli/doctor.go`.
+`internal/doctor` – tự khám (76 C1): `doctor.go` (`Run`: mỗi mục trần 3 s, đọc cây 8 s vì app Electron dựng cây chậm lần đầu; mục đụng màn hình chạy lần lượt), `screen.go` (quyền, chụp ra đen, đọc chữ mẫu `sample.png`, đọc cây), `system.go` (môi trường, cổng, app AI, bản mới, ổ đĩa), `os_windows.go` / `os_other.go`. Lệnh `ghosthand doctor` ở `internal/cli/doctor.go`.
 
 `internal/mcphost` – nối / gỡ Ghosthand ở app AI (76 C4): `hosts.go` (từng app: chỗ để file, dạng), `jsonedit.go` / `tomledit.go` (chèn / bỏ đúng một mục trên văn bản gốc – nối rồi gỡ ra đúng từng byte), `file.go` (sao lưu, giữ quyền, đọc lại trước khi thay), `connect.go` (trạng thái, `Connect` / `Disconnect`), `snippets.go` (đoạn dán tay). Dùng ở `mcphostapi.go` và lệnh `ghosthand connect` (`internal/cli/connect.go`, chạy không cần mở app).
 

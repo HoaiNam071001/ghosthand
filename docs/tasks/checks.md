@@ -4,8 +4,11 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## Đồng bộ không tự bật hộp Keychain (2026-12-27) · [54](phase3/54-dong-bo-cloud.md)
+- [ ] Cài bản mới, để AI làm một bước khi app chưa mở → không có hộp *wants to access key* nào hiện ra; tự mở cửa sổ Ghosthand → lúc đó mới hỏi, bấm *Always Allow* → đồng bộ lại chạy
+
 ## 71 C6 – Ảnh vừa đủ cho AI (2026-12-27) · [71](phase3/71-ket-qua-co-bang-chung.md)
-- [ ] Nhờ AI soạn từng bước trong một app cửa sổ vừa (Ghi chú) → ảnh sau mỗi bước chỉ có cửa sổ đó, chữ rõ hơn; bấm nút mở hộp thoại → ảnh cả màn hình
+- [x] Nhờ AI soạn từng bước trong một app cửa sổ vừa (Ghi chú) → ảnh sau mỗi bước chỉ có cửa sổ đó, chữ rõ hơn; bấm nút mở hộp thoại → ảnh cả màn hình
 - [ ] Nhân lượt này đếm số ảnh giống hệt nhau AI nhận được (quyết định C5)
 
 ## 74 đợt 0 – Trợ lý trong app (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
@@ -20,7 +23,7 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 - [ ] Thử 5 việc thật (mở trang + tải file, điền form, đổi cài đặt hệ thống, soạn tin không gửi, một việc không làm được) → ghi xong / không, mất bao lâu
 
 ## 76 C3 – Tự thử nhìn, tìm, bấm (2026-12-27) · [76](phase3/76-van-hanh.md)
-- [ ] Terminal: `/Applications/Ghosthand.app/Contents/MacOS/ghosthand self-check` → cửa sổ có một nút, chuột tự tới bấm, bốn dòng ✓; cửa sổ và chuột về chỗ cũ
+- [x] Terminal: `/Applications/Ghosthand.app/Contents/MacOS/ghosthand self-check` → cửa sổ có một nút, chuột tự tới bấm, bốn dòng ✓; cửa sổ và chuột về chỗ cũ
 - [ ] Tắt quyền Trợ năng rồi chạy lại → báo đúng dòng *Bấm trúng nút* và cách sửa
 - [ ] Sau khi đẩy code: GitHub → Actions → *Build Windows* → job `try` xem kết quả trên Windows
 

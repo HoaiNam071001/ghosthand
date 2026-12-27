@@ -139,6 +139,7 @@ func (a *App) planAutoQuit(act session.Activity, running bool) {
 func (a *App) userOpen() {
 	a.keepOpen()
 	a.showMain()
+	go a.emitSyncStatus() // lúc ẩn, đồng bộ không được hỏi Keychain nên trạng thái có thể đang là "chưa đăng nhập"
 }
 
 // keepOpen – app mở nền thôi tự đóng sau lượt AI (kể cả lần đóng đang hẹn).

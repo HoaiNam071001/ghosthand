@@ -8,6 +8,7 @@ import (
 	"image"
 	_ "image/png" // ảnh mẫu
 	"strings"
+	"time"
 
 	"ghosthand/internal/perm"
 	"ghosthand/internal/vision"
@@ -83,7 +84,8 @@ func OCR(read func(image.Image) ([]string, error)) Probe {
 
 // Tree đọc thử cây phần tử của app đang ở trước. noWindow: lỗi "không có cửa sổ" không phải hỏng.
 func Tree(granted bool, read func() (int, error), noWindow ...error) Probe {
-	return Probe{ID: "tree", Name: "Đọc phần tử app đang mở", Screen: true, Run: func(context.Context) Check {
+	// app Electron / Chrome chỉ dựng cây khi có người hỏi lần đầu (VS Code mất 3–4 giây) – chờ lâu hơn để không báo hỏng oan
+	return Probe{ID: "tree", Name: "Đọc phần tử app đang mở", Screen: true, Limit: 8 * time.Second, Run: func(context.Context) Check {
 		if !granted {
 			return Check{State: Skip, Msg: "chưa có quyền Trợ năng"}
 		}

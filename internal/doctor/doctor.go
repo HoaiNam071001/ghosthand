@@ -33,6 +33,7 @@ type Check struct {
 type Probe struct {
 	ID, Name string
 	Screen   bool
+	Limit    time.Duration                   // 0 = probeLimit
 	Run      func(ctx context.Context) Check // chỉ cần điền State, Msg, Fix
 }
 
@@ -62,6 +63,9 @@ func run(ctx context.Context, probes []Probe, limit time.Duration) []Check {
 }
 
 func one(ctx context.Context, p Probe, limit time.Duration) Check {
+	if p.Limit > 0 {
+		limit = p.Limit
+	}
 	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	start := time.Now()
