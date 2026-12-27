@@ -2668,6 +2668,8 @@ export const vi = {
   'fl.rl.empty': 'Chưa có node nào chạy xong.',
   'fl.rl.loop': 'vòng {n}',
   'fl.rl.deleted': 'node đã xoá',
+  'fl.rl.idle': 'Không thấy thay đổi',
+  'fl.rl.idleTip': 'AI bấm / gõ xong mà màn hình không đổi – có thể trượt chỗ',
   'fl.rl.shotTip': 'Có ảnh màn hình lúc lỗi',
   'fl.rl.shot': '· ảnh',
   'fl.rl.shotBig': 'Màn hình lúc node thất bại – bấm để phóng to',

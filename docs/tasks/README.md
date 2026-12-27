@@ -6,10 +6,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** 71 (kết quả có bằng chứng).
-- **Xong code, chờ kiểm tra tay:** 70 (còn C6, làm sau 73), 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-12-27 (70, 69, 68, 67, 66).
+- **Đang làm:** 72 (AI chạy cụm thao tác).
+- **Xong code, chờ kiểm tra tay:** 71 (C5, nén ảnh C6 chờ số đo), 70 (còn C6, làm sau 73), 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
+- **Tiếp theo:** 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (71, 70, 69, 68, 67, 66).
 
 ## Tính năng của hệ thống
 
@@ -113,7 +113,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Nhường quyền khi chạm phím / nút chuột | Cảm biến phần cứng, nhả nút đang giữ ngay, Esc tạm dừng, Esc đôi dừng hẳn | [67](phase3/67-nhuong-quyen-that.md) |
 | 🧪 | Không gõ vào ô mật khẩu | Nhận ra ô mật khẩu ở mỗi ký tự, nhờ người dùng tự nhập, tô đen trong ảnh | [68](phase3/68-o-mat-khau.md) |
 | 🧪 | Chính sách AI + thẻ duyệt | App / trang cấm, app AI không được nhìn, nút Gửi / Thanh toán / Xoá phải duyệt | [70](phase3/70-chinh-sach-ai.md) |
-| ⬜ | Kết quả có bằng chứng | Thao tác có làm màn hình đổi không, chặn lặp vô ích, không gửi lại ảnh y hệt | [71](phase3/71-ket-qua-co-bang-chung.md) |
+| 🧪 | Kết quả có bằng chứng | Thao tác có làm màn hình đổi không, chặn lặp vô ích, không gửi lại ảnh y hệt | [71](phase3/71-ket-qua-co-bang-chung.md) |
 | ⬜ | AI chạy cụm thao tác | `run_step` nhận nhiều node, ghim cửa sổ, gọi lại không chạy hai lần | [72](phase3/72-ai-chay-cum-thao-tac.md) |
 | ⬜ | Trợ lý trong app | Ra lệnh bằng lời ngay trong Ghosthand, xong lưu thành kịch bản; trần chi phí, model trên máy | [74](phase3/74-tro-ly-trong-app.md) |
 | ⬜ | Giọng nói | Giữ phím để nói, nói "dừng" để dừng | [75](phase3/75-giong-noi.md) |
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**72 / 86 bước xong code** · 🧪 **[388 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**72 / 86 bước xong code** · 🧪 **[394 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -193,7 +193,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🟡 đang làm | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | 6 / 8 | [6 việc](checks.md) |
 | 🟡 đang làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 8 / 8 | [9 việc](checks.md) |
 | 🟡 đang làm | [70. Chính sách AI](phase3/70-chinh-sach-ai.md) | 7 / 8 | [10 việc](checks.md) |
-| ⬜ chưa làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 0 / 7 |  |
+| 🟡 đang làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 5 / 7 | [6 việc](checks.md) |
 | ⬜ chưa làm | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 0 / 8 |  |
 | ⬜ chưa làm | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 0 / 7 |  |
 | ⬜ chưa làm | [76. Vận hành](phase3/76-van-hanh.md) | 0 / 11 |  |

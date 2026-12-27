@@ -51,7 +51,7 @@ type Options struct {
 	Policy       func() policy.Rules         // lượt AI: luật của người dùng (policyguard.go), đọc lại trước mỗi thao tác; nil = không áp
 	ApproveKey   string                      // cùng Policy: khoá nhớ “Luôn cho ở kịch bản này” ("" = không cho nhớ – kịch bản tạm)
 	View         *aiview.View                // lượt AI: nhìn màn hình qua đây (ẩn app người dùng không cho nhìn); nil = nhìn thẳng
-	WatchClicks  bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
+	WatchClicks  bool                        // lượt AI: đo tác dụng của node chuột / phím → StepResult.Effect (effect.go); node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
 }
 
 // Carry – kết quả node (theo id) + biến {{vars.…}} của vòng cuối một lần chạy, để lần sau chạy tiếp mà biến node trước vẫn có.

@@ -46,11 +46,9 @@ func readEntry() (out Entry) {
 		if vcall(uiaAuto, "CompareElements", 3, uintptr(unsafe.Pointer(el)), uintptr(unsafe.Pointer(again)), uintptr(unsafe.Pointer(&same))) != nil || same == 0 {
 			return
 		}
-		if int16(v.val) == 0 {
+		if out.State = EntryProtected; int16(v.val) == 0 {
 			out.State = EntryClear
-			return
 		}
-		out.State = EntryProtected
 		var r struct{ L, T, R, B int32 }
 		if vcall(el, "get_CurrentBoundingRectangle", 43, uintptr(unsafe.Pointer(&r))) == nil {
 			out.Box = model.Rect{X: int(r.L), Y: int(r.T), W: int(r.R - r.L), H: int(r.B - r.T)}

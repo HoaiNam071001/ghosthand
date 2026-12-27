@@ -82,10 +82,12 @@ func (e *Engine) ready(ctx context.Context) error {
 			return err
 		}
 		if !e.strayed() || !waited && e.yield == nil {
+			e.markEffect() // trước checkPress: chụp mất cả trăm ms, kiểm tra đích phải sát lúc nhấn
 			asked, err := e.checkPress(ctx)
 			if err != nil || !asked {
 				return err
 			}
+			e.fx.before = nil
 			continue // vừa chờ người dùng duyệt: chuột có thể bị dời – xét lại (việc đã duyệt không hỏi nữa)
 		}
 		if !waited {

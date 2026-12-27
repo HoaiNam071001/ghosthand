@@ -80,6 +80,7 @@ export default function RunLog({ title, summary, tone, rows, nodes, selected, on
                         {n && <StepIcon type={n.icon} className="h-3.5 w-3.5 flex-none text-muted" />}
                         <span className="truncate">{n?.title ?? t('fl.rl.deleted')}</span>
                         {r.attempts && r.attempts > 1 && <span className="font-mono text-[11px] text-muted">{t('fl.tries', { n: r.attempts })}</span>}
+                        {r.idle && <span className="flex-none text-[11px] text-muted" title={t('fl.rl.idleTip')}><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-muted align-middle" />{t('fl.rl.idle')}</span>}
                         {r.shot && <span className="text-[11px] text-muted" title={t('fl.rl.shotTip')}>{t('fl.rl.shot')}</span>}
                       </span>
                       <StatusChip status={r.status} />

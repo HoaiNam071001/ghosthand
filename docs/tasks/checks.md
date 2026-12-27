@@ -4,6 +4,14 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 71 – Kết quả có bằng chứng (2026-12-27) · [71](phase3/71-ket-qua-co-bang-chung.md)
+- [ ] Nhờ AI bấm vào chỗ trống vài lần liền → lần thứ 4 bị chặn, AI nói lý do và xem lại màn hình
+- [ ] Nhờ AI bấm nút mở hộp thoại → AI biết là có tác dụng; bấm hỏng thì AI không báo "xong"
+- [ ] Lịch sử chạy của AI: lần bấm vô ích có chữ *Không thấy thay đổi*; lần chạy bạn tự bấm thì không có
+- [ ] Đang mở video ở góc màn hình, nhờ AI bấm chỗ khác → không báo bừa là có tác dụng
+- [ ] AI chạy kịch bản bấm lặp nhiều lần → nhanh như trước
+- [ ] Hai màn hình: AI bấm ở màn phụ → AI nhận ảnh màn phụ
+
 ## 70 – Giới hạn AI + thẻ duyệt (2026-12-27) · [70](phase3/70-chinh-sach-ai.md)
 - [ ] Cài đặt → AI → *Giới hạn AI*: thêm Ghi chú vào *AI không được thao tác* → nhờ AI mở Ghi chú, bấm icon ở Dock, hoặc Cmd+Tab sang rồi gõ: đều bị chặn, lỗi `policy_denied` nói đúng app
 - [ ] Bấm *Ẩn app riêng tư* (hoặc ẩn một app đang mở) → nhờ AI chụp màn hình: cửa sổ đó không có trong ảnh, AI không đọc được chữ; danh sách cửa sổ ghi "(ẩn)"

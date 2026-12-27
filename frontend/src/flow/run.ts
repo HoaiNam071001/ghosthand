@@ -66,6 +66,7 @@ export function runRows(results: StepResult[], steps: Pick<Step, 'id' | 'ref'>[]
       error: r.error,
       logs,
       shot: r.shot,
+      idle: r.effect?.verdict === 'none' || undefined,
     };
   });
 }

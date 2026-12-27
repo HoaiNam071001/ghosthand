@@ -9,10 +9,10 @@ import (
 // ngay sau đó lỗi mà màn hình gần như y hệt lúc trước click → error.detail.screenUnchanged = ref node chuột. AI biết
 // click trượt / trang chưa phản hồi / bị lớp phủ chặn thay vì sửa node đang lỗi.
 
-// mouseSteps – node bấm / kéo bằng chuột thật.
+// mouseSteps – node bấm / kéo bằng chuột thật tại một điểm của màn hình.
 var mouseSteps = map[string]bool{
 	model.StepClick: true, model.StepDouble: true, model.StepHold: true, model.StepDrag: true,
-	model.StepClickImage: true, model.StepPath: true, model.StepWebClick: true,
+	model.StepClickImage: true, model.StepPath: true,
 }
 
 const unchangedPct = 0.2 // % điểm ảnh đổi ≤ mức này = coi như không đổi (con trỏ chữ, đồng hồ giây)
@@ -22,9 +22,10 @@ type clickMark struct {
 	thumb vision.Gray
 }
 
-// markClick – ảnh nhỏ trước node chuột s (nil: không theo dõi / không phải node chuột / chụp lỗi).
+// markClick – ảnh nhỏ trước node click web s (nil: không theo dõi / node khác / chụp lỗi). Node chuột khác dùng ảnh đã chụp sát lúc
+// nhấn (effect.go pressMark).
 func (e *Engine) markClick(s model.Step) *clickMark {
-	if !e.watchClicks || !mouseSteps[s.Type] {
+	if !e.watchClicks || s.Type != model.StepWebClick {
 		return nil
 	}
 	img, err := e.scr.Capture(e.searchArea(model.Step{SearchArea: "screen"}))

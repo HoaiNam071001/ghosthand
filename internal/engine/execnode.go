@@ -94,6 +94,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 		} else {
 			e.setEntry(s)
 			e.setTarget(s)
+			e.startEffect(rs)
 			e.pasted = false
 			out, err = e.runStep(ctx, rs, wait)
 			out, err = e.handoff(ctx, s.Ref, out, err)
@@ -109,6 +110,11 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 				wait = 0 // openStep đã tự chờ DelayAfter (dò cửa sổ mới trong lúc chờ)
 			}
 			res.Status, res.Port, res.Output = model.StatusSuccess, port, out
+			if e.sim == nil {
+				spent := 0
+				res.Effect, spent = e.effectAfter(ctx, rs, out, wait)
+				wait = max(wait-spent, 0)
+			}
 			if tries > 1 {
 				e.update(true, func(p *Progress) { p.Retry, p.Retries = 0, 0 })
 			}

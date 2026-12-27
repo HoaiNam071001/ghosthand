@@ -4,7 +4,7 @@
   - **Vì sao:** node chuột "thành công" nghĩa là đã nhấn, không phải nút đã ăn. `screenUnchanged` (56 A3) chỉ hiện khi node **sau** lỗi; node chuột là node cuối thì không ai biết. `stuck` chỉ đếm lỗi giống nhau, không đếm thành công vô ích.
   - **DeskDive làm:** Confirmed / Contradicted / Uncertain từ dấu hiệu rẻ (cửa sổ, focus, clipboard, điểm ảnh quanh chỗ bấm), model nhìn ảnh chỉ là phương án cuối; 3 thao tác không tiến triển thì dừng, thao tác y hệt lần thứ 4 thì chặn.
   - **Thứ tự:** C1–C3 → C4 → C5 → C6.
-  - [ ] C1. **Kiểu:** `model.StepResult` thêm
+  - [x] C1. **Kiểu:** `model.StepResult` thêm
     ```go
     Effect *Effect `json:"effect,omitempty"` // chỉ lượt AI
     type Effect struct {
@@ -15,22 +15,30 @@
     }
     ```
     Tên `effect` chứ không phải `verified`: app chỉ thấy màn hình đổi, **không** biết việc đã thành công. Ghi rõ câu này trong mô tả để AI không hiểu quá.
-  - [ ] C2. **Đo** ở file mới `internal/engine/effect.go`, thay phần chụp của `clickwatch.go` (giữ `screenUnchanged` để không đổi hành vi AI đang dựa vào):
+  - [x] C2. **Đo** ở file mới `internal/engine/effect.go`, thay phần chụp của `clickwatch.go` (giữ `screenUnchanged` để không đổi hành vi AI đang dựa vào):
     - Trước: `FrontTarget()` (69), danh sách id cửa sổ, ảnh nhỏ toàn màn (`markClick` đang chụp sẵn) + ảnh vùng 160×120 quanh điểm bấm; ô đang focus nếu node gõ chữ.
     - Sau: hỏi lặp ở 60 / 150 / 350 / 800 ms, **dừng ngay khi thấy dấu hiệu**; tổng chờ ≤ 800 ms và trừ vào `delayAfter` (không làm lượt chạy chậm thêm khi node đã có `delayAfter`).
     - `seen`: cửa sổ mới / đóng / đổi tiêu đề, focus sang phần tử khác, giá trị ô chứa chữ vừa gõ, clipboard đổi sau Cmd/Ctrl+C, vùng quanh điểm bấm đổi > 1 %. Phải loại **hiệu ứng rê chuột**: chuột vừa tới thì nút đã đổi màu → ảnh "trước" chụp sau `moveSettle`, sát lúc nhấn, không chụp trước khi dời chuột.
     - `none`: không dấu hiệu nào **và** toàn màn đổi ≤ `unchangedPct`. Còn lại (màn hình có video, đồng hồ, chỉ đổi ở xa) → `unsure`.
     - Ô mật khẩu (68): không đọc giá trị, `unsure`.
     - Node web: dùng `navigated` / `popup` / thay đổi DOM đã có, không chụp ảnh.
-  - [ ] C3. **Chỗ hiện:** `traceView` thêm `effect` cho node chuột / phím; `none` ở node **cuối** → kết quả có `hint: "cú bấm cuối không làm màn hình đổi – đừng báo xong khi chưa kiểm"`. Lịch sử chạy: chấm xám *Không thấy thay đổi* cạnh node. Lượt người dùng: không đo (tốn thời gian chụp).
-  - [ ] C4. **Không tiến triển thì dừng** `internal/mcpsrv/progress.go`, cạnh `stuck.go`, chỉ cho `run_step` và cụm thao tác (72):
+  - [x] C3. **Chỗ hiện:** `traceView` thêm `effect` cho node chuột / phím; `none` ở node **cuối** → kết quả có `hint: "cú bấm cuối không làm màn hình đổi – đừng báo xong khi chưa kiểm"`. Lịch sử chạy: chấm xám *Không thấy thay đổi* cạnh node. Lượt người dùng: không đo (tốn thời gian chụp).
+  - [x] C4. **Không tiến triển thì dừng** `internal/mcpsrv/progress.go`, cạnh `stuck.go`, chỉ cho `run_step` và cụm thao tác (72):
     - Đếm theo nháp: 3 thao tác liên tiếp `none` → lần gọi thứ 4 trả lỗi `no_progress` kèm danh sách 3 việc đã làm, **không chạy**. Một lần `seen` hoặc một lần AI gọi `screenshot` / `describe_screen` sau đó thì đếm lại từ 0 (AI đã nhìn lại = đang đổi cách).
     - Thao tác y hệt (loại, app đích, điểm lệch ≤ 0,8 % cạnh màn, cùng chữ / phím) 3 lần liền → lần 4 trả `repeat_blocked`. Không tính `scroll`, `key` mũi tên / Tab / Page Down: lặp là bình thường.
     - **Không** áp trong `run_script`: vòng lặp bấm *Tiếp* 100 lần là chủ ý của kịch bản. Ở đó chỉ đếm và thêm `hint` khi node trong vòng lặp có ≥ 5 lần `none` liền.
   - [ ] C5. **Không gửi lại ảnh y hệt:** `screenshot`, `run_step`, `wait_run`: nhớ dHash 64 bit + `vision.Thumb` của ảnh cuối **đã gửi cho phiên client đó** (theo `clientName` + vùng chụp). Không đổi (≤ 0,2 %) → trả chữ `{"image":"unchanged","since":"14:03:22"}` thay vì ảnh. AI cần ảnh thật thì gọi `screenshot` lần nữa: lần xin thứ hai liên tiếp luôn gửi (AI có thể đã mất ảnh cũ khi rút gọn hội thoại). Không cần tham số mới, không tốn ngân sách chữ.
     - Đo trước / sau trên một lượt soạn 10 node: số ảnh, tổng byte. Ghi vào đây; tiết kiệm < 20 % thì bỏ mục này.
   - [ ] C6. **Ảnh vừa đủ:** `run_step` hiện gửi PNG **cả màn hình chính** dù thao tác ở màn phụ. Đổi sang cửa sổ đích (69) khi biết nó, cả màn hình có con trỏ khi không biết; kèm `area` để quy đổi toạ độ. JPEG q80 khi PNG > 700 KB (thử chữ nhỏ còn đọc được trước khi chốt mức nén).
-  - [ ] C7. **Test:** màn hình giả: nút đổi màu khi rê chuột rồi đứng yên sau khi bấm → `none`; cửa sổ mới sau 300 ms → `seen by window`, chờ không quá 350 ms; video chạy góc màn → `unsure`; 3 `none` → `no_progress`, xem ảnh xong gọi lại được; vòng `run_script` 100 lần bấm không bị chặn; ảnh y hệt bị bỏ lần đầu, lần xin thứ hai có ảnh.
+  - [x] C7. **Test:** màn hình giả: nút đổi màu khi rê chuột rồi đứng yên sau khi bấm → `none`; cửa sổ mới sau 300 ms → `seen by window`, chờ không quá 350 ms; video chạy góc màn → `unsure`; 3 `none` → `no_progress`, xem ảnh xong gọi lại được; vòng `run_script` 100 lần bấm không bị chặn; ảnh y hệt bị bỏ lần đầu, lần xin thứ hai có ảnh.
+  - **Đã làm khác với bản kế hoạch trên** (2026-12-27):
+    - Đo trên máy thật: chụp vùng nhỏ cũng mất ~100 ms như cả màn (135 ms), đọc danh sách cửa sổ ~75 ms. Nên mỗi lần nhìn chỉ chụp cả màn một lần rồi cắt vùng ra so, song song với đọc cửa sổ.
+    - Không đọc giá trị ô chữ (`value`), dùng phần đổi của chính ô đang gõ. Con trỏ chữ nháy không bị tính là chữ.
+    - Từ lần chạy thứ 6 của cùng node thì chỉ đo trong `delayAfter`: vòng lặp bấm nhanh không chậm đi.
+    - Bỏ `sent`: `error.detail.typed` đã có số ký tự khi bị ngắt giữa chừng.
+    - `repeat_blocked` chỉ tính các lần **không** thấy tác dụng (bấm nút + bốn lần là bình thường); xem lại màn hình thì đếm lại.
+    - Node web chỉ báo `seen` khi trang chuyển / mở tab mới; không thì không kết luận.
+  - C6 làm một phần: ảnh của `run_step` lấy đúng màn hình có chỗ vừa thao tác + ghi vùng chụp. C5 và nén JPEG cần đo trên một lượt soạn thật với AI rồi mới quyết.
   - Chuẩn bị cho MCP: `effect` mô tả một dòng trong `topic=debug`, đổi chỗ câu `screenUnchanged` cũ. Mã `no_progress`, `repeat_blocked` tự giải thích trong lời lỗi, không cần thêm vào primer.
   - Kiểm tra tay: nhờ AI bấm vào chỗ trống 4 lần → bị chặn lần 4 kèm lý do; bấm nút mở hộp thoại → `seen`; soạn 5 node trong app đứng yên → số ảnh giảm; đang mở YouTube → không báo `seen` bừa.
   - Xong khi: C1–C4 + C7 xong; C5–C6 theo số đo.

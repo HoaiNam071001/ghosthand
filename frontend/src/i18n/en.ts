@@ -2670,6 +2670,8 @@ export const en: Record<MsgKey, string> = {
   'fl.rl.empty': 'No node has finished yet.',
   'fl.rl.loop': 'loop {n}',
   'fl.rl.deleted': 'deleted node',
+  'fl.rl.idle': 'No change seen',
+  'fl.rl.idleTip': 'The screen did not change after the AI clicked / typed; it may have missed',
   'fl.rl.shotTip': 'Has a screenshot from the failure',
   'fl.rl.shot': '· image',
   'fl.rl.shotBig': 'Screen when the node failed – click to enlarge',

@@ -73,6 +73,7 @@ export type RunRow = {
   error?: { code: string; message: string; detail?: Record<string, unknown> };
   logs?: LogLine[];
   shot?: string; // ảnh màn hình lúc thất bại (file trong lịch sử chạy)
+  idle?: boolean; // bấm / gõ xong mà không thấy màn hình đổi (lượt AI)
 };
 
 // Cỡ thẻ node (design v3) – cố định để xếp tự động (flow/layout.ts) không cần đo DOM. NodeCard dùng đúng các số này.

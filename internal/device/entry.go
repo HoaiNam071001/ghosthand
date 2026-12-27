@@ -27,7 +27,7 @@ type Entry struct {
 	App      string
 	PID      int
 	WindowID uint64     // cửa sổ chứa ô (0 = không rõ) – chỉ để so
-	Box      model.Rect // khung ô (W = 0: không rõ) – tô đen trong ảnh gửi AI
+	Box      model.Rect // khung ô (W = 0: không rõ) – ô mật khẩu thì tô đen trong ảnh gửi AI; ô thường thì so trước / sau thao tác
 }
 
 // EntryProbe hỏi hệ điều hành ô đang nhận phím.

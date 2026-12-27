@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"ghosthand/internal/aiview/aiviewtest"
 	"ghosthand/internal/device"
 	"ghosthand/internal/device/devicetest"
 	"ghosthand/internal/device/targettest"
@@ -51,6 +52,7 @@ func testManager(t *testing.T) (*Manager, *events, *[]model.RunRecord) {
 		Browser:     func(func(x, y int) error) (web.Browser, func(), error) { return nil, func() {}, nil },
 		Corners:     func(context.Context, *device.TrackingInput, func()) {},
 		Touch:       func(context.Context, *device.TrackingInput, func() bool, func()) {},
+		View:        aiviewtest.Blank(),
 		EntryProbe:  func() device.Entry { return device.Entry{State: device.EntryClear} },
 		Targets:     targettest.SameTarget(),
 		CheckTarget: func() bool { return false },

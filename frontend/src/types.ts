@@ -43,6 +43,7 @@ export interface StepResult {
   shot?: string; // ảnh lúc thất bại (lịch sử chạy – RunShot)
   changes?: Record<string, unknown>; // phần tử mới / mất / đổi giá trị so với sau node trước (AI chạy shots: each – 43 A3)
   input?: Record<string, unknown>; // ô có biến sau khi thay: tên trường (script.VarField.Name) → chữ đã thay (bước 60 V0)
+  effect?: { verdict: 'seen' | 'none' | 'unsure'; by?: string[]; pct?: number }; // lượt AI: node chuột / phím có làm màn hình đổi không (engine/effect.go)
   iter?: IterRef; // lượt của node lặp đang bao node này (Lặp qua danh sách / Đếm)
   startedAt: string;
   durationMs: number;

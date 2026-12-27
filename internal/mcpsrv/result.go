@@ -33,15 +33,18 @@ func fail(err error) (*mcp.CallToolResult, any, error) {
 	return r, nil, nil
 }
 
-// errorBody – {error, code, detail?}; code: invalid | not_found | conflict | busy.
+// errorBody – {error, code, detail?}; code: invalid | not_found | conflict | busy | no_progress | repeat_blocked.
 func errorBody(err error) map[string]any {
 	body := map[string]any{"error": err.Error(), "code": "invalid"}
 	var se *model.ScriptError
 	var ce *store.ConflictError
+	var ie *idleErr
 	switch {
 	case errors.As(err, &ce):
 		body["code"], body["revision"] = ce.Code(), ce.Have
 		body["error"] = err.Error() + " (read_script lấy bản mới)"
+	case errors.As(err, &ie):
+		body["code"] = ie.code
 	case errors.Is(err, fs.ErrNotExist):
 		body["code"] = "not_found"
 	case errors.As(err, &se):

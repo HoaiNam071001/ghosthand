@@ -45,6 +45,7 @@ export default function RunTreeDetail({ i, results, rows, steps, sources, onJump
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span className="rounded-[5px] bg-soft px-1 font-mono text-[11px]">{r.ref}</span><StatusChip status={r.status} />
             <span className="font-mono">{row?.at} · {fmtMs(r.durationMs)}</span>
+            {row?.idle && <span title={t('fl.rl.idleTip')}>{t('fl.rl.idle')}</span>}
           </div>
         </div>
       </div>

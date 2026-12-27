@@ -243,11 +243,13 @@ func (e *Engine) doStep(ctx context.Context, s model.Step) error {
 		if err := e.guardKeys(ctx, policy.Text, nil, nil, s.Text, false); err != nil {
 			return err
 		}
+		e.markEffect()
 		return e.typeText(ctx, s.Text, s.TypeMode)
 	case model.StepKey:
 		if err := e.guardKeys(ctx, policy.Key, s.Modifiers, s.Keys, "", false); err != nil {
 			return err
 		}
+		e.markEffect()
 		return e.pressKeys(ctx, s)
 	case model.StepScroll:
 		if len(s.Points) > 0 {

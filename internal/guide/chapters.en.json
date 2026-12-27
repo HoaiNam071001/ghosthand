@@ -549,6 +549,7 @@
           "The Run history dialog opens in **Tree** view by default (switch to **List** at the top corner): each time a node runs is a card, laid out top to bottom; the Loop over list / Counter nodes fan each iteration out as a branch, merging into *End of list*. By default the first iteration and iterations with errors are open; ▸ / ▾ on an iteration card opens / folds the branch, and beyond 10 iterations they merge into *N more iterations*.",
           "**Compact · hover**: hovering a card opens the IN popover (values after variable substitution, from which node) / OUT (values, which node uses them next) and draws that card's data lines. **Always show**: values fan out above / below every card.",
           "Click a card: the data lines leading to it light up, running in the direction of the value; the right panel has IN / OUT / the port taken / **Trace data back** (which nodes the value passed through to get here) / log / screenshot at failure. Click a source to jump to its card.",
+          "Runs started by AI: a row marked *No change seen* is a click / typing that did not change the screen – usually a missed spot or a page that has not responded. The AI sees this too; after three useless actions in a row the app blocks the next one until the AI looks at the screen again.",
           "Older runs (from before the app saved values) can still be viewed as a tree, just without the IN block."
         ]
       },

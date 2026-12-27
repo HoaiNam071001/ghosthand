@@ -1227,6 +1227,22 @@ export namespace model {
 	        this.to = source["to"];
 	    }
 	}
+	export class Effect {
+	    verdict: string;
+	    by?: string[];
+	    pct?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Effect(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.verdict = source["verdict"];
+	        this.by = source["by"];
+	        this.pct = source["pct"];
+	    }
+	}
 	export class FailCount {
 	    node: string;
 	    count: number;
@@ -1428,6 +1444,7 @@ export namespace model {
 	    shot?: string;
 	    changes?: Record<string, any>;
 	    iter?: IterRef;
+	    effect?: Effect;
 	    // Go type: time
 	    startedAt: any;
 	    durationMs: number;
@@ -1451,6 +1468,7 @@ export namespace model {
 	        this.shot = source["shot"];
 	        this.changes = source["changes"];
 	        this.iter = this.convertValues(source["iter"], IterRef);
+	        this.effect = this.convertValues(source["effect"], Effect);
 	        this.startedAt = this.convertValues(source["startedAt"], null);
 	        this.durationMs = source["durationMs"];
 	    }

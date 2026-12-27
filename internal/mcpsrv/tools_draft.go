@@ -83,6 +83,9 @@ func (s *Server) runStep(ctx context.Context, _ *mcp.CallToolRequest, in runStep
 		return fail(err)
 	}
 	cur := sc.Steps[len(sc.Steps)-1]
+	if err := s.idle.check(name, cur, s.repeatTol()); err != nil {
+		return fail(err)
+	}
 	opt := session.Options{From: cur.ID, Only: true, SeedRun: d.lastRun, Source: session.SourceAI, NoHistory: true}
 	id, err := s.back.Run(sc, "", nil, opt)
 	if err != nil {
@@ -105,12 +108,14 @@ func (s *Server) runStep(ctx context.Context, _ *mcp.CallToolRequest, in runStep
 		return fail(fmt.Errorf("node %s chưa xong sau %d s – đã dừng, KHÔNG vào nháp. Rút ngắn (timeout nhỏ hơn) hoặc chia nhỏ", cur.Ref, wait))
 	}
 	note := fmt.Sprintf("Node %s lỗi – KHÔNG vào nháp (nháp %q còn %d node). Sửa step rồi gọi lại run_step.", cur.Ref, name, len(d.steps))
+	s.idle.note(name, cur, tr.Results)
 	var shot []byte
 	if tr.State == session.StateSuccess {
 		d.steps, d.lastRun = raws, id
-		shot = s.stepShot()
+		var where model.Rect
+		shot, where = s.stepShot(tr.Results)
 		d.shots = append(d.shots, shot)
-		note = fmt.Sprintf("Node %s thành công, đã vào nháp %q (%d node). Tiếp: run_step node kế, hoặc draft save.", cur.Ref, name, len(d.steps))
+		note = fmt.Sprintf("Node %s thành công, đã vào nháp %q (%d node). Tiếp: run_step node kế, hoặc draft save. Ảnh dưới: vùng x %d, y %d, rộng %d, cao %d (toạ độ chuột).", cur.Ref, name, len(d.steps), where.X, where.Y, where.W, where.H)
 	}
 	res, _, err := s.report(ctx, id, sc, nil, nil, nil)
 	if err != nil || res == nil {
@@ -123,21 +128,31 @@ func (s *Server) runStep(ctx context.Context, _ *mcp.CallToolRequest, in runStep
 	return res, nil, nil
 }
 
-// stepShot – ảnh màn hình chính sau node (nil nếu không chụp được).
-func (s *Server) stepShot() []byte {
+// stepShot – ảnh màn hình có chỗ node vừa thao tác (không rõ thì màn chính) + vùng đã chụp; nil nếu không chụp được.
+func (s *Server) stepShot(res []model.StepResult) ([]byte, model.Rect) {
 	r, err := s.area(areaIn{})
+	if len(res) > 0 {
+		out := res[len(res)-1].Output
+		x, okX := out["x"].(int)
+		y, okY := out["y"].(int)
+		for _, d := range s.back.Displays() {
+			if okX && okY && x >= d.X && x < d.X+d.W && y >= d.Y && y < d.Y+d.H {
+				r, err = d.Rect, nil
+			}
+		}
+	}
 	if err != nil {
-		return nil
+		return nil, r
 	}
 	img, _, err := s.back.Capture(r)
 	if err != nil {
-		return nil
+		return nil, r
 	}
 	s.back.NoteCapture()
 	if c, _ := pngContent(img); c != nil {
-		return c.Data
+		return c.Data, r
 	}
-	return nil
+	return nil, r
 }
 
 func draftName(n string) string {

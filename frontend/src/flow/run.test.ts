@@ -42,6 +42,8 @@ describe('runRows', () => {
     expect(rows[0].at).toMatch(/^\d\d:\d\d:05$/);
     expect(runRows([res('c', 'success', 'success')], steps, edges)[0].next).toBe('hết');
     expect(lastRowOf(runRows(results, steps, edges), 'w')?.status).toBe('success');
+    const fx = runRows([{ ...res('c', 'success', 'success'), effect: { verdict: 'none' } }, { ...res('c', 'success', 'success'), effect: { verdict: 'unsure' } }], steps, edges);
+    expect(fx.map((r) => r.idle)).toEqual([true, undefined]);
   });
 });
 

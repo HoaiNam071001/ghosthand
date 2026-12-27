@@ -95,6 +95,9 @@ func (e *Engine) runLoop(ctx context.Context, loop int) error {
 		prevClick := e.lastClick
 		e.lastClick = e.markClick(s)
 		res, wait := e.execNode(ctx, s, loop)
+		if m := e.fx.pressMark(s); m != nil {
+			e.lastClick = m
+		}
 		if res.Status != model.StatusSuccess {
 			e.lastClick = nil // node chuột lỗi (vd không thấy ảnh) chưa bấm gì
 		}

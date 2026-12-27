@@ -65,9 +65,23 @@ type StepResult struct {
 	Shot       string         `json:"shot,omitempty"`    // ảnh màn hình lúc node thất bại (file trong lịch sử chạy, runlog.go)
 	Changes    map[string]any `json:"changes,omitempty"` // phần tử mới / mất / đổi giá trị so với sau node trước (chỉ khi AI xin shots: each – engine/changes.go)
 	Iter       *IterRef       `json:"iter,omitempty"`    // lượt của node lặp (Lặp qua danh sách / Đếm) đang bao node này (bước 60 V0)
+	Effect     *Effect        `json:"effect,omitempty"`  // node chuột / phím ở lượt AI: có thấy tác dụng không (engine/effect.go)
 	StartedAt  time.Time      `json:"startedAt"`
 	DurationMs int64          `json:"durationMs"`
 }
+
+// Effect – dấu hiệu thao tác có tác dụng. App chỉ thấy màn hình đổi, không biết việc đã thành công hay chưa.
+type Effect struct {
+	Verdict string   `json:"verdict"`       // EffectSeen | EffectNone | EffectUnsure
+	By      []string `json:"by,omitempty"`  // dấu hiệu đã thấy: window | focus | pixels | clipboard | url
+	Pct     float64  `json:"pct,omitempty"` // % điểm ảnh đổi ở vùng đã so (quanh chỗ bấm / ô đang gõ)
+}
+
+const (
+	EffectSeen   = "seen"
+	EffectNone   = "none"
+	EffectUnsure = "unsure" // có thứ khác đang động, hoặc không đo được
+)
 
 // IterRef – lượt thứ Index (từ 1) của node lặp NodeID. Node lặp tự ghi lượt nó vừa mở; node trong thân vòng ghi lượt
 // của vòng trong cùng đang chạy – Lịch sử chạy dựng nhánh theo lượt.
