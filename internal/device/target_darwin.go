@@ -42,7 +42,7 @@ static bool target_in_dock(CGPoint p) {
 }
 
 // Cửa sổ trên cùng tại điểm (point, gốc trên trái màn chính), mọi layer. found: 1 có, 0 không có cửa sổ nào, -1 không đọc
-// được danh sách. Bỏ cửa sổ trong suốt hẳn, viền lúc chạy (click xuyên qua) và lớp phủ của hệ thống từ mức trợ năng trở lên
+// được danh sách. Bỏ cửa sổ trong suốt hẳn, các lớp phủ của app (OverlayPrefix, click xuyên qua) và lớp phủ của hệ thống từ mức trợ năng trở lên
 // (con trỏ chuột cũng là một cửa sổ ở đó).
 static target_info target_at(double x, double y) {
 	target_info o = {0};
@@ -55,7 +55,7 @@ static target_info target_at(double x, double y) {
 		int layer = [d[(id)kCGWindowLayer] intValue];
 		if (layer >= top || [d[(id)kCGWindowAlpha] doubleValue] < 0.01) continue;
 		pid_t pid = [d[(id)kCGWindowOwnerPID] intValue];
-		if (pid == getpid() && [d[(id)kCGWindowName] isEqualToString:@"ghosthand-border"]) continue;
+		if (pid == getpid() && [d[(id)kCGWindowName] hasPrefix:@"ghosthand-"]) continue;
 		CGRect b;
 		if (!CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)d[(id)kCGWindowBounds], &b)) continue;
 		if (!CGRectContainsPoint(b, p)) continue;

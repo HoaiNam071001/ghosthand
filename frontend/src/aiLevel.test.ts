@@ -6,6 +6,7 @@ describe('aiLevel', () => {
     expect(aiLevel({ enabled: false, run: 'auto' })).toBe('off');
     expect(aiLevel({ enabled: true, run: 'auto' })).toBe('auto');
     expect(aiLevel({ enabled: true, run: '' })).toBe('ask');
+    expect(aiLevel({ enabled: true, run: 'guide' })).toBe('guide');
     expect(runMode({ enabled: true, run: 'lạ' })).toBe('ask');
   });
   it('chọn mức: Tắt chỉ tắt MCP, giữ run; mức khác bật lại', () => {

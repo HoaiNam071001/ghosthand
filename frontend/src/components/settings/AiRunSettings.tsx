@@ -15,6 +15,7 @@ const TRIAL_DAYS = 7; // khớp store.TrialDaysDefault
 
 const modes = (): { id: RunMode; label: string }[] => [
   { id: 'edit', label: tr('ai.edit') },
+  { id: 'guide', label: tr('ai.guide') },
   { id: 'ask', label: tr('ai.ask') },
   { id: 'auto', label: tr('ai.auto') },
 ];

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="sandbox.css">
+<style>
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+  #screen { height: 340px; border-radius: 12px; background: #1f2937; color: #fff; display: grid; place-items: end center; padding: 24px; font-size: 28px; }
+  .bar { display: flex; gap: 14px; justify-content: flex-end; margin-top: 16px; }
+  #langs { display: flex; gap: 14px; justify-content: flex-end; margin-top: 16px; }
+  #langs[hidden] { display: none; }
+</style></head>
+<body>
+<main>
+  <div id="screen"></div>
+  <div class="bar"><button class="btn" id="cc" type="button">PHỤ ĐỀ</button></div>
+  <div id="langs" hidden><button class="btn" type="button">ENGLISH</button><button class="btn" id="vi" type="button">TIẾNG VIỆT</button></div>
+</main>
+<script src="sandbox.js"></script>
+<script>
+  // Trình phát giả cho mẫu Chỉ chỗ: hai lần bấm (mở danh sách, chọn tiếng) rồi mới hiện chữ kết quả.
+  sb.header('Trình phát video');
+  const langs = document.getElementById('langs');
+  document.getElementById('cc').onclick = () => { langs.hidden = !langs.hidden; sb.log('mở danh sách'); };
+  document.getElementById('vi').onclick = () => { langs.hidden = true; document.getElementById('screen').textContent = 'PHỤ ĐỀ ĐANG BẬT'; sb.log('đã bật'); };
+</script>
+</body></html>

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"ghosthand/internal/ai"
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/browser"
 	"ghosthand/internal/device"
 	"ghosthand/internal/display"
@@ -125,6 +126,9 @@ type Engine struct {
 	entryUnknown bool                         // node đang chạy đã gõ mà không biết ô nhận phím là ô gì
 	lastClick    *clickMark                   // ảnh trước node chuột vừa chạy – node kế lỗi thì so (clickwatch.go)
 	burst        bursting                     // chạy theo cụm: kiểm hiện trạng trước mỗi node (burst.go)
+	annotate     func([]annotate.Shape) error // Options.Annotate (guide.go)
+	guideOnly    bool                         // Options.GuideOnly
+	guided       guiding                      // chỗ node Chỉ chỗ đang chờ người dùng bấm
 	fx           effectWatch                  // đo tác dụng của node đang chạy (effect.go)
 	dialogText   string                       // chữ hộp thoại JS node web vừa tự đóng (webdialog.go)
 	ask          Asker                        // Options.Ask (askuser.go) – nil = không có người trả lời

@@ -76,7 +76,7 @@ export function dataSlots(s: Step): DataSlot[] {
   }
   return out.sort((a, b) => order(a.name) - order(b.name));
 }
-const POINT_TYPES: Step['type'][] = ['click', 'double', 'hold', 'drag', 'scroll', 'waitPixel', 'path'];
+const POINT_TYPES: Step['type'][] = ['click', 'double', 'hold', 'drag', 'scroll', 'waitPixel', 'path', 'guide'];
 // Điểm toạ độ lên đầu (thứ tự như form), trường số từ biến xuống cuối
 const order = (name: string) => (name.startsWith('points') ? 0 : name.startsWith('numVars') ? 2 : 1);
 

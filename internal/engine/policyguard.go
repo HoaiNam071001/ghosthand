@@ -8,6 +8,7 @@ import (
 	"time"
 	"unicode"
 
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/device"
 	"ghosthand/internal/model"
 	"ghosthand/internal/policy"
@@ -152,6 +153,11 @@ func (e *Engine) decide(ctx context.Context, a policy.Action, v policy.Verdict, 
 		before = e.shotAround(*q.at)
 		ask.Shot = before.card
 	}
+	if q.at != nil && e.annotate != nil { // khung quanh chỗ sắp bấm, cùng lúc với thẻ
+		if e.annotate([]annotate.Shape{{Kind: annotate.Box, Box: model.Rect{X: q.at.X - approveBox/2, Y: q.at.Y - approveBox/2, W: approveBox, H: approveBox}}}) == nil {
+			defer e.annotate(nil)
+		}
+	}
 	ans, err := e.askWait(ctx, ask)
 	switch {
 	case ctx.Err() != nil:
@@ -173,6 +179,7 @@ func (e *Engine) decide(ctx context.Context, a policy.Action, v policy.Verdict, 
 // Sau khi duyệt: app đích lấy lại focus, chuột về chỗ cũ (nút sáng lên như lúc hỏi) rồi mới so ảnh.
 const (
 	approveSettleMs = 150
+	approveBox      = 40 // khung vẽ quanh chỗ sắp bấm
 	approveTries    = 4
 	approveDiffMax  = 5.0 // % điểm ảnh quanh chỗ bấm được phép khác lúc hỏi
 )

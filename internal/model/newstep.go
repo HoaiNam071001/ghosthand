@@ -51,6 +51,9 @@ func NewStep(stepType string) (Step, error) {
 		s.Threshold, s.MinCount, s.TimeoutMs, s.IntervalMs, s.DelayAfter = 90, 1, 5000, 250, 0
 	case StepClickImage:
 		s.ImageSource, s.Threshold, s.TimeoutMs, s.IntervalMs = ImageFromNode, 90, 10000, 250
+	case StepGuide:
+		s.ImageSource, s.FindBy, s.Threshold, s.TimeoutMs, s.IntervalMs = ImageFromSearch, FindByText, 90, 10000, 250
+		s.GuideUntil, s.GuideWaitMs = GuideClick, 120000
 	case StepWaitPixel:
 		s.Points = []Point{{}}
 		s.Color, s.Tolerance, s.TimeoutMs, s.IntervalMs, s.DelayAfter = "#000000", 10, 5000, 100, 300

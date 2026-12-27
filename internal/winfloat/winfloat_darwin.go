@@ -19,8 +19,8 @@ static void prepare_launch(void) {
 	[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
 }
 
-// Viền quanh màn hình lúc chạy (runborder) có cờ / mức riêng – các vòng dưới không đụng tới.
-static BOOL is_border(NSWindow *w) { return [[w title] isEqualToString:@"ghosthand-border"]; }
+// Các lớp phủ của app (viền lúc chạy, chỉ dẫn – device.OverlayPrefix) có cờ / mức riêng – các vòng dưới không đụng tới.
+static BOOL is_layer(NSWindow *w) { return [[w title] hasPrefix:@"ghosthand-"]; }
 
 static const NSWindowCollectionBehavior floatBehavior =
 	NSWindowCollectionBehaviorCanJoinAllSpaces | NSWindowCollectionBehaviorFullScreenAuxiliary;
@@ -33,7 +33,7 @@ static void set_normal_behavior(NSWindow *w) {
 
 static void follow_active_space(void) {
 	dispatch_async(dispatch_get_main_queue(), ^{
-		for (NSWindow *w in [NSApp windows]) if (!is_border(w)) set_normal_behavior(w);
+		for (NSWindow *w in [NSApp windows]) if (!is_layer(w)) set_normal_behavior(w);
 	});
 }
 
@@ -43,7 +43,7 @@ static void set_floating(int on, int focus) {
 	dispatch_async(dispatch_get_main_queue(), ^{
 		if (on) [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
 		for (NSWindow *w in [NSApp windows]) {
-			if (is_border(w)) continue;
+			if (is_layer(w)) continue;
 			if (on) {
 				[w setCollectionBehavior:([w collectionBehavior] | floatBehavior) & ~NSWindowCollectionBehaviorMoveToActiveSpace];
 				[w setLevel:NSStatusWindowLevel];
@@ -70,7 +70,7 @@ static void set_minibar(int float_) {
 	dispatch_async(dispatch_get_main_queue(), ^{
 		[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
 		for (NSWindow *w in [NSApp windows]) {
-			if (is_border(w)) continue;
+			if (is_layer(w)) continue;
 			set_normal_behavior(w);
 			[w setLevel:float_ ? NSFloatingWindowLevel : NSNormalWindowLevel];
 		}
@@ -82,7 +82,7 @@ static void set_minibar(int float_) {
 static void cover_screen(void) {
 	dispatch_async(dispatch_get_main_queue(), ^{
 		for (NSWindow *w in [NSApp windows]) {
-			if (is_border(w)) continue;
+			if (is_layer(w)) continue;
 			if (![w isVisible]) continue;
 			NSRect f = [w frame];
 			NSPoint c = NSMakePoint(NSMidX(f), NSMidY(f));

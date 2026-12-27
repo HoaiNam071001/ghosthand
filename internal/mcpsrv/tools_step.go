@@ -64,6 +64,9 @@ func (s *Server) stepOnce(ctx context.Context, name string, in runStepIn) (res *
 		return refuse(err)
 	}
 	steps := sc.Steps[first:]
+	if in.Step != nil && steps[0].Type == model.StepGuide { // chờ người dùng có thể vài phút, run_step tối đa 30 s
+		return refuse(errors.New("node guide chờ người dùng làm nên không chạy bằng run_step – dùng run_script (script tạm) rồi wait_run"))
+	}
 	wait := defaultWaitS
 	if in.WaitS != nil {
 		wait = min(max(*in.WaitS, 0), maxWaitS)

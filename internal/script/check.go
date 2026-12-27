@@ -154,6 +154,16 @@ func checkStep(s *model.Step) error {
 		if s.Volume < 0 || s.Volume > 100 {
 			return errors.New("âm lượng phải trong 0–100 %")
 		}
+	case model.StepGuide:
+		if !slices.Contains(model.GuideUntils, s.GuideUntil) {
+			return fmt.Errorf("cách kết thúc chỉ chỗ không hợp lệ: %q (click | text | done)", s.GuideUntil)
+		}
+		if s.GuideWaitMs < 0 {
+			return errors.New("thời gian chờ người dùng không được âm")
+		}
+		if err := checkWebFields(s); err != nil {
+			return err
+		}
 	case model.StepAskUser: // câu hỏi trống: ValidateScript báo trước khi chạy
 	case model.StepWaitUntil:
 		if !slices.Contains(model.PassedModes, s.IfPassed) {
@@ -254,7 +264,9 @@ func checkStep(s *model.Step) error {
 	if s.Direction != "" && !slices.Contains(model.ScrollDirections, s.Direction) {
 		return fmt.Errorf("hướng cuộn không hợp lệ: %q", s.Direction)
 	}
-	if s.ImageSource != "" && s.ImageSource != model.ImageFromNode && s.ImageSource != model.ImageFromSearch {
+	if s.ImageSource == model.ImageFromPoint && s.Type == model.StepGuide {
+		need = max(need, 1)
+	} else if s.ImageSource != "" && s.ImageSource != model.ImageFromNode && s.ImageSource != model.ImageFromSearch {
 		return fmt.Errorf("nguồn vị trí ảnh không hợp lệ: %q", s.ImageSource)
 	}
 	if r := s.Retry; r != nil && (r.Count < 0 || r.Count > model.MaxRetries || r.DelayMs < 0) {
@@ -263,15 +275,15 @@ func checkStep(s *model.Step) error {
 	if s.FindBy != "" && s.FindBy != model.FindByText && s.FindBy != model.FindByElement && s.FindBy != model.FindByAI {
 		return fmt.Errorf("cách tìm không hợp lệ: %q", s.FindBy)
 	}
-	if s.FindBy == model.FindByAI && s.Type != model.StepWaitImage && s.Type != model.StepClickImage {
-		return fmt.Errorf("tìm bằng AI chỉ dùng cho Chờ ảnh / Click theo ảnh")
+	if s.FindBy == model.FindByAI && s.Type != model.StepWaitImage && s.Type != model.StepClickImage && s.Type != model.StepGuide {
+		return fmt.Errorf("tìm bằng AI chỉ dùng cho Chờ ảnh / Click theo ảnh / Chỉ chỗ")
 	}
 	if s.SearchArea != "" && s.SearchArea != "screen" && s.SearchArea != model.SearchGame {
 		return fmt.Errorf("vùng tìm không hợp lệ: %q", s.SearchArea)
 	}
 	if s.SearchArea == model.SearchGame {
 		// các node khác (Đọc phần tử, Chụp màn hình…) không hỏi Wisp khung game – lặng lẽ tìm ở vùng kịch bản là sai
-		image := s.Type == model.StepWaitImage || s.Type == model.StepClickImage || s.Type == model.StepFindAll
+		image := s.Type == model.StepWaitImage || s.Type == model.StepClickImage || s.Type == model.StepFindAll || s.Type == model.StepGuide
 		if !image || s.FindBy == model.FindByElement {
 			return fmt.Errorf("vùng tìm “khung game Wisp” chỉ dùng với Chờ ảnh / Click theo ảnh / Tìm tất cả (ảnh hoặc chữ), không dùng với tìm phần tử")
 		}

@@ -20,13 +20,13 @@ export type MatchMode = '' | 'edge';
 // Node thất bại (không thấy ảnh / chữ / màu, lỗi): thử lại thêm count lần, nghỉ delayMs; hết lượt → cổng fail. Khớp Retry trong model.go.
 export type Retry = { count?: number; delayMs?: number };
 // Node hay "thất bại" theo nghĩa người dùng hiểu – mới hiện phần Khi thất bại (thử lại)
-export const CAN_FAIL: StepType[] = ['waitImage', 'clickImage', 'waitPixel', 'waitScreen', 'ocrRead', 'findAll', 'screenshot', 'clipboard', 'http', 'file', 'system', 'window', 'app', 'browserTab', 'browserGo', 'browserNorm', 'savePdf', 'waitUntil', 'webWait', 'webClick', 'webType', 'webRead', 'webScroll', 'webKey', 'elementRead', 'pageText', 'readTable', 'waitDownload', 'shell', 'osShortcut', 'elementAction', 'readDocument', 'waitUIEvent', 'open'];
+export const CAN_FAIL: StepType[] = ['waitImage', 'clickImage', 'guide', 'waitPixel', 'waitScreen', 'ocrRead', 'findAll', 'screenshot', 'clipboard', 'http', 'file', 'system', 'window', 'app', 'browserTab', 'browserGo', 'browserNorm', 'savePdf', 'waitUntil', 'webWait', 'webClick', 'webType', 'webRead', 'webScroll', 'webKey', 'elementRead', 'pageText', 'readTable', 'waitDownload', 'shell', 'osShortcut', 'elementAction', 'readDocument', 'waitUIEvent', 'open'];
 
 // ---- Flow (bước 20, flow.go) ----
 // Cạnh: node from đi ra cổng port thì chạy node to. Mỗi cổng tối đa một cạnh. Khớp Edge trong model.go.
 export interface Edge { id: string; from: string; port: string; to: string }
 export type StepStatus = 'success' | 'fail' | 'skipped' | 'cancelled';
-export type ErrorCode = 'not_found' | 'timeout' | 'permission' | 'invalid_input' | 'cancelled' | 'end' | 'browser' | 'http_status' | 'network' | 'exit_code' | 'window_mismatch' | 'failsafe_zone' | 'protected_entry' | 'target_changed' | 'policy_denied' | 'approval_timeout' | 'elevated_target' | 'interrupted' | 'web_dialog' | 'internal';
+export type ErrorCode = 'not_found' | 'timeout' | 'permission' | 'invalid_input' | 'cancelled' | 'end' | 'browser' | 'http_status' | 'network' | 'exit_code' | 'window_mismatch' | 'failsafe_zone' | 'protected_entry' | 'target_changed' | 'policy_denied' | 'guide_only' | 'approval_timeout' | 'elevated_target' | 'interrupted' | 'web_dialog' | 'internal';
 // Lượt thứ index (từ 1) của node lặp nodeId – khớp IterRef trong flow.go.
 export interface IterRef { nodeId: string; index: number }
 // Kết quả một lần chạy node (event engine:node) – khớp StepResult trong flow.go.
@@ -53,7 +53,7 @@ const resultMatchesGo: Same<keyof StepResult, keyof Fields<model.StepResult>> = 
 void edgeMatchesGo, resultMatchesGo;
 
 export type ActionType = 'click' | 'double' | 'hold' | 'drag' | 'wait' | 'type' | 'key' | 'scroll' | 'open' | 'waitImage' | 'clickImage' | 'waitPixel' | 'waitScreen' | 'ocrRead' | 'findAll' | 'screenshot' | 'clipboard' | 'http' | 'file' | 'system' | 'window' | 'app' | 'browserTab' | 'browserGo' | 'browserNorm' | 'savePdf' | 'waitUntil' | 'path'
-  | 'webWait' | 'webClick' | 'webType' | 'webRead' | 'webScroll' | 'webKey' | 'elementRead' | 'pageText' | 'readTable' | 'waitDownload' | 'shell' | 'osShortcut' | 'sysInfo' | 'process' | 'inputSource' | 'zip' | 'notify' | 'askAI' | 'mcpTool' | 'askUser' | 'power' | 'display' | 'elementAction' | 'readDocument' | 'waitUIEvent';
+  | 'webWait' | 'webClick' | 'webType' | 'webRead' | 'webScroll' | 'webKey' | 'elementRead' | 'pageText' | 'readTable' | 'waitDownload' | 'shell' | 'osShortcut' | 'sysInfo' | 'process' | 'inputSource' | 'zip' | 'notify' | 'askAI' | 'mcpTool' | 'askUser' | 'guide' | 'power' | 'display' | 'elementAction' | 'readDocument' | 'waitUIEvent';
 // Node điều khiển (bước 20 F3, internal/engine/nodes.go): chỉ chọn cổng ra, inspector riêng (components/flow/nodes/ControlFields)
 export type ControlType = 'if' | 'switch' | 'switchScreen' | 'counter' | 'forEach' | 'end' | 'setVar' | 'calc' | TextType;
 export type StepType = ActionType | ControlType;
@@ -147,7 +147,7 @@ export interface Step extends AdvancedFields, TextFields {
   timeoutMs?: number; // chờ tối đa
   intervalMs?: number; // kiểm tra mỗi
   searchArea?: 'screen' | 'game'; // bỏ trống = vùng của kịch bản | screen = cả màn | game = khung game Wisp
-  imageSource?: 'node' | 'search'; // clickImage: chỗ node imageFrom thấy / tự tìm
+  imageSource?: 'node' | 'search' | 'point'; // clickImage / guide: chỗ node imageFrom thấy / tự tìm / (guide) points[0]
   imageFrom?: string; // clickImage imageSource node / screenshot shotArea node: id node lấy chỗ thấy
   dx?: number; // clickImage / webClick: lệch so với tâm ảnh / phần tử
   dy?: number;
@@ -183,7 +183,10 @@ export interface Step extends AdvancedFields, TextFields {
   max?: number; // counter: số lần đi cổng next tối đa
   listFrom?: '' | 'file'; // forEach: '' = chữ / biến (mảng JSON hoặc mỗi dòng một phần tử) | file = CSV / xlsx filePath
   endStatus?: 'success' | 'fail'; // end
-  message?: string; // end: lời nhắn / lời báo lỗi; askUser: câu hỏi
+  message?: string; // end: lời nhắn / lời báo lỗi; askUser: câu hỏi; guide: lời cạnh chỗ khoanh
+  guideUntil?: string; // guide: GuideUntil (flow/guide.ts); guideText: chữ cần hiện ra, nhận {{biến}}; guideWaitMs: chờ người dùng làm, 0 = chờ mãi
+  guideText?: string;
+  guideWaitMs?: number;
   askItems?: string; // askUser: danh sách mục kèm câu hỏi, mỗi dòng một mục (nhận biến)
   askInput?: boolean; // askUser: có ô nhập chữ → output text
   varName?: string; // setVar
@@ -276,7 +279,7 @@ export function stepLabel(s: Step): string {
 
 // Tên loại node theo ngôn ngữ hiện tại: getter để đọc đúng lúc (đổi ngôn ngữ không cần dựng lại); Object.keys vẫn liệt kê đủ loại.
 export const STEP_LABEL = Object.defineProperties({} as Record<StepType, string>, Object.fromEntries(
-  ['click', 'double', 'hold', 'drag', 'wait', 'type', 'key', 'scroll', 'open', 'waitImage', 'clickImage', 'waitPixel', 'waitScreen', 'ocrRead', 'waitDownload', 'shell', 'osShortcut', 'sysInfo', 'process', 'inputSource', 'zip', 'notify', 'askAI', 'mcpTool', 'askUser', 'power', 'display', 'elementAction', 'readDocument', 'waitUIEvent', 'findAll', 'screenshot', 'clipboard', 'http', 'file', 'system', 'window', 'app', 'browserTab', 'browserGo', 'browserNorm', 'savePdf', 'waitUntil', 'path', 'webWait', 'webClick', 'webType', 'webRead', 'elementRead', 'pageText', 'readTable', 'webScroll', 'webKey', 'if', 'switch', 'switchScreen', 'counter', 'forEach', 'end', 'setVar', 'calc', 'textMatch', 'textSplit', 'textClean', 'textNumber'].map((k) => [k, { enumerable: true, get: () => tr(`node.${k}` as MsgKey) }]),
+  ['click', 'double', 'hold', 'drag', 'wait', 'type', 'key', 'scroll', 'open', 'waitImage', 'clickImage', 'waitPixel', 'waitScreen', 'ocrRead', 'waitDownload', 'shell', 'osShortcut', 'sysInfo', 'process', 'inputSource', 'zip', 'notify', 'askAI', 'mcpTool', 'askUser', 'guide', 'power', 'display', 'elementAction', 'readDocument', 'waitUIEvent', 'findAll', 'screenshot', 'clipboard', 'http', 'file', 'system', 'window', 'app', 'browserTab', 'browserGo', 'browserNorm', 'savePdf', 'waitUntil', 'path', 'webWait', 'webClick', 'webType', 'webRead', 'elementRead', 'pageText', 'readTable', 'webScroll', 'webKey', 'if', 'switch', 'switchScreen', 'counter', 'forEach', 'end', 'setVar', 'calc', 'textMatch', 'textSplit', 'textClean', 'textNumber'].map((k) => [k, { enumerable: true, get: () => tr(`node.${k}` as MsgKey) }]),
 ));
 
 export const fmtMs = (ms: number) => (ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`);

@@ -31,6 +31,11 @@ function addStep(n: Set<PermId>, s: Step) {
       n.add('accessibility');
       if (s.imageSource !== 'node') addFind(n, s.findBy);
       break;
+    case 'guide':
+      if (s.imageSource !== 'node' && s.imageSource !== 'point') addFind(n, s.findBy);
+      if (s.guideUntil === 'text') n.add('screenRecording');
+      if (s.guideUntil === 'click') n.add('accessibility'); // nghe chuột thật
+      break;
     case 'elementRead':
       n.add('accessibility');
       if (s.findBy === 'text' || s.readNear) n.add('screenRecording');

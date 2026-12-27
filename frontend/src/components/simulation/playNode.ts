@@ -67,6 +67,7 @@ function bubbleOf(s: Step): string | null {
     case 'mcpTool': return tr('pnd.mcp', { v: fmtMCPTool(s) });
     case 'notify': return tr('pnd.notify', { v: fmtNotify(s) });
     case 'askUser': return tr('pnd.askUser', { v: fmtAskUser(s) });
+    case 'guide': return tr('pnd.guide', { v: s.message?.trim() || tr('fx.guide.noSay') });
     case 'zip': return tr('pnd.zip', { v: fmtZip(s) });
     case 'inputSource': return tr('pnd.ime', { v: fmtInputSource(s) });
     case 'process': return tr('pnd.proc', { v: fmtProcess(s) });

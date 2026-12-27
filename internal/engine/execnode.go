@@ -143,7 +143,7 @@ func (e *Engine) execNode(ctx context.Context, s model.Step, loop int) (res mode
 }
 
 // askedOnce – lỗi mà thử lại chỉ làm phiền người dùng thêm lần nữa.
-var askedOnce = []string{model.ErrProtectedEntry, model.ErrPolicyDenied, model.ErrApprovalTimeout}
+var askedOnce = []string{model.ErrProtectedEntry, model.ErrPolicyDenied, model.ErrApprovalTimeout, model.ErrGuideOnly}
 
 // restMinMs – nghỉ sau node từ mức này trở lên mới báo "đang chờ" (nghỉ ngắn giữa hai cú click không làm thanh mini / viền nháy).
 const restMinMs = 300

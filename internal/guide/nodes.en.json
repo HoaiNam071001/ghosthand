@@ -1427,6 +1427,38 @@
       "hoi-nguoi-dung"
     ]
   },
+  "guide": {
+    "tech": "Finds the spot (text, element, image, where another node found it, or a fixed point), draws a circle with a message above every window, then waits. The drawing does not block the mouse, so you can click through it, and it never appears in the app's own screenshots.",
+    "accuracy": "As accurate as the way you choose to find the spot (text / element beat a fixed point).",
+    "speed": "Drawn almost instantly; the rest is waiting for you (up to 2 minutes by default, 0 = wait forever).",
+    "good": [
+      "Walking someone through an app or web page step by step",
+      "Keeping sensitive clicks in your own hands: send, pay, grant a permission",
+      "AI at the Guide level, which may circle things but not click"
+    ],
+    "avoid": [
+      "You only need Approve / Deny → [[node:askUser]]",
+      "You want the app to click → [[node:clickImage]]",
+      "Scheduled / CLI / API runs with nobody at the computer: the node goes to the Failed port"
+    ],
+    "tips": [
+      "One node per action, with a short message: “Click this button to turn on captions”.",
+      "Clicks outside the circle do not count; the node keeps waiting.",
+      "If the page is slow to change after the click, choose “Text appears” and enter the text that will show up.",
+      "The circle stays put when the page scrolls, so scroll to the spot first.",
+      "macOS needs the Accessibility permission to know you clicked; without it, use the Done button on the mini bar."
+    ],
+    "fields": [
+      "**Message** (`message`)",
+      "**Where to circle** (`imageSource`: find itself / another node / point)",
+      "**Find itself** – same fields as [[node:waitImage]]: `findBy`, `findText`, `textExact`, `textAccent`, `occurrence`, `selectors`, `elementApp`, `template`, `templateScale`, `threshold`, `matchMode`, `colorTol`, `searchArea`, `timeoutMs`, `intervalMs`",
+      "**Done when** (`guideUntil`: you click it / the text `guideText` appears / you click Done)",
+      "**Wait for you** (`guideWaitMs`, 0 = wait forever)"
+    ],
+    "samples": [
+      "chi-cho-phu-de"
+    ]
+  },
   "zip": {
     "tech": "Compresses a folder / files into a .zip by a name pattern, or extracts a .zip; extraction blocks zip slip (it never writes outside the target folder).",
     "accuracy": "Contents stay intact.",

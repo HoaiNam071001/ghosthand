@@ -64,6 +64,8 @@ func errCode(err error) string {
 		return model.ErrElevated
 	case errors.As(err, &denied), errors.As(err, &hidden):
 		return model.ErrPolicyDenied
+	case errors.Is(err, device.ErrGuideOnly):
+		return model.ErrGuideOnly
 	case errors.As(err, &unanswered):
 		return model.ErrApprovalTimeout
 	case errors.As(err, &dialog):

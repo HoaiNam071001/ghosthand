@@ -104,6 +104,8 @@ export const OUTPUT_EN: Record<string, string> = {
   'nội dung đã hiện': 'text shown',
   'approve / deny / timeout': 'approve / deny / timeout',
   'chữ bạn gõ ở ô nhập': 'text you typed in the input box',
+  'xong nhờ đâu: click / text / done': 'what ended it: click / text / done',
+  'thời gian chờ bạn làm (ms)': 'time waited for you (ms)',
   'thời gian chờ trả lời (ms)': 'time waited for the answer (ms)',
   'file .zip vừa tạo / thư mục đã giải nén vào': '.zip file created / folder extracted into',
   'số file': 'number of files',

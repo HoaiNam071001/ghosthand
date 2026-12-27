@@ -23,7 +23,7 @@ import { usesVar } from '../../anchor';
 import { tr, useT } from '../../i18n';
 import type { MsgKey } from '../../i18n/vi';
 
-export const isImageStep = (s: Step) => s.type === 'waitImage' || s.type === 'clickImage' || s.type === 'waitPixel' || s.type === 'findAll';
+export const isImageStep = (s: Step) => s.type === 'waitImage' || s.type === 'clickImage' || s.type === 'waitPixel' || s.type === 'findAll' || s.type === 'guide';
 
 export // macOS: chưa có quyền ghi màn hình thì chụp chỉ ra hình nền – báo ngay trong inspector.
 function CapturePermission() {
@@ -176,6 +176,18 @@ export function TextSearchFields({ step: s, label, placeholder }: { step: Step; 
 }
 
 
+// Chọn node đã thấy ảnh / chữ để lấy chỗ của nó.
+export function FoundNodeSelect({ step: s }: { step: Step }) {
+  const t = useT();
+  const sources = useScript().steps.filter((x) => x.id !== s.id && findsImage(x));
+  const src = sources.find((x) => x.id === s.imageFrom);
+  return (
+    <Select value={src ? src.id : ''} onChange={(v) => updateStep(s.id, { imageFrom: v || undefined })} aria-label={t('if.nodeLabel')}
+      className={`${selectBox} ${src ? '' : 'border-danger'}`} placeholder={t('if.nodePh')}
+      options={sources.map((x) => ({ value: x.id, label: `${x.ref} · ${nodeTitle(x)}` }))} />
+  );
+}
+
 // Click theo ảnh / chữ: chỗ một node chờ ảnh / chữ đã thấy (chọn node nguồn), hoặc tự tìm.
 export function ClickImageFields({ step: s }: { step: Step }) {
   const t = useT();
@@ -189,11 +201,7 @@ export function ClickImageFields({ step: s }: { step: Step }) {
       <Field label={t('if.click')} wide group>
         <Segmented value={byNode ? 'node' : 'search'} onChange={(imageSource: 'node' | 'search') => set({ imageSource })} full
           options={[{ id: 'node', label: t('if.byNode') }, { id: 'search', label: t('if.auto') }]} label={t('if.click')} />
-        {byNode && (
-          <Select value={src ? src.id : ''} onChange={(v) => set({ imageFrom: v || undefined })} aria-label={t('if.nodeLabel')}
-            className={`${selectBox} ${src ? '' : 'border-danger'}`} placeholder={t('if.nodePh')}
-            options={sources.map((x) => ({ value: x.id, label: `${x.ref} · ${nodeTitle(x)}` }))} />
-        )}
+        {byNode && <FoundNodeSelect step={s} />}
         <span className={`text-xs ${byNode && !src ? 'text-danger-text' : 'text-muted'}`}>
           {!byNode ? t('if.autoHint', { what: findName(s.findBy || 'image') })
             : src ? t('if.nodeHint', { ref: src.ref })

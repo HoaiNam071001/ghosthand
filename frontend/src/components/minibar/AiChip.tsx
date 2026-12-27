@@ -19,5 +19,5 @@ export function AiChip({ level, open, onToggle }: { level: AiLevel; open: boolea
 // Hàng chọn mức thay cho các dòng chữ khi chip mở. Tắt / Chỉ soạn dừng ngay lượt AI đang chạy (Go – stopAIRun).
 export function AiLevelRow({ level, onLevel }: { level: AiLevel; onLevel: (l: AiLevel) => void }) {
   const t = useT();
-  return <Segmented value={level} options={AI_LEVELS} onChange={onLevel} label={t('aic.level')} />;
+  return <Segmented value={level} options={AI_LEVELS} onChange={onLevel} label={t('aic.level')} compact full />;
 }

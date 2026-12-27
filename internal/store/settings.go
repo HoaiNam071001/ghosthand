@@ -42,7 +42,7 @@ type Settings struct {
 }
 
 // MCPSettings – cho AI kết nối qua MCP (bước 31): bật mặc định; route /mcp chạy trên cùng cổng API local.
-// Công tắc AI 4 mức (31b): Enabled = false → Tắt; còn lại theo Run: edit (chỉ soạn) | ask (chạy, hỏi trước – mặc định) | auto (tự chạy).
+// Công tắc AI 5 mức (31b, 73): Enabled = false → Tắt; còn lại theo Run: edit (chỉ soạn) | guide (chỉ chỗ) | ask (chạy, hỏi trước – mặc định) | auto (tự chạy).
 type MCPSettings struct {
 	Enabled        bool                `json:"enabled"`
 	Run            string              `json:"run,omitempty"`            // "" = ask
@@ -58,9 +58,10 @@ type MCPSettings struct {
 
 // Mức chạy của AI (MCPSettings.Run).
 const (
-	AIRunEdit = "edit"
-	AIRunAsk  = "ask"
-	AIRunAuto = "auto"
+	AIRunEdit  = "edit"
+	AIRunGuide = "guide" // chỉ khoanh chỗ cho người dùng tự bấm (73) – không hỏi trước vì không đụng gì
+	AIRunAsk   = "ask"
+	AIRunAuto  = "auto"
 )
 
 // AIMaxMinutes – trần mặc định mỗi lượt AI chạy.
@@ -68,7 +69,7 @@ const AIMaxMinutes = 300 // 5 giờ
 
 // RunMode – mức chạy đã chuẩn hoá ("" / lạ → ask).
 func (m MCPSettings) RunMode() string {
-	if m.Run == AIRunEdit || m.Run == AIRunAuto {
+	if m.Run == AIRunEdit || m.Run == AIRunGuide || m.Run == AIRunAuto {
 		return m.Run
 	}
 	return AIRunAsk

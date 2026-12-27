@@ -50,7 +50,7 @@ export function insertNode(step: Step, notice: (ref: string) => string) {
 
 // Thêm node không cần chọn điểm (chờ, gõ chữ, phím tắt, cuộn tại chuột, mở, chờ ảnh…) – mặc định ở flow/defaults (giống NewStep).
 // patch: sửa thêm sau mặc định (vd node Mở bằng Chrome của app).
-export function addStep(type: Extract<StepType, 'wait' | 'type' | 'key' | 'scroll' | 'open' | 'waitImage' | 'clickImage' | 'waitPixel' | 'waitScreen' | 'ocrRead' | 'findAll' | 'screenshot' | 'clipboard' | 'http' | 'file' | 'system' | 'window' | 'app' | 'browserTab' | 'browserGo' | 'browserNorm' | 'savePdf' | 'waitUntil' | 'path' | 'elementRead' | 'pageText' | 'readTable' | 'waitDownload' | 'shell' | 'osShortcut' | 'sysInfo' | 'process' | 'inputSource' | 'zip' | 'notify' | 'askAI' | 'mcpTool' | 'askUser' | 'power' | 'display' | 'elementAction' | 'readDocument' | 'waitUIEvent' | 'webKey' | WebType>, patch: Partial<Step> = {}) {
+export function addStep(type: Extract<StepType, 'wait' | 'type' | 'key' | 'scroll' | 'open' | 'waitImage' | 'clickImage' | 'guide' | 'waitPixel' | 'waitScreen' | 'ocrRead' | 'findAll' | 'screenshot' | 'clipboard' | 'http' | 'file' | 'system' | 'window' | 'app' | 'browserTab' | 'browserGo' | 'browserNorm' | 'savePdf' | 'waitUntil' | 'path' | 'elementRead' | 'pageText' | 'readTable' | 'waitDownload' | 'shell' | 'osShortcut' | 'sysInfo' | 'process' | 'inputSource' | 'zip' | 'notify' | 'askAI' | 'mcpTool' | 'askUser' | 'power' | 'display' | 'elementAction' | 'readDocument' | 'waitUIEvent' | 'webKey' | WebType>, patch: Partial<Step> = {}) {
   // phần phụ thuộc kịch bản ghép thêm vào bảng mặc định chung (flow/defaults)
   const dynamic: Partial<Step> = type === 'clickImage' ? { imageFrom: nearestFinder() }
     : type === 'waitPixel' ? { points: [centerPoint(script().region)] }
@@ -175,7 +175,8 @@ export function changeStepType(id: string, type: StepType) {
     intervalMs: s.intervalMs ?? (type === 'waitPixel' ? 100 : isWebStep(type) ? 200 : 250),
     selectors: isWebStep(type) && !s.selectors?.length ? ['text='] : s.selectors,
     webClear: type === 'webType' ? s.webClear ?? true : s.webClear,
-    imageSource: type === 'clickImage' ? s.imageSource ?? 'node' : s.imageSource,
+    ...(type === 'guide' ? { guideUntil: s.guideUntil ?? 'click', guideWaitMs: s.guideWaitMs ?? 120000, points: [] } : {}),
+    imageSource: type === 'clickImage' ? (s.imageSource === 'point' ? 'search' : s.imageSource ?? 'node') : type === 'guide' ? s.imageSource ?? 'search' : s.imageSource,
     color: type === 'waitPixel' ? s.color ?? '#000000' : s.color,
     tolerance: type === 'waitPixel' ? s.tolerance ?? 10 : s.tolerance,
     stableMs: type === 'waitScreen' ? s.stableMs ?? 1000 : s.stableMs,

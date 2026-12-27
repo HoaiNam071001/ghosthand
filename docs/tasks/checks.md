@@ -4,6 +4,15 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 73 – Chỉ chỗ cho người dùng, mức AI Hướng dẫn (2026-12-27) · [73](phase3/73-che-do-huong-dan.md)
+- [ ] Mẫu thử *Chỉ chỗ – hướng dẫn bật phụ đề*: khoanh đúng nút, bấm xuyên qua vòng khoanh được, bấm xong tự sang chỗ kế; bấm ra ngoài thì vẫn chờ
+- [ ] *Bỏ qua* trên thanh mini → kết thúc báo dừng giữa chừng; bấm Dừng / F8 / thoát app lúc đang khoanh → không còn hình sót
+- [ ] Chữ trong vòng khoanh đọc rõ trên nền sáng, nền tối và app toàn màn hình; màn phụ khác scale vẫn đúng chỗ
+- [ ] Đang khoanh, chụp màn hình bằng node Chụp màn hình / nhờ AI chụp → ảnh không có hình vẽ
+- [ ] Cài đặt → AI → *Hướng dẫn*, nhờ AI "chỉ tôi cách …" → AI chỉ khoanh, chuột không tự đi; nhờ AI bấm hộ → bị chặn, AI nói lý do
+- [ ] Mức *Tự chạy*, AI sắp bấm nút Gửi / Xoá → cùng lúc với thẻ *AI xin phép* có khung quanh nút sắp bấm
+- [ ] Windows 125 %: các việc trên
+
 ## 72 – AI chạy cụm thao tác (2026-12-27) · [72](phase3/72-ai-chay-cum-thao-tac.md)
 - [ ] Nhờ AI điền form 5 ô (trang mẫu) → 1–2 lần gọi `run_step` thay vì ≥ 5, nhanh hơn thấy rõ
 - [ ] Đang chạy cụm thì mở app khác lên trước → dừng đúng chỗ (`target_changed`), không gõ vào app đó; phần đã làm còn trong nháp

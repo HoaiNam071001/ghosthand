@@ -60,7 +60,7 @@ export function endpoints(sc: Pick<Script, 'steps' | 'start' | 'edges'>, region:
     const s = byId.get(id)!;
     if (!s.enabled || !s.points.length) continue;
     const at = (p: StepPoint) => (usesVar(p) || inWindow(s) ? null : toScreen(p, region, s));
-    if (s.type === 'waitPixel') { // có điểm (marker) nhưng không di chuột
+    if (s.type === 'waitPixel' || s.type === 'guide') { // có điểm (marker) nhưng không di chuột
       const p = at(s.points[0]);
       out.set(s.id, { start: p, end: p, prevStep: null });
     } else if (s.type === 'click' || s.type === 'double' || s.type === 'hold' || s.type === 'scroll') {

@@ -76,6 +76,7 @@ var stepTypeUses = map[string]TypeUse{
 	StepReadTable:     {grpWeb, "Đọc cả BẢNG trên trang / app thành dòng + cột (items theo tên cột) để lặp từng dòng hoặc ghi csv / xlsx. Chữ rời không phải bảng → pageText."},
 	StepReadDocument:  {grpWeb, "Đọc nguyên văn nội dung ô soạn thảo / tài liệu đang mở (giữ xuống dòng) hoặc phần đang bôi đen. Chữ rời trên trang / nhiều khối → pageText; một ô nhỏ → elementRead."},
 	StepPageText:      {grpWeb, "Đọc MỌI chữ trong cửa sổ app / Chrome thường (hoặc trong một khung) để lọc bằng textMatch / textSplit. Một phần tử cụ thể → elementRead."},
+	StepGuide:         {grpFlow, "Người dùng muốn TỰ làm / học cách làm: khoanh chỗ cần bấm kèm lời, chờ họ bấm. App ở mức Hướng dẫn: chỉ node này + node chờ / đọc màn hình chạy được."},
 	StepIf:            {grpFlow, "Rẽ nhánh theo điều kiện (thấy chữ / ảnh, so biến). Nhiều trạng thái trang → switchScreen; nhiều giá trị → switch."},
 	StepSwitch:        {grpFlow, "Rẽ nhiều nhánh theo giá trị biến (eq / contains / regex)."},
 	StepSwitchScreen:  {grpFlow, "Trang có thể ở nhiều trạng thái (đăng nhập / đã vào / popup): chờ tới khi thấy trạng thái nào thì đi nhánh đó."},

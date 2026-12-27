@@ -6,6 +6,7 @@ package model
 const (
 	ImageFromNode   = "node"   // chỗ node ImageFrom (chờ ảnh / chữ, click theo ảnh tự tìm) tìm thấy lần chạy gần nhất
 	ImageFromSearch = "search" // tự tìm ảnh mẫu riêng của bước
+	ImageFromPoint  = "point"  // node guide: điểm Points[0]
 )
 
 // Cách so ảnh mẫu (Step.MatchMode, Cond.MatchMode – bước 40).
@@ -15,6 +16,15 @@ const (
 )
 
 var MatchModes = []string{MatchGray, MatchEdge}
+
+// Node Chỉ chỗ xong khi nào (Step.GuideUntil); cách nào người dùng cũng bấm Xong trên thanh mini được.
+const (
+	GuideClick = "click" // họ bấm vào chỗ đang khoanh
+	GuideText  = "text"  // chữ Step.GuideText hiện trên màn hình
+	GuideDone  = "done"  // chỉ khi bấm Xong
+)
+
+var GuideUntils = []string{GuideClick, GuideText, GuideDone}
 
 // SearchGame – Step.SearchArea: tìm trong khung game của Wisp (lệnh frameRect), không phải vùng của kịch bản.
 const SearchGame = "game"

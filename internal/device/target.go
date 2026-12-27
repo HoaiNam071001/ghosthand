@@ -2,6 +2,10 @@ package device
 
 import "ghosthand/internal/model"
 
+// OverlayPrefix – đầu tên các cửa sổ phủ màn hình của app (viền lúc chạy, chỉ dẫn): bấm xuyên qua nên không phải "cửa sổ tại điểm"
+// và không được vào ảnh chụp. Mã C ở capture_darwin.go, target_darwin.go, winfloat chép nguyên chuỗi (annotate_test.go kiểm).
+const OverlayPrefix = "ghosthand-"
+
 // Cửa sổ thật sự nằm dưới một điểm / đang nhận phím, hỏi ngay trước khi bấm hay gõ (69). Khác model.WindowInfo của
 // Windows.List: gồm cả menu, hộp chọn, Dock, thanh menu – thứ một cú bấm có thể rơi vào.
 

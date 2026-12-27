@@ -10,6 +10,7 @@ import (
 
 	"ghosthand/internal/ai"
 	"ghosthand/internal/aiview"
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/device"
 	"ghosthand/internal/model"
 	"ghosthand/internal/policy"
@@ -24,35 +25,37 @@ type Options struct {
 	Screen       model.Rect   // khung màn hình chính: kịch bản không có vùng thì neo theo khung này
 	Displays     []model.Rect // khung các màn (tìm "cả màn", kiểm tra vùng chụp); nil = không kiểm tra
 	OnProgress   func(Progress)
-	OnNode       func(model.StepResult)      // mỗi node chạy xong
-	Debug        bool                        // dừng ở node có Breakpoint (chạy từ app)
-	StepMode     bool                        // dừng trước mỗi node (chạy từng node)
-	KeepShots    bool                        // chụp màn hình lúc node thất bại (lịch sử chạy)
-	ShotEach     bool                        // cùng KeepShots: chụp thêm sau mỗi node thành công (AI xin, shots: each – 31b)
-	Browser      web.Browser                 // node web + node Mở bằng Chrome của app; nil = không có (node web lỗi code browser)
-	AllowDanger  bool                        // cho thao tác nguy hiểm (xoá file, buộc thoát app, đóng cửa sổ) – runner đặt khi người dùng đã xác nhận (script.DangerOps)
-	StopAt       string                      // chạy xong node này thì dừng (kết thúc bình thường – Reached) – AI chạy đến node (31b)
-	Seed         *Carry                      // kết quả node + biến của lần chạy trước, nạp vào đầu vòng 1 – chạy tiếp từ node lỗi
-	Simulate     *Simulate                   // chạy thử khô (31c): node không điều khiển không chạy thật, trả kết quả giả
-	Pins         map[string]model.StepResult // node ghim (31c): không chạy, trả luôn Output + cổng đã ghim (theo id node)
-	Secrets      map[string]string           // giá trị {{secret.<tên>}} (kho bí mật, bước 43 S10) – chỉ các tên kịch bản dùng; giá trị bị che ở mọi kết quả rời engine
-	FocusClick   bool                        // click thì focus cửa sổ dưới chuột trước (phiên chạy thật; test để false – không đụng cửa sổ thật)
-	AIDefault    ai.Config                   // nhà cung cấp AI mặc định của node Hỏi AI (Cài đặt → Hỏi AI); Key còn dạng {{secret.<tên>}}
-	MCP          MCPCaller                   // node Gọi tool MCP (mcptool.go): app đặt hàm đi qua cổng quyền; nil = không gọi được
-	ShotsDir     string                      // thư mục ảnh trong Cài đặt cho node Chụp màn hình để trống saveDir ("" = Pictures/Ghosthand)
-	Ask          Asker                       // node Hỏi người dùng: hỏi người ngồi máy (app – thanh mini); nil = hẹn giờ / CLI / API, đi cổng timeout
-	Yield        func(by string)             // khác nil: ngay trước khi bấm mà chuột bị dời khỏi chỗ vừa đặt thì gọi (phiên tạm dừng nhường người dùng) thay vì bấm nhầm chỗ (yield.go)
-	AvoidCorners bool                        // lượt AI: điểm nằm ở góc dừng khẩn cấp → lỗi failsafe_zone, không đưa chuột tới (cornerguard.go)
-	Entry        device.EntryProbe           // lượt AI: dò ô đang nhận phím trước khi gõ – ô mật khẩu thì dừng, nhờ người dùng tự nhập (entryguard.go); nil = không xét
-	SecretEntry  bool                        // cùng Entry: người dùng đã đồng ý cho kịch bản này – node chỉ gồm một {{secret.<tên>}} được gõ vào ô mật khẩu
-	Targets      *device.TargetProbe         // hỏi cửa sổ nằm dưới điểm bấm / đang nhận phím (targetcheck.go); nil = không kiểm
-	CheckTarget  bool                        // cùng Targets: kiểm mọi node chuột / phím (lượt AI, Cài đặt → Khi chạy); false = chỉ node đặt onlyInWindow
-	PasteLines   bool                        // lượt AI: chữ có xuống dòng ở giữa thì dán thay vì gõ – Enter ở ô chat là gửi
-	Policy       func() policy.Rules         // lượt AI: luật của người dùng (policyguard.go), đọc lại trước mỗi thao tác; nil = không áp
-	ApproveKey   string                      // cùng Policy: khoá nhớ “Luôn cho ở kịch bản này” ("" = không cho nhớ – kịch bản tạm)
-	View         *aiview.View                // lượt AI: nhìn màn hình qua đây (ẩn app người dùng không cho nhìn); nil = nhìn thẳng
-	WatchClicks  bool                        // lượt AI: đo tác dụng của node chuột / phím → StepResult.Effect (effect.go); node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
-	Burst        *Burst                      // AI chạy cụm: dừng giữa chừng khi hiện trạng khác lúc bắt đầu (burst.go); nil = không
+	OnNode       func(model.StepResult)       // mỗi node chạy xong
+	Debug        bool                         // dừng ở node có Breakpoint (chạy từ app)
+	StepMode     bool                         // dừng trước mỗi node (chạy từng node)
+	KeepShots    bool                         // chụp màn hình lúc node thất bại (lịch sử chạy)
+	ShotEach     bool                         // cùng KeepShots: chụp thêm sau mỗi node thành công (AI xin, shots: each – 31b)
+	Browser      web.Browser                  // node web + node Mở bằng Chrome của app; nil = không có (node web lỗi code browser)
+	AllowDanger  bool                         // cho thao tác nguy hiểm (xoá file, buộc thoát app, đóng cửa sổ) – runner đặt khi người dùng đã xác nhận (script.DangerOps)
+	StopAt       string                       // chạy xong node này thì dừng (kết thúc bình thường – Reached) – AI chạy đến node (31b)
+	Seed         *Carry                       // kết quả node + biến của lần chạy trước, nạp vào đầu vòng 1 – chạy tiếp từ node lỗi
+	Simulate     *Simulate                    // chạy thử khô (31c): node không điều khiển không chạy thật, trả kết quả giả
+	Pins         map[string]model.StepResult  // node ghim (31c): không chạy, trả luôn Output + cổng đã ghim (theo id node)
+	Secrets      map[string]string            // giá trị {{secret.<tên>}} (kho bí mật, bước 43 S10) – chỉ các tên kịch bản dùng; giá trị bị che ở mọi kết quả rời engine
+	FocusClick   bool                         // click thì focus cửa sổ dưới chuột trước (phiên chạy thật; test để false – không đụng cửa sổ thật)
+	AIDefault    ai.Config                    // nhà cung cấp AI mặc định của node Hỏi AI (Cài đặt → Hỏi AI); Key còn dạng {{secret.<tên>}}
+	MCP          MCPCaller                    // node Gọi tool MCP (mcptool.go): app đặt hàm đi qua cổng quyền; nil = không gọi được
+	ShotsDir     string                       // thư mục ảnh trong Cài đặt cho node Chụp màn hình để trống saveDir ("" = Pictures/Ghosthand)
+	Ask          Asker                        // node Hỏi người dùng: hỏi người ngồi máy (app – thanh mini); nil = hẹn giờ / CLI / API, đi cổng timeout
+	Yield        func(by string)              // khác nil: ngay trước khi bấm mà chuột bị dời khỏi chỗ vừa đặt thì gọi (phiên tạm dừng nhường người dùng) thay vì bấm nhầm chỗ (yield.go)
+	AvoidCorners bool                         // lượt AI: điểm nằm ở góc dừng khẩn cấp → lỗi failsafe_zone, không đưa chuột tới (cornerguard.go)
+	Entry        device.EntryProbe            // lượt AI: dò ô đang nhận phím trước khi gõ – ô mật khẩu thì dừng, nhờ người dùng tự nhập (entryguard.go); nil = không xét
+	SecretEntry  bool                         // cùng Entry: người dùng đã đồng ý cho kịch bản này – node chỉ gồm một {{secret.<tên>}} được gõ vào ô mật khẩu
+	Targets      *device.TargetProbe          // hỏi cửa sổ nằm dưới điểm bấm / đang nhận phím (targetcheck.go); nil = không kiểm
+	CheckTarget  bool                         // cùng Targets: kiểm mọi node chuột / phím (lượt AI, Cài đặt → Khi chạy); false = chỉ node đặt onlyInWindow
+	PasteLines   bool                         // lượt AI: chữ có xuống dòng ở giữa thì dán thay vì gõ – Enter ở ô chat là gửi
+	Policy       func() policy.Rules          // lượt AI: luật của người dùng (policyguard.go), đọc lại trước mỗi thao tác; nil = không áp
+	ApproveKey   string                       // cùng Policy: khoá nhớ “Luôn cho ở kịch bản này” ("" = không cho nhớ – kịch bản tạm)
+	View         *aiview.View                 // lượt AI: nhìn màn hình qua đây (ẩn app người dùng không cho nhìn); nil = nhìn thẳng
+	WatchClicks  bool                         // lượt AI: đo tác dụng của node chuột / phím → StepResult.Effect (effect.go); node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
+	Annotate     func([]annotate.Shape) error // vẽ hình lên màn hình thay các hình đang hiện, rỗng = xoá (annotate.Show); nil = không vẽ được
+	GuideOnly    bool                         // mức AI Hướng dẫn: chỉ node chờ / đọc / tính / Chỉ chỗ được chạy
+	Burst        *Burst                       // AI chạy cụm: dừng giữa chừng khi hiện trạng khác lúc bắt đầu (burst.go); nil = không
 }
 
 // Carry – kết quả node (theo id) + biến {{vars.…}} của vòng cuối một lần chạy, để lần sau chạy tiếp mà biến node trước vẫn có.
@@ -86,6 +89,7 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.stopAt, e.seed, e.shotsDir, e.pins, e.sim = o.StopAt, o.Seed, o.ShotsDir, o.Pins, o.Simulate
 	e.rv.secrets, e.mask = o.Secrets, newMasker(o.Secrets)
 	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners, e.yield = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners, o.Yield
+	e.annotate, e.guideOnly = o.Annotate, o.GuideOnly
 	e.ask, e.entry, e.secretEntry = o.Ask, o.Entry, o.SecretEntry
 	e.target = targeting{probe: o.Targets, always: o.CheckTarget, elevate: o.Targets != nil && goruntime.GOOS == "windows"}
 	e.pasteLines, e.burst.opt = o.PasteLines, o.Burst

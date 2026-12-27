@@ -56,9 +56,10 @@ func (a *App) askUser(ctx context.Context, q engine.AskQuestion) (engine.AskAnsw
 	ch := make(chan engine.AskAnswer, 1)
 	g.pending[id] = askWaiting{ch: ch, key: q.Key, approve: approve}
 	g.mu.Unlock()
-	handoff := q.Kind == engine.AskHandoff
+	handoff, guide := q.Kind == engine.AskHandoff, q.Kind == engine.AskGuide
 	restore := func() {}
-	if handoff || approve { // không giành focus: app đích phải còn ở trước khi AI làm tiếp
+	quiet := handoff || approve || guide
+	if quiet { // không giành focus: app đích phải còn ở trước khi AI làm tiếp
 		restore = keepFront()
 	}
 	defer func() {
@@ -69,7 +70,7 @@ func (a *App) askUser(ctx context.Context, q engine.AskQuestion) (engine.AskAnsw
 		a.askBar(false, false)
 		restore()
 	}()
-	a.askBar(true, !handoff && !approve)
+	a.askBar(true, !quiet)
 	a.emitUI("run:ask", UserAsk{ID: id, CanRemember: approve && q.Key != "", AskQuestion: q})
 	a.hub.Publish("run:ask", UserAsk{ID: id, AskQuestion: q.Public()})
 	go func() { // thông báo chỉ để người dùng để ý – lỗi (thiếu quyền Thông báo) thì thôi
@@ -79,6 +80,8 @@ func (a *App) askUser(ctx context.Context, q engine.AskQuestion) (engine.AskAnsw
 		switch {
 		case handoff:
 			title = "Ghosthand nhờ bạn nhập mật khẩu"
+		case guide:
+			title = "Ghosthand chỉ chỗ cho bạn"
 		case approve:
 			title = "AI cần bạn cho phép"
 		}

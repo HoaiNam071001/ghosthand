@@ -84,6 +84,13 @@ func ValidateScript(sc model.Script, screen model.Rect) error {
 			if strings.TrimSpace(s.Message) == "" {
 				return stepErr(i, s, "message", "chưa nhập câu hỏi")
 			}
+		case model.StepGuide:
+			if err := validateGuide(i, s); err != nil {
+				return err
+			}
+			if s.ImageSource == model.ImageFromPoint {
+				need = 1
+			}
 		case model.StepWaitUntil:
 			if strings.TrimSpace(s.At) == "" {
 				return stepErr(i, s, "at", "chưa nhập giờ cần chờ")

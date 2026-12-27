@@ -5,9 +5,10 @@ import { AnswerAsk } from '../wailsjs/go/app/App';
 import { EventsOn } from '../wailsjs/runtime/runtime';
 import { inWails } from './windowMode';
 
-// Trường của engine.AskQuestion. kind: handoff = AI nhờ tự nhập mật khẩu (68), approve = AI xin phép trước một thao tác (70, ApproveCard).
+// Trường của engine.AskQuestion. kind: handoff = AI nhờ tự nhập mật khẩu (68), approve = AI xin phép trước một thao tác (70, ApproveCard),
+// guide = node Chỉ chỗ chờ người dùng tự làm (73).
 export type UserAsk = {
-  id: string; ref: string; message: string; items?: string[]; input?: boolean; timeoutMs?: number; kind?: 'handoff' | 'approve'; app?: string;
+  id: string; ref: string; message: string; items?: string[]; input?: boolean; timeoutMs?: number; kind?: 'handoff' | 'approve' | 'guide'; app?: string;
   class?: string; rule?: string; risky?: boolean; secret?: boolean; label?: string; window?: string; host?: string; chars?: number; shot?: string; preview?: string; canRemember?: boolean;
 };
 export type AskReply = 'approve' | 'deny' | 'always';

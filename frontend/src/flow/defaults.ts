@@ -40,6 +40,7 @@ export const STEP_DEFAULTS: Partial<Record<StepType, Partial<Step>>> = {
   display: { clicks: 0, delayAfter: 0 },
   notify: { clicks: 0, delayAfter: 0 },
   askUser: { clicks: 0, message: 'Chạy tiếp?', timeoutMs: 300000, delayAfter: 0 },
+  guide: { clicks: 0, imageSource: 'search', findBy: 'text', threshold: 90, timeoutMs: 10000, intervalMs: 250, guideUntil: 'click', guideWaitMs: 120000, delayAfter: 300 },
   askAI: { clicks: 0, timeoutMs: 60000, delayAfter: 0 },
   mcpTool: { clicks: 0, timeoutMs: 60000, delayAfter: 0 },
   zip: { clicks: 0, delayAfter: 0 },

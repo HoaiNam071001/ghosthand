@@ -54,6 +54,7 @@ import AskAIFields from './stepform/AskAIFields';
 import MCPToolFields from './stepform/MCPToolFields';
 import NotifyFields from './stepform/NotifyFields';
 import AskUserFields from './stepform/AskUserFields';
+import GuideFields from './stepform/GuideFields';
 import PowerFields from './stepform/PowerFields';
 import DisplayFields from './stepform/DisplayFields';
 import SysInfoFields from './stepform/SysInfoFields';
@@ -82,7 +83,7 @@ export default function StepForm({ step: s, mode = 'panel', onClose }: { step: S
   const { inspectorPinned: pinned } = useShell();
   const [tab, setTab] = useState<'step' | 'inputs' | 'data'>('step');
   const setPoint = (i: number, p: Partial<StepPoint>) => updateStep(s.id, { points: s.points.map((q, j) => (j === i ? { ...q, ...p } : q)) });
-  const atPoint = isMouse(s) || s.type === 'waitPixel' || (s.type === 'scroll' && s.points.length > 0); // có vị trí trên màn hình
+  const atPoint = isMouse(s) || s.type === 'waitPixel' || ((s.type === 'scroll' || s.type === 'guide') && s.points.length > 0); // có vị trí trên màn hình
   const delay = numVarOf(s, 'delayAfter') ?? s.delayAfter;
 
   return (
@@ -203,6 +204,7 @@ function TypeBody({ step: s, setPoint }: { step: Step; setPoint: (i: number, p: 
       {s.type === 'display' && <DisplayFields step={s} />}
       {s.type === 'notify' && <NotifyFields step={s} />}
       {s.type === 'askUser' && <AskUserFields step={s} />}
+      {s.type === 'guide' && <GuideFields step={s} setPoint={setPoint} />}
       {s.type === 'askAI' && <AskAIFields step={s} />}
       {s.type === 'mcpTool' && <MCPToolFields step={s} />}
       {s.type === 'zip' && <ZipFields step={s} />}
@@ -218,7 +220,7 @@ function TypeBody({ step: s, setPoint }: { step: Step; setPoint: (i: number, p: 
       {s.type === 'webKey' && <WebKeyFields step={s} />}
       {isMouse(s) && <JitterField step={s} />}
       {hasWindowGuard(s.type) && <WindowGuardField step={s} />}
-      {s.type !== 'wait' && <ConfirmField step={s} />}
+      {s.type !== 'wait' && s.type !== 'guide' && <ConfirmField step={s} />}
       {usesHuman(s) && <HumanNodeField value={s.human} scriptLevel={script.human} onChange={(human) => updateStep(s.id, { human })} />}
     </>
   );

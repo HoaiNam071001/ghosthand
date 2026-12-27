@@ -6,10 +6,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** 73.
-- **Xong code, chờ kiểm tra tay:** 72, 71 (C5, nén ảnh C6 chờ số đo), 70 (còn C6, làm sau 73), 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-12-27 (72, 71, 70, 69, 68, 67, 66).
+- **Đang làm:** 70 C6 (từng bước / chạy khô có vẽ chỗ sẽ bấm).
+- **Xong code, chờ kiểm tra tay:** 73, 72, 71 (C5, nén ảnh C6 chờ số đo), 70 (còn C6), 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
+- **Tiếp theo:** 70 C6 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (73, 72, 71, 70, 69, 68, 67, 66).
 
 ## Tính năng của hệ thống
 
@@ -65,7 +65,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Phần tử app không cần chuột, hệ điều hành | Bấm / đặt giá trị / tick qua AX / UIA, chờ sự kiện giao diện, đọc tài liệu; chạy lệnh (người duyệt), Shortcuts, nguồn, thông tin máy, tiến trình, bộ gõ, màn hình / âm thanh, zip, thông báo, kho bí mật | [43 E, S](phase3/43-node-chuyen-sau.md) |
 | 🧪 | Đọc chữ vùng, thống kê lần chạy, gói kịch bản | Node *Đọc chữ vùng* (OCR cả vùng → biến, rẽ nhánh theo chữ; OCR Windows đọc được chữ đậm cỡ lớn); dòng thống kê ở Lịch sử chạy (% thành công, trung bình, node hay lỗi); xuất / nhập gói .zip kèm file CSV / ảnh | [28](phase3/28-mo-rong.md) |
 | 🟡 | Kịch bản mẫu để test | Nút *Mẫu thử* ở Thư viện: mẫu đơn giản cho từng loại bước + nhiều kiểu web app, chạy trên sân thử cục bộ / vài web thật – còn chốt giữ / xoá `examples/` cũ | [33](phase3/33-mau-thu.md) |
-| ⬜ | Chỉ chỗ cho người dùng | Node `guide`: khoanh chỗ cần bấm + lời nhắn, chờ người dùng tự bấm; hình không lọt vào ảnh chụp | [73](phase3/73-che-do-huong-dan.md) |
+| 🧪 | Chỉ chỗ cho người dùng | Node `guide`: khoanh chỗ cần bấm + lời nhắn, chờ người dùng tự bấm; hình không lọt vào ảnh chụp. Mức AI *Hướng dẫn*: AI chỉ được khoanh, không bấm / gõ | [73](phase3/73-che-do-huong-dan.md) |
 
 ### Rẽ nhánh & luồng
 
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**73 / 86 bước xong code** · 🧪 **[399 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**74 / 86 bước xong code** · 🧪 **[406 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -195,7 +195,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🟡 đang làm | [70. Chính sách AI](phase3/70-chinh-sach-ai.md) | 7 / 8 | [10 việc](checks.md) |
 | 🟡 đang làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 5 / 7 | [6 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 8 / 8 | [5 việc](checks.md) |
-| ⬜ chưa làm | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 0 / 7 |  |
+| 🧪 chờ kiểm tra tay | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 7 / 7 | [7 việc](checks.md) |
 | ⬜ chưa làm | [76. Vận hành](phase3/76-van-hanh.md) | 0 / 11 |  |
 | ⬜ chưa làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 0 / 13 |  |
 | ⬜ chưa làm | [75. Giọng nói](phase3/75-giong-noi.md) | 0 / 9 |  |

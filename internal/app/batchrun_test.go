@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/batch"
 	"ghosthand/internal/device"
 	"ghosthand/internal/device/devicetest"
@@ -33,6 +34,8 @@ func batchApp() *App {
 		EntryProbe:  func() device.Entry { return device.Entry{State: device.EntryClear} },
 		Targets:     targettest.SameTarget(),
 		CheckTarget: func() bool { return false },
+		Annotate:    func([]annotate.Shape) error { return nil },
+		GuideOnly:   func() bool { return false },
 		Physical:    func(context.Context, func(device.PhysEvent)) error { return device.ErrPhysUnsupported },
 		YieldUser:   func() bool { return false },
 		YieldKeys:   func() bool { return true },

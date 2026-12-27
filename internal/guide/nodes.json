@@ -1427,6 +1427,38 @@
       "hoi-nguoi-dung"
     ]
   },
+  "guide": {
+    "tech": "Tìm chỗ cần khoanh (chữ, phần tử, ảnh, chỗ node khác đã thấy hoặc điểm cố định), vẽ vòng khoanh kèm lời lên trên mọi cửa sổ, rồi chờ. Hình vẽ không chặn chuột – bạn bấm xuyên qua được – và không lọt vào ảnh chụp của app.",
+    "accuracy": "Chỗ khoanh chính xác như cách tìm đã chọn (chữ / phần tử tốt hơn điểm cố định).",
+    "speed": "Vẽ gần như tức thì; thời gian còn lại là chờ bạn làm (mặc định tối đa 2 phút, 0 = chờ mãi).",
+    "good": [
+      "Hướng dẫn người khác dùng app / trang web từng bước",
+      "Để bạn tự bấm chỗ nhạy cảm: gửi, thanh toán, cấp quyền",
+      "AI ở mức Hướng dẫn – chỉ được khoanh, không được bấm"
+    ],
+    "avoid": [
+      "Chỉ cần hỏi Đồng ý / Từ chối → [[node:askUser]]",
+      "Muốn app tự bấm → [[node:clickImage]]",
+      "Chạy hẹn giờ / CLI / API không có người ngồi máy – node đi cổng Thất bại"
+    ],
+    "tips": [
+      "Mỗi việc một node, lời ngắn: “Bấm nút này để bật phụ đề”.",
+      "Bấm lệch ra ngoài vòng khoanh thì chưa tính, node vẫn chờ.",
+      "Bấm xong mà trang đổi chậm: chọn “Thấy chữ” và nhập chữ sẽ hiện ra.",
+      "Trang cuộn thì vòng khoanh đứng yên – cuộn tới nơi trước rồi hãy khoanh.",
+      "macOS cần quyền Accessibility để biết bạn đã bấm; chưa cấp thì dùng nút Xong trên thanh mini."
+    ],
+    "fields": [
+      "**Lời chỉ dẫn** (`message`)",
+      "**Khoanh ở đâu** (`imageSource`: tự tìm / node khác thấy / toạ độ)",
+      "**Tự tìm** – các ô giống [[node:waitImage]]: `findBy`, `findText`, `textExact`, `textAccent`, `occurrence`, `selectors`, `elementApp`, `template`, `templateScale`, `threshold`, `matchMode`, `colorTol`, `searchArea`, `timeoutMs`, `intervalMs`",
+      "**Xong khi** (`guideUntil`: bấm vào đó / thấy chữ `guideText` / bấm Xong)",
+      "**Chờ bạn làm** (`guideWaitMs`, 0 = chờ mãi)"
+    ],
+    "samples": [
+      "chi-cho-phu-de"
+    ]
+  },
   "zip": {
     "tech": "Nén thư mục / file thành .zip theo mẫu tên, hoặc giải nén .zip; giải nén chặn zip slip (không ghi ra ngoài thư mục đích).",
     "accuracy": "Nguyên vẹn nội dung.",

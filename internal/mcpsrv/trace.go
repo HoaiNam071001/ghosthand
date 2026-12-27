@@ -144,6 +144,8 @@ func nextHint(tr session.Trace) string {
 		return "người dùng vừa chạm chuột / phím nên app đã tạm dừng (nhường người dùng) – đừng chạy lại; chờ người dùng bấm Tiếp tục trên thanh mini (wait_run) hoặc hỏi người dùng / stop_run"
 	case !tr.Done() && tr.Progress != nil && tr.Progress.Ask != nil && tr.Progress.Ask.Kind == engine.AskHandoff:
 		return "tới ô mật khẩu – app đang nhờ người dùng tự nhập; đừng chụp màn hình, gọi wait_run"
+	case !tr.Done() && tr.Progress != nil && tr.Progress.Ask != nil && tr.Progress.Ask.Kind == engine.AskGuide:
+		return "đang khoanh chỗ trên màn hình chờ người dùng tự làm – gọi wait_run"
 	case !tr.Done() && tr.Progress != nil && tr.Progress.Ask != nil:
 		return "kịch bản đang hỏi người dùng (needsInput) trên thanh mini – báo người dùng trả lời trên máy (AI không trả lời thay), rồi wait_run"
 	case !tr.Done():

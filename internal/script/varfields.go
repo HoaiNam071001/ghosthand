@@ -44,7 +44,11 @@ func VarFields(s *model.Step) []VarField {
 	switch s.Type {
 	case model.StepText:
 		add("text", &s.Text, false)
-	case model.StepWaitImage, model.StepClickImage, model.StepFindAll:
+	case model.StepWaitImage, model.StepClickImage, model.StepFindAll, model.StepGuide:
+		if s.Type == model.StepGuide {
+			add("message", &s.Message, false)
+			add("guideText", &s.GuideText, false)
+		}
 		switch s.FindBy {
 		case model.FindByText, model.FindByAI:
 			add("findText", &s.FindText, false)
@@ -248,7 +252,7 @@ func EscapeValue(f VarField, v string) string {
 // hasPoints – loại node có điểm trên màn hình nhận toạ độ từ biến (điểm trong điều kiện pixel chưa nhận).
 func hasPoints(t string) bool {
 	switch t {
-	case model.StepClick, model.StepDouble, model.StepHold, model.StepDrag, model.StepScroll, model.StepWaitPixel, model.StepPath:
+	case model.StepClick, model.StepDouble, model.StepHold, model.StepDrag, model.StepScroll, model.StepWaitPixel, model.StepPath, model.StepGuide:
 		return true
 	}
 	return false

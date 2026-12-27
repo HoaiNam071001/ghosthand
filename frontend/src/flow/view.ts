@@ -86,7 +86,8 @@ export function nodeViews(sc: Pick<Script, 'steps' | 'start' | 'edges'>, opt: Vi
 // node điều khiển thiếu dữ liệu.
 function warningOf(s: Step, reachable: boolean, refs: Map<string, string>): string | undefined {
   if (!reachable) return tr('vw.w.unreach');
-  if (s.type === 'clickImage' && s.imageSource !== 'search' && !refs.has(s.imageFrom ?? '')) return tr('vw.w.noSrc');
+  if ((s.type === 'clickImage' && s.imageSource !== 'search' || s.type === 'guide' && s.imageSource === 'node') && !refs.has(s.imageFrom ?? '')) return tr('vw.w.noSrc');
+  if (s.type === 'guide' && !s.message?.trim()) return tr('vw.w.noSay');
   if (s.type === 'if' && s.cond) return condMissing(s.cond);
   if ((s.type === 'switch' || s.type === 'switchScreen') && !s.cases?.length) return tr('vw.w.noCase');
   if (s.type === 'switchScreen') {

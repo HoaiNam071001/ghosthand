@@ -64,6 +64,18 @@ export const flow: Scenes = {
       <Tick x={222} y={52} from={0.6} />
     </Stage>
   ),
+  guide: () => (
+    <Stage>
+      <rect x={14} y={18} width="212" height="100" rx="8" className="fill-surface stroke-line-strong" />
+      <rect x={150} y={44} width="44" height="20" rx="5" className="fill-soft stroke-line-strong" /><T x={172} y={58} anchor="middle" s={9}>CC</T>
+      <Show from={0.15}>
+        <ellipse cx="172" cy="54" rx="34" ry="21" className="fill-none stroke-accent" strokeWidth="2.5" />
+        <rect x={34} y={70} width="98" height="20" rx="6" className="fill-accent" /><T x={83} y={83} anchor="middle" s={8} cls="fill-on-accent">Bấm nút này</T>
+      </Show>
+      <Move pts={[[0.35, 90, 112], [0.65, 176, 56]]}><path d="M0 0l0 13 4-4 3 6 2-1-3-6 5 0z" className="fill-ink stroke-surface" /></Move>
+      <Tick x={212} y={104} from={0.75} />
+    </Stage>
+  ),
   end: () => (
     <Stage>
       {node(50, 68, 'Bước cuối', 60)}<Arr x1={82} y1={68} x2={118} y2={68} />

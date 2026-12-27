@@ -3,8 +3,7 @@
 // cửa sổ – đang là thanh mini): trong suốt, click xuyên qua, không lấy focus, không lọt vào ảnh chụp (D3).
 package runborder
 
-// Title – tên cửa sổ viền: device bỏ cửa sổ này khi chụp màn hình / xét "cửa sổ của app tại điểm" (chép nguyên chuỗi
-// trong C của capture_darwin.go + target_darwin.go).
+// Title – tên cửa sổ viền; tiền tố device.OverlayPrefix để chụp màn hình / dò cửa sổ bỏ qua nó.
 const Title = "ghosthand-border"
 
 // Độ dày viền (store.OverlaySettings.Border).
@@ -29,7 +28,7 @@ func LookFor(doing string) (Look, bool) {
 		return Look{R: 0x60, G: 0xA5, B: 0xFA, Alpha: 0.95, Pulse: true}, true
 	case "waiting", "countdown":
 		return Look{R: 0x60, G: 0xA5, B: 0xFA, Alpha: 0.4}, true
-	case "paused", "handoff", "approving": // tới lượt người dùng
+	case "paused", "handoff", "approving", "guiding": // tới lượt người dùng
 		return Look{R: 0xFA, G: 0xCC, B: 0x15, Alpha: 0.9}, true
 	}
 	return Look{}, false

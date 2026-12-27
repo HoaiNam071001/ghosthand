@@ -58,6 +58,16 @@ func addStep(n Need, s model.Step) {
 			break
 		}
 		addFind(n, s.FindBy)
+	case model.StepGuide:
+		if s.ImageSource != model.ImageFromNode && s.ImageSource != model.ImageFromPoint {
+			addFind(n, s.FindBy)
+		}
+		if s.GuideUntil == model.GuideText {
+			n.add(ScreenRecording)
+		}
+		if s.GuideUntil == model.GuideClick { // nghe chuột thật
+			n.add(Accessibility)
+		}
 	case model.StepElementRead:
 		n.add(Accessibility)
 		if s.FindBy == model.FindByText || s.ReadNear != "" {

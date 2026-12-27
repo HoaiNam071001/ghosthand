@@ -13,6 +13,7 @@ const (
 	DoingCountdown = "countdown"
 	DoingActing    = "acting"    // đang bấm / gõ / kéo – đừng chạm
 	DoingWaiting   = "waiting"   // đang chờ ảnh / chữ / phần tử / cửa sổ… (Wait)
+	DoingGuiding   = "guiding"   // đang khoanh chỗ, chờ người dùng tự làm (node Chỉ chỗ, 73)
 	DoingHandoff   = "handoff"   // chờ người dùng tự nhập mật khẩu (68) – AI không được nhìn màn hình
 	DoingApproving = "approving" // chờ người dùng duyệt việc AI sắp làm (70)
 	DoingPaused    = "paused"
@@ -56,6 +57,8 @@ func ActivityOf(st Status, now time.Time) Activity {
 		a.Doing, a.What = DoingHandoff, p.Ask.App
 	case p != nil && p.Ask != nil && p.Ask.Kind == engine.AskApprove:
 		a.Doing, a.What = DoingApproving, p.Ask.Message
+	case p != nil && p.Ask != nil && p.Ask.Kind == engine.AskGuide:
+		a.Doing, a.What = DoingGuiding, p.Ask.Message
 	case p != nil && p.Wait != nil:
 		a.Doing, a.WaitKind, a.What = DoingWaiting, p.Wait.Kind, p.Wait.What
 		a.LeftS = ceilS(p.Wait.TimeoutMs - p.Wait.ElapsedMs)

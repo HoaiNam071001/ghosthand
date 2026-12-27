@@ -1888,6 +1888,9 @@ export namespace model {
 	    displayValue?: string;
 	    soundWait?: boolean;
 	    notifyTitle?: string;
+	    guideUntil?: string;
+	    guideText?: string;
+	    guideWaitMs?: number;
 	    aiKind?: string;
 	    aiBaseUrl?: string;
 	    aiModel?: string;
@@ -2077,6 +2080,9 @@ export namespace model {
 	        this.displayValue = source["displayValue"];
 	        this.soundWait = source["soundWait"];
 	        this.notifyTitle = source["notifyTitle"];
+	        this.guideUntil = source["guideUntil"];
+	        this.guideText = source["guideText"];
+	        this.guideWaitMs = source["guideWaitMs"];
 	        this.aiKind = source["aiKind"];
 	        this.aiBaseUrl = source["aiBaseUrl"];
 	        this.aiModel = source["aiModel"];

@@ -25,6 +25,7 @@ import { fmtAskAI } from './askAI';
 import { fmtMCPTool } from './mcpTool';
 import { fmtNotify } from './notify';
 import { fmtAskUser } from './askUser';
+import { fmtGuide } from './guide';
 import { fmtPower } from './power';
 import { fmtDisplay } from './display';
 import { fmtProcess } from './process';
@@ -35,7 +36,7 @@ import { SCROLL_ARROW, SCROLL_NOTCH_PX } from '../scroll';
 const fmtSigned = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 const fmtPair = (p: StepPoint) => (usesVar(p) ? `${p.xVar}, ${p.yVar}` : `${fmtAxis(p.x, p.ax)}, ${fmtAxis(p.y, p.ay)}`);
 // refOf: id node → mã (n2) để ghi nguồn chỗ thấy của click theo ảnh.
-export const fmtPos = (s: Step, refOf: (id: string) => string = () => '?') =>
+export const fmtPos = (s: Step, refOf: (id: string) => string = () => '?'): string =>
   s.type === 'drag'
     ? `${s.dragFromPrev ? tr('dtl.fromPrev') : `A ${fmtPair(s.points[0])}`} → ${
       s.dragRelative ? `Δ ${usesVar(s.points[1]) ? fmtPair(s.points[1]) : `${fmtSigned(s.points[1].x)},${fmtSigned(s.points[1].y)}`}` : `B ${fmtPair(s.points[1])}`}`
@@ -59,6 +60,7 @@ export const fmtPos = (s: Step, refOf: (id: string) => string = () => '?') =>
     : s.type === 'display' ? fmtDisplay(s)
     : s.type === 'notify' ? fmtNotify(s)
     : s.type === 'askUser' ? fmtAskUser(s)
+    : s.type === 'guide' ? fmtGuide(s, s.imageSource === 'point' ? fmtPoint(s.points[0]) : fmtPos({ ...s, type: s.imageSource === 'node' ? 'clickImage' : 'waitImage' }, refOf))
     : s.type === 'askAI' ? fmtAskAI(s)
     : s.type === 'mcpTool' ? fmtMCPTool(s)
     : s.type === 'zip' ? fmtZip(s)

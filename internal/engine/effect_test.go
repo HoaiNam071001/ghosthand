@@ -96,7 +96,7 @@ func TestEffectOfClick(t *testing.T) {
 			}
 		}, model.EffectSeen, []string{"pixels"}},
 		"video ở góc khác": {func(since time.Duration, rect func(model.Rect, color.Color)) {
-			rect(model.Rect{X: 700, Y: 500, W: 300, H: 200}, color.Gray{uint8(time.Now().UnixMilli() * 7)})
+			rect(model.Rect{X: 700, Y: 500, W: 300, H: 200}, color.Gray{uint8(100 + time.Now().UnixMilli()*7%150)})
 			if since >= 0 {
 				rect(model.Rect{X: 700, Y: 500, W: 300, H: 200}, color.Black)
 			}

@@ -38,6 +38,7 @@ const VI_INFO: Record<InfoKey, NodeInfo> = {
   display: { desc: 'Đổi chế độ sáng / tối, độ sáng màn hình, loa / micro mặc định, phát âm báo; hoặc đọc trạng thái hiện tại.', use: 'Chuyển sang tai nghe trước cuộc gọi, phát tiếng báo khi xong, tối màn hình khi chạy ban đêm.' },
   mcpTool: { desc: 'Gọi một tool của MCP server ngoài (đọc file, GitHub, Sheets…); nhận chữ hoặc JSON.', use: 'Làm việc app chưa có node. Server thêm ở Cài đặt; tool ghi luôn hỏi người dùng.' },
   askUser: { desc: 'Dừng lại hỏi bạn trên thanh mini: Đồng ý / Từ chối, có thể kèm danh sách mục và ô nhập chữ.', use: 'Duyệt trước khi gửi / xoá / trả tiền, hoặc nhập mã OTP giữa chừng. Hẹn giờ / CLI không có người → Hết giờ.' },
+  guide: { desc: 'Khoanh một chỗ trên màn hình kèm lời, rồi chờ chính bạn làm – app không bấm thay.', use: 'Hướng dẫn người khác từng bước, hoặc để bạn tự bấm chỗ nhạy cảm. Hẹn giờ / CLI không có người → Thất bại.' },
   askAI: { desc: 'Hỏi AI bằng chữ, kèm ảnh màn hình nếu cần; nhận chữ hoặc JSON.', use: 'Đọc hiểu, phân loại, soạn trả lời. Câu hỏi và ảnh gửi nhà cung cấp, tốn tiền.' },
   notify: { desc: 'Hiện thông báo của hệ điều hành (Notification Center / toast Windows) với tiêu đề và nội dung.', use: 'Báo cho người ngồi máy khi kịch bản xong hoặc cần chú ý, kể cả khi app đang thu nhỏ.' },
   zip: { desc: 'Nén file / thư mục ra .zip hoặc giải nén .zip vào thư mục.', use: 'Gói kết quả trước khi gửi / tải lên; mở gói vừa tải về để lấy file bên trong.' },

@@ -449,6 +449,39 @@
       "want": [
         "autoChrome"
       ]
+    },
+    {
+      "name": "chỉ chỗ tìm theo chữ, chờ bấm",
+      "step": {
+        "type": "guide",
+        "imageSource": "search",
+        "findBy": "text",
+        "guideUntil": "click"
+      },
+      "want": [
+        "accessibility",
+        "screenRecording"
+      ]
+    },
+    {
+      "name": "chỉ chỗ điểm cố định, chờ bấm Xong",
+      "step": {
+        "type": "guide",
+        "imageSource": "point",
+        "guideUntil": "done"
+      },
+      "want": []
+    },
+    {
+      "name": "chỉ chỗ theo node khác, chờ chữ hiện",
+      "step": {
+        "type": "guide",
+        "imageSource": "node",
+        "guideUntil": "text"
+      },
+      "want": [
+        "screenRecording"
+      ]
     }
   ]
 }

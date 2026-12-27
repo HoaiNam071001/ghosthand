@@ -30,11 +30,11 @@ static int capture_clean(double x, double y, double w, double h, const int *pids
 				for (SCDisplay *d in content.displays) if (CGRectContainsPoint(CGDisplayBounds(d.displayID), mid)) disp = d;
 				if (!disp) { rc = 3; dispatch_semaphore_signal(sem); return; }
 				CGRect db = CGDisplayBounds(disp.displayID);
-				// bỏ viền quanh màn hình lúc chạy (runborder.Title) – sharingType None không chặn được ScreenCaptureKit
+				// bỏ các lớp phủ của app (OverlayPrefix) – sharingType None không chặn được ScreenCaptureKit
 				NSMutableArray<SCWindow *> *skip = [NSMutableArray array];
 				for (SCWindow *sw in content.windows) {
 					pid_t pid = sw.owningApplication.processID;
-					bool drop = pid == getpid() && [sw.title isEqualToString:@"ghosthand-border"];
+					bool drop = pid == getpid() && [sw.title hasPrefix:@"ghosthand-"];
 					for (int i = 0; i < npids && !drop; i++) drop = pid == pids[i];
 					if (drop) [skip addObject:sw];
 				}

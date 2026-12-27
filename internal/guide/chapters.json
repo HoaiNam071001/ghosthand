@@ -238,7 +238,7 @@
       { "kind": "steps", "items": [
         "Bật MCP ở **Cài đặt → AI (MCP)**.",
         "Bấm *Thêm vào Claude Desktop* hoặc chép cấu hình mẫu vào AI bạn dùng (dạng lệnh `ghosthand --mcp` hoặc địa chỉ HTTP).",
-        "Chọn **mức chạy** của AI: *Chỉ soạn*, *Hỏi trước khi chạy* hay *Tự chạy*. Ở mức hỏi, *Cho phép đến khi đóng app* chỉ áp cho đúng nội dung bạn vừa duyệt – AI sửa kịch bản rồi chạy thì app hỏi lại.",
+        "Chọn **mức chạy** của AI: *Chỉ soạn*, *Hướng dẫn*, *Hỏi trước khi chạy* hay *Tự chạy*. Ở mức *Hướng dẫn*, AI chỉ khoanh chỗ cần bấm kèm lời ([[node:guide]]) để bạn tự làm, app chặn mọi thao tác bấm / gõ / mở của AI. Ở mức hỏi, *Cho phép đến khi đóng app* chỉ áp cho đúng nội dung bạn vừa duyệt – AI sửa kịch bản rồi chạy thì app hỏi lại.",
         "Chọn tool cho từng loại AI. AI mặc định soạn bằng node tìm ảnh / chữ trên màn hình; muốn dùng node trình duyệt (web) thì nói với AI."
       ] },
       { "kind": "p", "text": "Khi AI chạy, cửa sổ chính thu về **thanh mini** và cửa sổ app đích được đưa lên trước; chạy xong thanh mini vẫn giữ – bấm *Mở app* để về màn chính. Bạn chạm chuột hoặc bấm phím giữa chừng thì app tạm dừng, nhả ngay nút đang giữ; máy yên 5 giây thì tự chạy tiếp (thanh mini đếm ngược; bấm *Giữ dừng* để dừng tới khi bấm Tiếp tục) – đổi số giây hoặc tắt ở Cài đặt. **Esc** = tạm dừng, không tự chạy tiếp; **Esc hai lần** = dừng hẳn. Muốn kịch bản bạn tự chạy cũng nhường như vậy: Cài đặt → Khi chạy → Màn hình → *Nhường khi tôi tự chạy kịch bản*." },

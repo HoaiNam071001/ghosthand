@@ -20,7 +20,7 @@ var classes = map[string]Class{
 	model.StepSystem:  System, model.StepPower: System, model.StepDisplay: System, model.StepInputSource: System, model.StepNotify: "",
 	model.StepWait: "", model.StepWaitImage: "", model.StepWaitPixel: "", model.StepWaitScreen: "", model.StepFindAll: "", model.StepOcrRead: "", model.StepWaitUntil: "",
 	model.StepWebWait: "", model.StepWebRead: "", model.StepPageText: "", model.StepReadDocument: "", model.StepWaitUIEvent: "", model.StepSysInfo: "",
-	model.StepAskUser: "", model.StepProcess: "", model.StepWaitDownload: "", model.StepReadTable: "", model.StepElementRead: "",
+	model.StepAskUser: "", model.StepGuide: "", model.StepProcess: "", model.StepWaitDownload: "", model.StepReadTable: "", model.StepElementRead: "",
 }
 
 // ClassOf – nhóm thao tác của loại node ("" = không cần xét).

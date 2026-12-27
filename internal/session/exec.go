@@ -3,10 +3,12 @@ package session
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"ghosthand/internal/device"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/model"
+	"ghosthand/internal/policy"
 )
 
 // Event của một phiên (Emitter). Tên engine:* giữ như trước bước 22 – frontend nghe sẵn.
@@ -32,15 +34,21 @@ type FailedStep struct {
 func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	st := m.status(r) // Stop có thể ghi StoppedBy ngay khi vừa Start
 	raw := m.deps.Input()
-	base := raw
+	base, guideOnly := raw, false
 	if st.Source == SourceAI {
 		base = m.deps.SelfGuard(base)
+		if guideOnly = m.deps.GuideOnly(); guideOnly {
+			base = device.DenyInput{Raw: raw}
+		}
 	}
 	held := &device.HeldInput{Input: base, Raw: raw}
 	defer held.ReleaseAll() // kể cả khi engine panic – không để nút / phím kẹt lại
 	in := &device.TrackingInput{Input: held}
 	hand := &handover{m: m, in: in, held: held, ai: st.Source == SourceAI}
-	watch := st.Source == SourceAI || m.deps.YieldUser()
+	hand.yields = st.Source == SourceAI || m.deps.YieldUser()
+	guides := slices.ContainsFunc(r.sc.Steps, func(s model.Step) bool { return s.Type == model.StepGuide })
+	hand.guided = guideOnly || guides && !slices.ContainsFunc(r.sc.Steps, func(s model.Step) bool { return s.Enabled && policy.OnPointer(s.Type) })
+	watch := hand.yields || guides // node Chỉ chỗ cần biết người dùng bấm đâu
 	rec := model.RunRecord{RunSummary: model.RunSummary{ID: st.RunID, Script: r.sc.Name, Source: st.Source}, Inputs: r.values, Results: []model.StepResult{}}
 	types := map[string]string{}
 	for _, s := range r.sc.Steps {
@@ -55,7 +63,7 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	}
 	defer closeBr()
 	var yield func(string)
-	if watch {
+	if hand.yields {
 		yield = hand.touch
 	}
 	opt := engine.Options{}
@@ -65,6 +73,7 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	ai := st.Source == SourceAI
 	opt.Yield, opt.Ask = yield, m.askerFor(st.Source)
 	opt.Targets, opt.CheckTarget = m.deps.Targets, ai || m.deps.CheckTarget()
+	opt.Annotate, opt.GuideOnly = m.deps.Annotate, guideOnly
 	opt.PasteLines, opt.WatchClicks, opt.AvoidCorners = ai, ai, ai
 	opt.Screen, opt.Displays, opt.Browser = m.deps.Screen(), m.deps.Displays(), br
 	opt.Debug, opt.StepMode, opt.FocusClick = st.Source == SourceUser, r.opt.Step, true

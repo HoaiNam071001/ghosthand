@@ -77,6 +77,8 @@ function ownOutputs(s: Step): OutputField[] {
     case 'mcpTool': return [{ key: 'text', desc: 'phần chữ tool trả về' }, { key: 'json', desc: 'JSON tool trả (structuredContent, hoặc chữ nếu là JSON) – đọc sâu {{n2.output.json.<trường>}}' }, { key: 'isError', desc: 'tool báo lỗi (node đi cổng thất bại)' }, { key: 'content', desc: 'từng phần kết quả; ảnh / âm thanh có path file tạm' }];
     case 'notify': return [{ key: 'title', desc: 'tiêu đề đã hiện' }, { key: 'text', desc: 'nội dung đã hiện' }];
     case 'askUser': return [{ key: 'answer', desc: 'approve / deny / timeout' }, { key: 'text', desc: 'chữ bạn gõ ở ô nhập' }, { key: 'waitedMs', desc: 'thời gian chờ trả lời (ms)' }];
+    case 'guide': return [...(s.imageSource === 'point' ? FOUND.slice(0, 2) : s.imageSource === 'node' ? FOUND.slice(0, 4) : FOUND),
+      { key: 'by', desc: 'xong nhờ đâu: click / text / done' }, { key: 'waitedMs', desc: 'thời gian chờ bạn làm (ms)' }];
     case 'zip': return [
       { key: 'path', desc: 'file .zip vừa tạo / thư mục đã giải nén vào' }, { key: 'count', desc: 'số file' }, { key: 'size', desc: 'tổng dung lượng dữ liệu gốc (byte)' },
     ];

@@ -71,6 +71,10 @@ func (a *App) aiAllowed(ask AIAsk) error {
 	switch store.CurrentSettings().MCP.RunMode() {
 	case store.AIRunEdit:
 		return errors.New("Cài đặt của app chỉ cho AI soạn kịch bản, không cho chạy – người dùng tự bấm Chạy (open_in_app)")
+	case store.AIRunGuide:
+		if ask.Update == nil { // lượt chạy không bấm / gõ được gì (session.Deps.GuideOnly)
+			return nil
+		}
 	case store.AIRunAuto:
 		return nil
 	}
@@ -126,9 +130,9 @@ func (a *App) AnswerAIRun(id, answer string) {
 	}
 }
 
-// stopAIRun – công tắc AI vừa chuyển về Tắt / Chỉ soạn: huỷ lượt AI đang chạy, quên các kịch bản đã cho phép.
+// stopAIRun – công tắc AI vừa chuyển về Tắt / Chỉ soạn / Hướng dẫn: huỷ lượt AI đang chạy, quên các kịch bản đã cho phép.
 func (a *App) stopAIRun(m store.MCPSettings) {
-	if m.Enabled && m.RunMode() != store.AIRunEdit {
+	if mode := m.RunMode(); m.Enabled && mode != store.AIRunEdit && mode != store.AIRunGuide {
 		return
 	}
 	if st, err := a.sess.Status(""); err == nil && !st.Done() && st.Source == session.SourceAI {

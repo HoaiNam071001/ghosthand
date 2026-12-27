@@ -178,10 +178,10 @@ func (b mcpBackend) Limited() bool {
 	return r.HasAppRules() || r.HasHostRules() || len(r.Deny)+len(r.Ask) > 0
 }
 
-// CheckPage – probe_page: mở trình duyệt là đụng máy → mức Chỉ soạn từ chối; Hỏi / Tự chạy không hỏi (chỉ mở trang).
+// CheckPage – probe_page: mở trình duyệt là đụng máy → mức Chỉ soạn / Hướng dẫn từ chối; Hỏi / Tự chạy không hỏi (chỉ mở trang).
 func (b mcpBackend) CheckPage(ctx context.Context, url string) (web.PageCheck, error) {
-	if store.CurrentSettings().MCP.RunMode() == store.AIRunEdit {
-		return web.PageCheck{}, errors.New("Cài đặt của app chỉ cho AI soạn kịch bản – không mở trình duyệt thử trang được; hỏi người dùng")
+	if m := store.CurrentSettings().MCP.RunMode(); m == store.AIRunEdit || m == store.AIRunGuide {
+		return web.PageCheck{}, errors.New("Cài đặt của app không cho AI thao tác trên máy – không mở trình duyệt thử trang được; hỏi người dùng")
 	}
 	if err := pageAllowed(url); err != nil {
 		return web.PageCheck{}, err

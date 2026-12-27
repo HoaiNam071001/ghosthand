@@ -623,7 +623,7 @@
         "items": [
           "Turn on MCP in **Settings → AI (MCP)**.",
           "Click *Add to Claude Desktop* or copy the sample config into the AI you use (as the command `ghosthand --mcp` or an HTTP address).",
-          "Choose the AI's **run level**: *Compose only*, *Ask before running* or *Run automatically*. At the ask level, *Allow until the app closes* applies only to the exact content you just approved – if the AI edits the script and runs it, the app asks again.",
+          "Choose the AI's **run level**: *Compose only*, *Guide me*, *Ask before running* or *Run automatically*. At the *Guide me* level the AI only circles the spot to click with a message ([[node:guide]]) and you do it yourself; the app blocks every click, keystroke and app launch from the AI. At the ask level, *Allow until the app closes* applies only to the exact content you just approved – if the AI edits the script and runs it, the app asks again.",
           "Choose tools for each kind of AI. By default the AI writes with nodes that find images / text on screen; tell the AI if you want browser (web) nodes."
         ]
       },

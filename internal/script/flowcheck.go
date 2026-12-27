@@ -71,7 +71,7 @@ func validateFlow(sc model.Script) error {
 		if !s.Enabled {
 			continue
 		}
-		if s.Type == model.StepClickImage && s.ImageSource != model.ImageFromSearch {
+		if s.Type == model.StepClickImage && s.ImageSource != model.ImageFromSearch || s.Type == model.StepGuide && s.ImageSource == model.ImageFromNode {
 			j, ok := idx[s.ImageFrom]
 			switch {
 			case s.ImageFrom == "":

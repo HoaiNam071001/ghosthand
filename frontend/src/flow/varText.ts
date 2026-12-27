@@ -13,7 +13,7 @@ export function mapVarText(s: Step, f: (t: string) => string): Step {
   return out.numVars?.length ? { ...out, numVars: out.numVars.map((v) => ({ ...v, expr: f(v.expr) })) } : out;
 }
 // Loại node có điểm nhận toạ độ từ biến – khớp hasPoints (varfields.go).
-const POINT_TYPES: Step['type'][] = ['click', 'double', 'hold', 'drag', 'scroll', 'waitPixel', 'path'];
+const POINT_TYPES: Step['type'][] = ['click', 'double', 'hold', 'drag', 'scroll', 'waitPixel', 'path', 'guide'];
 
 function mapFieldText(step: Step, f: (t: string) => string): Step {
   // cửa sổ đích của công tắc chỉ-thao-tác-trong-cửa-sổ (khớp VarFields Go)
@@ -48,6 +48,7 @@ function mapFieldText(step: Step, f: (t: string) => string): Step {
     case 'screenshot': return { ...s, saveDir: s.saveDir && f(s.saveDir), fileName: s.fileName && f(s.fileName) };
     case 'waitImage': case 'clickImage': case 'findAll': return s.findBy === 'text' || s.findBy === 'ai' ? { ...s, findText: f(s.findText ?? '') }
       : s.findBy === 'element' ? { ...s, selectors: s.selectors?.map(f), elementApp: s.elementApp && f(s.elementApp) } : s;
+    case 'guide': return { ...mapFieldText({ ...s, type: 'waitImage' }, f), type: s.type, message: s.message && f(s.message), guideText: s.guideText && f(s.guideText) };
     case 'readDocument':
     case 'pageText': return { ...s, selectors: s.selectors?.map(f), elementApp: s.elementApp && f(s.elementApp) };
     case 'elementAction': return { ...s, selectors: s.selectors?.map(f), elementApp: s.elementApp && f(s.elementApp), text: f(s.text) };

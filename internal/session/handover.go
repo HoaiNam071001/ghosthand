@@ -26,12 +26,14 @@ const escTwice = 500 * time.Millisecond
 const sensorOwns = 250 * time.Millisecond
 
 type handover struct {
-	m    *Manager
-	ctx  context.Context
-	eng  *engine.Engine
-	in   *device.TrackingInput
-	held *device.HeldInput
-	ai   bool // Esc làm phím tạm dừng chỉ ở lượt AI; lượt người dùng Esc là phím thường
+	m      *Manager
+	ctx    context.Context
+	eng    *engine.Engine
+	in     *device.TrackingInput
+	held   *device.HeldInput
+	yields bool // người dùng chạm máy thì nhường; false: chỉ nghe chuột cho node Chỉ chỗ
+	guided bool // lượt chỉ khoanh chỗ, không tự bấm / gõ: chuột phím là của người dùng, chạm không phải chen tay – chỉ Esc còn tác dụng
+	ai     bool // Esc làm phím tạm dừng chỉ ở lượt AI; lượt người dùng Esc là phím thường
 
 	touches  atomic.Int64 // số lần chạm: lần chờ cũ (đã Tiếp tục rồi lại chạm) tự thôi, không chạy tiếp sớm theo hạn cũ
 	physMove atomic.Int64 // Unix nano lần chuột vật lý nhúc nhích gần nhất (cả rung nhẹ chưa tính là chạm)
@@ -40,19 +42,26 @@ type handover struct {
 
 // watch theo dõi tới khi lượt chạy xong.
 func (h *handover) watch() {
-	go h.m.deps.Touch(h.ctx, h.in, h.eng.Paused, func() {
-		if time.Since(time.Unix(0, h.physMove.Load())) > sensorOwns { // cảm biến đang thấy chuột này: để nó quyết (bỏ qua rung nhẹ)
-			h.touch(device.TouchMouse)
-		}
-	})
+	if h.yields && !h.guided {
+		go h.watchPointer()
+	}
 	go func() {
 		h.m.sensing.Store(true)
 		err := h.m.deps.Physical(h.ctx, h.physical())
 		h.m.sensing.Store(false)
-		if errors.Is(err, device.ErrPhysLost) && h.ctx.Err() == nil {
+		if errors.Is(err, device.ErrPhysLost) && h.ctx.Err() == nil && h.yields {
 			h.touch(device.TouchLost)
 		}
 	}()
+}
+
+// watchPointer – so vị trí chuột tới khi lượt chạy xong.
+func (h *handover) watchPointer() {
+	h.m.deps.Touch(h.ctx, h.in, h.eng.Paused, func() {
+		if time.Since(time.Unix(0, h.physMove.Load())) > sensorOwns { // cảm biến đang thấy chuột này: để nó quyết (bỏ qua rung nhẹ)
+			h.touch(device.TouchMouse)
+		}
+	})
 }
 
 // physical – hàm nhận sự kiện của cảm biến (gọi tuần tự trên một luồng).
@@ -63,6 +72,12 @@ func (h *handover) physical() func(device.PhysEvent) {
 	return func(e device.PhysEvent) {
 		if e.Kind == device.PhysButton || e.Kind == device.PhysKey {
 			h.m.lastPress.Store(e.At.UnixNano())
+		}
+		if e.Kind == device.PhysButton && h.eng.UserPressed(e.X, e.Y) {
+			return
+		}
+		if !h.yields {
+			return
 		}
 		if e.Kind == device.PhysMove {
 			// Windows: SetCursorPos của engine có thể tới hook mà không mang cờ "phần mềm tạo"
@@ -75,7 +90,7 @@ func (h *handover) physical() func(device.PhysEvent) {
 		if by == device.TouchEsc && !h.ai {
 			by = device.TouchKey
 		}
-		if !hit || by == device.TouchKey && !keys {
+		if !hit || by == device.TouchKey && !keys || h.guided && by != device.TouchEsc {
 			return
 		}
 		h.lastPhys.Store(e.At.UnixNano())

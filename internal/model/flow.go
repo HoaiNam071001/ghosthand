@@ -44,6 +44,7 @@ const (
 	ErrProtectedEntry  = "protected_entry"  // lượt AI gõ tới ô mật khẩu – đã dừng gõ, để người dùng tự nhập (68)
 	ErrPolicyDenied    = "policy_denied"    // lượt AI: luật của người dùng (hoặc chính họ, trên thẻ duyệt) không cho – đừng thử cách khác (70)
 	ErrApprovalTimeout = "approval_timeout" // lượt AI: việc cần người dùng duyệt mà không ai trả lời (70)
+	ErrGuideOnly       = "guide_only"       // lượt AI ở mức Hướng dẫn: node đụng tới máy không được chạy (73)
 	ErrWebDialog       = "web_dialog"       // trang đang mở hộp thoại JS (alert / confirm / prompt) – node web đặt webDialog "" (56 B1)
 	ErrInternal        = "internal"
 )

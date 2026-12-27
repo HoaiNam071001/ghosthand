@@ -1,0 +1,27 @@
+{
+ "meta": {
+  "name": "Chỉ chỗ – hướng dẫn bật phụ đề",
+  "description": "App khoanh từng chỗ trên trang video giả, bạn tự bấm: nút PHỤ ĐỀ (xong khi bạn bấm vào), rồi TIẾNG VIỆT (xong khi trang hiện chữ PHỤ ĐỀ ĐANG BẬT). App không bấm thay. Bấm ra ngoài vòng khoanh thì chưa tính; bấm Bỏ qua hoặc để quá 2 phút thì kết thúc báo dừng giữa chừng.",
+  "app": "Rẽ nhánh",
+  "page": "video.html",
+  "level": 1,
+  "real": false,
+  "manual": true
+ },
+ "script": {
+  "steps": [
+   { "type": "open", "target": "{{sandbox}}/video.html", "delayAfter": 2000 },
+   { "type": "guide", "message": "Bấm nút này để mở danh sách phụ đề", "findText": "PHỤ ĐỀ", "textExact": true },
+   { "type": "guide", "message": "Chọn tiếng Việt", "findText": "TIẾNG VIỆT", "guideUntil": "text", "guideText": "PHỤ ĐỀ ĐANG BẬT" },
+   { "type": "end", "endStatus": "success", "message": "Đã bật phụ đề" },
+   { "type": "end", "endStatus": "fail", "message": "Dừng giữa chừng – chưa bật phụ đề" }
+  ],
+  "edges": [
+   { "from": "s1", "port": "success", "to": "s2" },
+   { "from": "s2", "port": "success", "to": "s3" },
+   { "from": "s2", "port": "fail", "to": "s5" },
+   { "from": "s3", "port": "success", "to": "s4" },
+   { "from": "s3", "port": "fail", "to": "s5" }
+  ]
+ }
+}

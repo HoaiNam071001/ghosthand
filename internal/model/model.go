@@ -173,6 +173,10 @@ type Step struct {
 	SoundWait    bool   `json:"soundWait,omitempty"`    // sound: chờ phát xong rồi mới đi tiếp
 	// Thông báo hệ thống (bước 43 S9, engine/toast.go) – nội dung = Text
 	NotifyTitle string `json:"notifyTitle,omitempty"` // tiêu đề ("" = Ghosthand); nhận {{biến}}
+	// Chỉ chỗ cho người dùng (73, engine/guide.go) – tìm chỗ như Click theo ảnh (ImageSource thêm point = Points[0]); TimeoutMs: chờ thấy chỗ đó
+	GuideUntil  string `json:"guideUntil,omitempty"`  // GuideUntils
+	GuideText   string `json:"guideText,omitempty"`   // guideUntil text: chữ cần hiện ra; nhận {{biến}}
+	GuideWaitMs int    `json:"guideWaitMs,omitempty"` // chờ người dùng làm tối đa (0 = không giới hạn)
 	// Hỏi AI (bước 31d, engine/askai.go) – mọi ô chữ nhận {{biến}}; AIKey chỉ được là {{secret.<tên>}}
 	AIKind     string `json:"aiKind,omitempty"`     // ai.Kinds: "" = openai (tương thích OpenAI) | anthropic
 	AIBaseURL  string `json:"aiBaseUrl,omitempty"`  // "" = địa chỉ chính thức của hãng; AI chạy trên máy: http://localhost:11434/v1
@@ -200,7 +204,7 @@ type Step struct {
 	Max       int    `json:"max,omitempty"`       // counter: số lần đi cổng next tối đa
 	ListFrom  string `json:"listFrom,omitempty"`  // forEach: ListFroms – "" = chữ / biến Value | file = CSV / xlsx FilePath (+ Sheet)
 	EndStatus string `json:"endStatus,omitempty"` // end: success | fail
-	Message   string `json:"message,omitempty"`   // end: lời nhắn (fail = lời báo lỗi); askUser: câu hỏi; nhận {{biến}}
+	Message   string `json:"message,omitempty"`   // end: lời nhắn (fail = lời báo lỗi); askUser: câu hỏi; guide: lời cạnh chỗ khoanh; nhận {{biến}}
 	AskItems  string `json:"askItems,omitempty"`  // askUser: danh sách mục kèm câu hỏi, mỗi dòng một mục; nhận {{biến}}
 	AskInput  bool   `json:"askInput,omitempty"`  // askUser: có ô nhập chữ (vd mã OTP) → output text
 	VarName   string `json:"varName,omitempty"`   // setVar: tên biến

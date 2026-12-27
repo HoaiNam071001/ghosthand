@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"ghosthand/internal/aiview"
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/device"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/model"
@@ -69,6 +70,10 @@ type Deps struct {
 	MCP engine.MCPCaller
 	// AIDefault – nhà cung cấp AI mặc định của node Hỏi AI (Cài đặt → Hỏi AI), đọc lúc bắt đầu mỗi phiên; nil = settings.
 	AIDefault func() store.AISettings
+	// GuideOnly – mức AI là Hướng dẫn: lượt AI không được đụng chuột / phím, đọc lúc bắt đầu mỗi phiên; nil = Cài đặt.
+	GuideOnly func() bool
+	// Annotate – vẽ hình lên màn hình (node Chỉ chỗ, thẻ duyệt – 73); nil = lớp vẽ thật.
+	Annotate func([]annotate.Shape) error
 	// Ask – node Hỏi người dùng (56 D1): hỏi người ngồi máy (thanh mini). Chỉ lượt người dùng bấm Chạy / AI – hẹn giờ,
 	// CLI, API không có người nên node đi cổng timeout. nil = không hỏi được (test).
 	Ask engine.Asker
@@ -95,6 +100,12 @@ func (d Deps) withDefaults() Deps {
 	}
 	if d.Displays == nil {
 		d.Displays = device.Displays
+	}
+	if d.GuideOnly == nil {
+		d.GuideOnly = func() bool { return store.CurrentSettings().MCP.RunMode() == store.AIRunGuide }
+	}
+	if d.Annotate == nil {
+		d.Annotate = annotate.Show
 	}
 	if d.Now == nil {
 		d.Now = time.Now

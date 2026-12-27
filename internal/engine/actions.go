@@ -102,6 +102,8 @@ func (e *Engine) runStep(ctx context.Context, s model.Step, wait int) (map[strin
 		return e.webKey(ctx, s)
 	case model.StepAskUser:
 		return e.askUser(ctx, s)
+	case model.StepGuide:
+		return e.guide(ctx, s)
 	case model.StepElementRead:
 		return e.elementRead(ctx, s)
 	case model.StepWaitUIEvent:

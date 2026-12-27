@@ -25,6 +25,9 @@ func (e *Engine) guardAction(ctx context.Context, a policy.Action, q question) e
 
 // guardStep – đầu node s (đã thay biến).
 func (e *Engine) guardStep(ctx context.Context, s model.Step) error {
+	if e.guideOnly && policy.ClassOf(s.Type) != "" {
+		return &guideOnlyErr{s.Type}
+	}
 	if e.guard.rules == nil {
 		return nil
 	}
