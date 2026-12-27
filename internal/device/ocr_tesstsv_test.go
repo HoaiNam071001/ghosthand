@@ -14,7 +14,7 @@ func TestParseTessTSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lines := parseTessTSV(string(raw), 2, 0)
+	lines := parseTessTSV(string(raw), 2, 0, tessMinConf)
 	if len(lines) != 11 {
 		t.Fatalf("%d dòng", len(lines))
 	}

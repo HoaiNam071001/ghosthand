@@ -70,9 +70,15 @@ jobs:
       - name: Tự thử nhìn, tìm, bấm
         shell: pwsh
         run: |
-          $p = Start-Process .\ghosthand.exe -ArgumentList self-check -NoNewWindow -Wait -PassThru -RedirectStandardOutput self.txt -RedirectStandardError self.err
-          Get-Content self.txt, self.err -Encoding utf8
-          exit $p.ExitCode
+          # nhiều lượt: mỗi lượt một con số, một chỗ khác nhau – đọc sai số chỉ lộ ra lúc có lúc không
+          $bad = 0
+          foreach ($i in 1..6) {
+            $p = Start-Process .\ghosthand.exe -ArgumentList self-check -NoNewWindow -Wait -PassThru -RedirectStandardOutput self.txt -RedirectStandardError self.err
+            "--- lượt ${i}: mã $($p.ExitCode)"
+            Get-Content self.txt, self.err -Encoding utf8
+            if ($p.ExitCode) { $bad++ }
+          }
+          exit $bad
       - name: Nhật ký app
         if: always()
         shell: pwsh

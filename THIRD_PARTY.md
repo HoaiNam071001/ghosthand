@@ -7,7 +7,7 @@
 | Thành phần | Giấy phép | Nguồn |
 |---|---|---|
 | Tesseract OCR 5.4 (`libtesseract-5.dll`) | Apache-2.0 | github.com/tesseract-ocr/tesseract |
-| Mô hình `vie.traineddata` (tessdata_fast) | Apache-2.0 | github.com/tesseract-ocr/tessdata_fast |
+| Mô hình `vie.traineddata`, `eng.traineddata` (tessdata_fast) | Apache-2.0 | github.com/tesseract-ocr/tessdata_fast |
 | Leptonica (`libleptonica-6.dll`) | BSD-2-Clause | github.com/DanBloomberg/leptonica |
 | libarchive | BSD-2-Clause | libarchive.org |
 | OpenSSL libcrypto 3 | Apache-2.0 | openssl.org |

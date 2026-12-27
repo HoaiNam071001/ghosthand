@@ -4,6 +4,10 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 40 – Đọc số trên Windows (2026-12-27) · [40](phase3/40-nhan-dang.md)
+- [ ] Windows: node *Đọc chữ vùng* trên bảng giá / danh sách mã đơn thật → số đúng, không thừa thiếu chữ số; *Thử tìm* một nút chỉ có số → khoanh đúng nút
+- [ ] Windows: màn hình đầy số (bảng tính) → tìm chữ vẫn nhanh, không chậm hẳn so với 1.7.1
+
 ## 76 C7 – Quay màn hình lượt AI (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Cài đặt → AI → bật *Quay lại màn hình lúc AI thao tác* → nhờ AI làm một việc → thanh mini có nhãn *Đang quay*; xong 2 phút sau vào Lịch sử chạy → AI đã làm → bấm video, mở được
 - [x] Tới ô mật khẩu → hình đen; app đặt *AI không được nhìn thấy* → không có trong hình

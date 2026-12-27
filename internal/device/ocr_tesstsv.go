@@ -16,7 +16,7 @@ const tessMinConf = 60
 // parseTessTSV đổi kết quả TSV của Tesseract (TessBaseAPIGetTsvText) thành dòng chữ có khung từng từ. Cột:
 // level page block par line word left top width height conf text; chỉ dòng level 5 (từ) mang chữ. Khung chia scale
 // để về px ảnh gốc sau khi bỏ lề pad (scale < 1: ảnh đã thu nhỏ – lượt chữ to) (ảnh đưa Tesseract đã phóng + thêm lề – vision.PrepOCR).
-func parseTessTSV(tsv string, scale float64, pad int) []vision.TextLine {
+func parseTessTSV(tsv string, scale float64, pad int, minConf float64) []vision.TextLine {
 	type key struct{ block, par, line int }
 	var lines []vision.TextLine
 	idx := map[key]int{}
@@ -26,7 +26,7 @@ func parseTessTSV(tsv string, scale float64, pad int) []vision.TextLine {
 			continue
 		}
 		text := strings.TrimSpace(f[11])
-		if conf, _ := strconv.ParseFloat(f[10], 64); text == "" || conf < tessMinConf {
+		if conf, _ := strconv.ParseFloat(f[10], 64); text == "" || conf < minConf {
 			continue
 		}
 		n := make([]int, 10)

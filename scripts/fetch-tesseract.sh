@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Tạo internal/device/tess/tess.zip – bộ Tesseract kèm trong exe Windows (bước 40 O2): DLL đã strip + vie.traineddata.
+# Tạo internal/device/tess/tess.zip – bộ Tesseract kèm trong exe Windows (bước 40 O2): DLL đã strip + vie.traineddata (chữ) +
+# eng.traineddata (đọc lại con số).
 # Chạy một lần trước `wails build` / `go test` trên Windows (máy dev Windows: Git Bash + 7-Zip; CI Linux: 7z + MinGW).
 # Nguồn cố định phiên bản + sha256; đã có zip thì bỏ qua (xoá zip để tạo lại).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/internal/device/tess/tess.zip"
-[ -f "$OUT" ] && { echo "đã có $OUT"; exit 0; }
+[ -f "$OUT" ] && grep -qa eng.traineddata "$OUT" && { echo "đã có $OUT"; exit 0; }
 
 SETUP_URL="https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe"
 SETUP_SHA="c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9"
 VIE_URL="https://github.com/tesseract-ocr/tessdata_fast/raw/923915d4ced2a7235221788285785a29c4a42d4a/vie.traineddata"
 VIE_SHA="79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+ENG_URL="${VIE_URL%vie.traineddata}eng.traineddata"
+ENG_SHA="7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
 # libtesseract-5.dll và các DLL nó cần (đệ quy, trừ DLL hệ thống) – dò bằng objdump -p ở 40 O0
 DLLS="libtesseract-5.dll libleptonica-6.dll libarchive-13.dll libb2-1.dll libbz2-1.dll libcrypto-3-x64.dll
 libexpat-1.dll libiconv-2.dll liblz4.dll liblzma-5.dll zlib1.dll libzstd.dll libgcc_s_seh-1.dll libstdc++-6.dll
@@ -28,9 +31,10 @@ fetch() { # url sha file [file có sẵn]
   if [ -n "${4:-}" ]; then cp "$4" "$3"; else curl -fsSL --retry 3 -o "$3" "$1"; fi
   echo "$2  $3" | sha256sum -c --quiet - || { echo "sai sha256: $1"; exit 1; }
 }
-# TESS_SETUP / TESS_VIE: dùng file đã tải sẵn (mạng chậm) – vẫn kiểm tra sha256
+# TESS_SETUP / TESS_VIE / TESS_ENG: dùng file đã tải sẵn (mạng chậm) – vẫn kiểm tra sha256
 fetch "$SETUP_URL" "$SETUP_SHA" "$WORK/setup.exe" "${TESS_SETUP:-}"
 fetch "$VIE_URL" "$VIE_SHA" "$WORK/vie.traineddata" "${TESS_VIE:-}"
+fetch "$ENG_URL" "$ENG_SHA" "$WORK/eng.traineddata" "${TESS_ENG:-}"
 
 mkdir -p "$WORK/pkg"
 # chỉ giải nén DLL cần (bộ cài NSIS còn trình gỡ cài đặt 7-Zip đọc lỗi – không cần)
@@ -39,7 +43,7 @@ for d in $DLLS; do
   [ -f "$WORK/pkg/$d" ] || { echo "bộ cài thiếu $d"; exit 1; }
   "$STRIP" "$WORK/pkg/$d"
 done
-cp "$WORK/vie.traineddata" "$WORK/pkg/"
+cp "$WORK/vie.traineddata" "$WORK/eng.traineddata" "$WORK/pkg/"
 rm -f "$OUT"
 (cd "$WORK/pkg" && "$SEVENZ" a -tzip -mx=9 "$WORK/tess.zip" ./* >/dev/null)
 mv "$WORK/tess.zip" "$OUT"

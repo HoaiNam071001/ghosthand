@@ -409,3 +409,4 @@
 - 2026-12-27: job `try` trên Windows lộ 4 lỗi: CLI không ghi được ra file / pipe; nhật ký app trống (không có stderr thì MultiWriter dừng trước khi tới file); self-check hỏng khi cửa sổ lớn hơn màn; Tesseract bỏ sót chữ đậm cỡ vừa đứng một mình (nút 24 px) → thêm `vision.MergeAgreed`. Đọc chữ dựng lại trên Mac bằng cùng gói vie: ảnh mẫu của doctor và màn self-check đọc đúng.
 - 2026-12-27: job `try` trên Windows đạt: `doctor` không còn mục cần xem, `self-check` đủ 4 dòng ✓ (nhìn, tìm, bấm thật), nhật ký app có chữ.
 - 2026-12-27: sửa tab Chèn node bị cắt nút ở mép phải khi cửa sổ hẹp – nhóm `flex-none` rộng hơn khung nên không tự xuống dòng. Nhóm dài gãy hàng, thêm nút ▲▼ (`ribbon/useRowScroll.ts`). Đo 800–2400 px: 70 nút đều hiện trọn; 642 test OK.
+- 2026-12-27: Windows đọc sai số – gói vie của Tesseract sai lặng lẽ 17 % con số; đọc lại từng con số bằng gói eng (`vision.FixNumbers`): đúng 73 % → 94 %, sai 17 % → 2 % (6240 con số, đo trên Mac cùng gói ngôn ngữ).

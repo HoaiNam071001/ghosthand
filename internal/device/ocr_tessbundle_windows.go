@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 )
 
-// Bộ Tesseract kèm trong exe (bước 40 O2): tess/tess.zip = DLL đã strip + vie.traineddata, do scripts/fetch-tesseract.sh
+// Bộ Tesseract kèm trong exe (bước 40 O2): tess/tess.zip = DLL đã strip + vie + eng.traineddata, do scripts/fetch-tesseract.sh
 // tạo (không commit). Giải nén một lần vào thư mục cache theo hash – đổi phiên bản là thư mục mới. Build không có zip
 // (chưa chạy script) vẫn chạy được: tessBundleDir báo lỗi → OCR Windows.
 

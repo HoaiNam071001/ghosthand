@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"log"
 	"path/filepath"
 	"runtime"
 	"sync"
@@ -23,6 +24,19 @@ const (
 	tessPSM   = 11 // sparse text: chữ rải rác trên giao diện, không theo đoạn
 )
 
+// tessMode – cách dùng một đối tượng Tesseract: gói ngôn ngữ, kiểu trang, lề ảnh, độ tin cậy tối thiểu, ký tự cấm.
+type tessMode struct {
+	lang, dpi, blacklist string
+	psm, pad             int
+	minConf              float64
+}
+
+var (
+	tessText = tessMode{lang: "vie", dpi: "144", psm: tessPSM, pad: tessPad, minConf: tessMinConf} // ảnh chụp màn ~72–96 dpi × 2
+	// con số đã cắt riêng (vision.FixNumbers): một dòng; ngoặc / gạch đứng chỉ là số 1 đọc nhầm
+	tessNumber = tessMode{lang: "eng", dpi: "200", psm: 7, pad: vision.NumPad, minConf: 1, blacklist: "|[]{}!"}
+)
+
 // tessLanes – số đối tượng Tesseract chạy song song: lượt chính, lượt cửa sổ rộng, lượt ảnh xám (cỡ gốc rồi chữ to).
 const tessLanes = 3
 
@@ -30,15 +44,43 @@ var tess struct {
 	sync.Mutex
 	once sync.Once
 	apis [tessLanes]*tessAPI
+	nums [tessLanes]*tessAPI // gói eng đọc lại con số; nil = nạp không được, giữ số của gói vie
 	err  error
 }
 
 func loadTess() {
 	for i := range tess.apis {
-		if tess.apis[i], tess.err = newTessAPI(); tess.err != nil {
+		if tess.apis[i], tess.err = newTessAPI(tessText); tess.err != nil {
 			return
 		}
 	}
+	for i := range tess.nums {
+		var err error
+		if tess.nums[i], err = newTessAPI(tessNumber); err != nil {
+			tess.nums = [tessLanes]*tessAPI{}
+			log.Printf("OCR: không nạp được gói eng, con số có thể đọc sai: %v", err)
+			return
+		}
+	}
+}
+
+// readNumbers đọc từng miếng số, chia đều cho các đối tượng chạy song song.
+func readNumbers(crops []vision.NumCrop) []vision.TextLine {
+	out := make([]vision.TextLine, len(crops))
+	var wg sync.WaitGroup
+	for lane, api := range tess.nums {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := lane; i < len(crops); i += tessLanes {
+				if ls, err := api.read(crops[i].Img, crops[i].Scale); err == nil && len(ls) > 0 {
+					out[i] = ls[0]
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	return out
 }
 
 // tessRead đọc chữ bằng Tesseract; lỗi nạp (thiếu bộ kèm, DLL hỏng) trả lỗi để readText rơi về OCR Windows.
@@ -76,16 +118,21 @@ func tessRead(src image.Image) ([]vision.TextLine, error) {
 	lines := vision.MergeBigLines(main, big)
 	lines = vision.MergeWideLines(lines, wide)
 	lines = vision.MergeWideLines(lines, plain)
-	return vision.MergeAgreed(lines, big, wide, plain), nil
+	lines = vision.MergeAgreed(lines, big, wide, plain)
+	if tess.nums[0] == nil {
+		return lines, nil
+	}
+	return vision.FixNumbers(src, lines, [][]vision.TextLine{big, wide, plain}, readNumbers), nil
 }
 
 type tessAPI struct {
+	mode   tessMode
 	handle uintptr
 	proc   map[string]uintptr
 	keep   [][]byte // chuỗi C đã truyền vào DLL – giữ để GC không thu hồi
 }
 
-func newTessAPI() (*tessAPI, error) {
+func newTessAPI(mode tessMode) (*tessAPI, error) {
 	dir, err := tessBundleDir()
 	if err != nil {
 		return nil, err
@@ -94,7 +141,7 @@ func newTessAPI() (*tessAPI, error) {
 	if err != nil {
 		return nil, err
 	}
-	t := &tessAPI{proc: map[string]uintptr{}}
+	t := &tessAPI{mode: mode, proc: map[string]uintptr{}}
 	for _, name := range []string{"TessBaseAPICreate", "TessBaseAPIInit3", "TessBaseAPISetVariable", "TessBaseAPISetPageSegMode",
 		"TessBaseAPISetImage", "TessBaseAPIRecognize", "TessBaseAPIGetTsvText", "TessDeleteText", "TessBaseAPIClear"} {
 		p, err := syscall.GetProcAddress(lib, name)
@@ -107,13 +154,16 @@ func newTessAPI() (*tessAPI, error) {
 	if t.handle == 0 {
 		return nil, errors.New("không dựng được Tesseract")
 	}
-	// Init3 nhận thư mục chứa vie.traineddata (có dấu / cuối)
-	if r := t.call("TessBaseAPIInit3", t.handle, t.cstr(dir+`\`), t.cstr("vie")); r != 0 {
-		return nil, fmt.Errorf("Tesseract không nạp được gói vie ở %s (mã %d)", dir, int32(r))
+	// Init3 nhận thư mục chứa <gói>.traineddata (có dấu / cuối)
+	if r := t.call("TessBaseAPIInit3", t.handle, t.cstr(dir+`\`), t.cstr(mode.lang)); r != 0 {
+		return nil, fmt.Errorf("Tesseract không nạp được gói %s ở %s (mã %d)", mode.lang, dir, int32(r))
 	}
-	t.call("TessBaseAPISetPageSegMode", t.handle, tessPSM)
-	t.call("TessBaseAPISetVariable", t.handle, t.cstr("user_defined_dpi"), t.cstr("144")) // ảnh chụp màn ~72–96 dpi × 2
-	t.call("TessBaseAPISetVariable", t.handle, t.cstr("debug_file"), t.cstr("NUL"))       // không in cảnh báo ra stderr
+	t.call("TessBaseAPISetPageSegMode", t.handle, uintptr(mode.psm))
+	t.call("TessBaseAPISetVariable", t.handle, t.cstr("user_defined_dpi"), t.cstr(mode.dpi))
+	t.call("TessBaseAPISetVariable", t.handle, t.cstr("debug_file"), t.cstr("NUL")) // không in cảnh báo ra stderr
+	if mode.blacklist != "" {
+		t.call("TessBaseAPISetVariable", t.handle, t.cstr("tessedit_char_blacklist"), t.cstr(mode.blacklist))
+	}
 	return t, nil
 }
 
@@ -125,7 +175,7 @@ func (t *tessAPI) call(name string, args ...uintptr) uintptr {
 // read đọc ảnh g đã chuẩn bị ở tỷ lệ scale so với ảnh gốc (khung trả về theo px ảnh gốc).
 func (t *tessAPI) read(g *image.Gray, scale float64) ([]vision.TextLine, error) {
 	w, h := g.Rect.Dx(), g.Rect.Dy()
-	if w <= 2*tessPad || h <= 2*tessPad {
+	if w <= 2*t.mode.pad || h <= 2*t.mode.pad {
 		return nil, nil
 	}
 	t.call("TessBaseAPISetImage", t.handle, uintptr(unsafe.Pointer(&g.Pix[0])), uintptr(w), uintptr(h), 1, uintptr(g.Stride))
@@ -140,7 +190,7 @@ func (t *tessAPI) read(g *image.Gray, scale float64) ([]vision.TextLine, error) 
 		return nil, nil
 	}
 	defer t.call("TessDeleteText", p)
-	return parseTessTSV(cString(p), scale, tessPad), nil
+	return parseTessTSV(cString(p), scale, t.mode.pad, t.mode.minConf), nil
 }
 
 // loadLibraryAt nạp DLL theo đường dẫn tuyệt đối, DLL phụ thuộc tìm trong cùng thư mục (LOAD_WITH_ALTERED_SEARCH_PATH).
