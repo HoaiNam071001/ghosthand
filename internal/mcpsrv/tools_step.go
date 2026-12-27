@@ -71,7 +71,7 @@ func (s *Server) stepOnce(ctx context.Context, name string, in runStepIn) (res *
 	if in.WaitS != nil {
 		wait = min(max(*in.WaitS, 0), maxWaitS)
 	}
-	opt := session.Options{From: steps[0].ID, Only: true, SeedRun: d.lastRun, Source: session.SourceAI, NoHistory: true}
+	opt := session.Options{Token: runToken(ctx), From: steps[0].ID, Only: true, SeedRun: d.lastRun, Source: session.SourceAI, NoHistory: true}
 	if in.Step == nil {
 		if err := checkBurst(steps); err != nil {
 			return refuse(err)

@@ -42,6 +42,18 @@ export function AppVersion() {
   return window['go']['app']['App']['AppVersion']();
 }
 
+export function AskAssistant(arg1, arg2) {
+  return window['go']['app']['App']['AskAssistant'](arg1, arg2);
+}
+
+export function AssistantState() {
+  return window['go']['app']['App']['AssistantState']();
+}
+
+export function AssistantSuggest(arg1) {
+  return window['go']['app']['App']['AssistantSuggest'](arg1);
+}
+
 export function BrowserStatus() {
   return window['go']['app']['App']['BrowserStatus']();
 }
@@ -164,6 +176,10 @@ export function FocusWindow(arg1) {
 
 export function ForgetRecent(arg1) {
   return window['go']['app']['App']['ForgetRecent'](arg1);
+}
+
+export function GetAssistantInfo() {
+  return window['go']['app']['App']['GetAssistantInfo']();
 }
 
 export function GetInputMemory(arg1) {
@@ -386,6 +402,10 @@ export function ResumeScript() {
   return window['go']['app']['App']['ResumeScript']();
 }
 
+export function RunSaved(arg1) {
+  return window['go']['app']['App']['RunSaved'](arg1);
+}
+
 export function RunScript(arg1, arg2, arg3) {
   return window['go']['app']['App']['RunScript'](arg1, arg2, arg3);
 }
@@ -404,6 +424,10 @@ export function RunStatus(arg1) {
 
 export function Samples() {
   return window['go']['app']['App']['Samples']();
+}
+
+export function SaveAssistantScript(arg1) {
+  return window['go']['app']['App']['SaveAssistantScript'](arg1);
 }
 
 export function SaveCustomNode(arg1) {
@@ -456,6 +480,10 @@ export function SetAISettings(arg1) {
 
 export function SetAPISettings(arg1) {
   return window['go']['app']['App']['SetAPISettings'](arg1);
+}
+
+export function SetAssistantSettings(arg1) {
+  return window['go']['app']['App']['SetAssistantSettings'](arg1);
 }
 
 export function SetEditorState(arg1, arg2) {
@@ -540,6 +568,10 @@ export function StepScript() {
 
 export function StepTypes() {
   return window['go']['app']['App']['StepTypes']();
+}
+
+export function StopAssistant() {
+  return window['go']['app']['App']['StopAssistant']();
 }
 
 export function StopRecording() {

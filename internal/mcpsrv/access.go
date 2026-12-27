@@ -17,6 +17,26 @@ import (
 // ClientHeader – header chứa tên loại AI (do proxy stdio gắn).
 const ClientHeader = "X-Ghosthand-Client"
 
+// RunHeader – mã lượt của trợ lý trong app (bước 74), proxy stdio lấy từ biến môi trường agentcli.RunEnv.
+const RunHeader = "X-Ghosthand-Run"
+
+type runTokenKey struct{}
+
+// runToken – mã lượt trợ lý của request ("" = AI nối từ ngoài).
+func runToken(ctx context.Context) string {
+	t, _ := ctx.Value(runTokenKey{}).(string)
+	return t
+}
+
+// assistantTools – trợ lý chỉ thấy nhóm này: đủ để nhìn, làm, soát, và bớt chữ gửi đi mỗi lượt.
+var assistantTools = []string{"run_step", "draft", "describe_screen", "screenshot", "list_windows", "get_step_types", "suggest_selector",
+	"screen_changes", "wait_run", "stop_run", "list_scripts", "run_script"}
+
+// allowed – client có token = trợ lý trong app.
+func (s *Server) allowed(client, token, tool string) bool {
+	return s.back.ToolAllowed(client, tool) && (token == "" || slices.Contains(assistantTools, tool))
+}
+
 // Nhóm tool – nhãn trong Cài đặt.
 const (
 	KindRead   = "read"   // chỉ đọc / kiểm tra
@@ -87,7 +107,12 @@ func clientName(req mcp.Request) string {
 // middleware: ghi nhận client, lọc tools/list, từ chối tools/call tool bị tắt.
 func (s *Server) accessMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
-		client := clientName(req)
+		client, token := clientName(req), ""
+		if ex := req.GetExtra(); ex != nil {
+			if token = ex.Header.Get(RunHeader); token != "" {
+				ctx = context.WithValue(ctx, runTokenKey{}, token)
+			}
+		}
 		switch p := req.GetParams().(type) {
 		case *mcp.InitializeParams:
 			if p.ClientInfo != nil {
@@ -96,7 +121,7 @@ func (s *Server) accessMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 		case *mcp.CallToolParamsRaw:
 			if method == "tools/call" {
 				s.noteClient(client)
-				if !s.back.ToolAllowed(client, p.Name) {
+				if !s.allowed(client, token, p.Name) {
 					r, _, _ := ok(map[string]any{"code": "tool_disabled",
 						"error": "Tool " + p.Name + " đang bị tắt cho AI này trong Cài đặt của app Ghosthand – hỏi người dùng nếu cần bật."})
 					r.IsError = true
@@ -107,7 +132,7 @@ func (s *Server) accessMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 		res, err := next(ctx, method, req)
 		if r, ok := res.(*mcp.ListToolsResult); ok && err == nil && method == "tools/list" {
 			s.noteClient(client)
-			r.Tools = slices.DeleteFunc(slices.Clone(r.Tools), func(t *mcp.Tool) bool { return !s.back.ToolAllowed(client, t.Name) })
+			r.Tools = slices.DeleteFunc(slices.Clone(r.Tools), func(t *mcp.Tool) bool { return !s.allowed(client, token, t.Name) })
 		}
 		return res, err
 	}

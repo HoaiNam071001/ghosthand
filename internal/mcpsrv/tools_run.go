@@ -153,7 +153,7 @@ func (s *Server) resumeRun(ctx context.Context, _ *mcp.CallToolRequest, in resum
 // start đổi ref → id theo kịch bản sc, chạy (Backend hỏi quyền), chờ tối đa waitS rồi trả vết chạy. path "" = kịch bản
 // tạm: không ghi lịch sử, giữ sc theo runId cho wait_run / resume_run.
 func (s *Server) start(ctx context.Context, sc model.Script, path string, inputs map[string]any, opt session.Options, waitS *int) (*mcp.CallToolResult, any, error) {
-	opt.Path, opt.Source, opt.NoHistory = path, session.SourceAI, path == ""
+	opt.Path, opt.Source, opt.NoHistory, opt.Token = path, session.SourceAI, path == "", runToken(ctx)
 	opt.From, opt.StopAt = nodeID(sc, opt.From), nodeID(sc, opt.StopAt)
 	for i, n := range opt.Nodes {
 		opt.Nodes[i] = nodeID(sc, n)

@@ -9,6 +9,7 @@ import { AI_KINDS, isLocalAI, LOCAL_AI_URL } from '../../flow/askAI';
 import { useSecretNames } from '../../store';
 import { openSettings } from '../../settingsNav';
 import Select from '../Select';
+import { selectBox } from '../stepform/shared';
 
 const input = 'rounded-control border border-line bg-field px-2 py-1.5 text-ink outline-none focus:ring-focus';
 const keyRef = (name: string) => (name ? `{{secret.${name}}}` : '');
@@ -31,7 +32,7 @@ export default function AskAISettings({ onError }: { onError: (msg: string) => v
         {tr('askai.descA')}<b>{tr('askai.descB')}</b>{tr('askai.descC')}
       </span>
       <label className="flex flex-col gap-1">{tr('askai.provider')}
-        <Select value={ai.kind ?? ''} className={`${input} w-full`} aria-label={tr('askai.providerAria')} onChange={(kind) => set({ kind })}
+        <Select value={ai.kind ?? ''} className={selectBox} aria-label={tr('askai.providerAria')} onChange={(kind) => set({ kind })}
           options={AI_KINDS.map((k) => ({ value: k.id, label: k.label }))} />
       </label>
       <label className="flex flex-col gap-1">{tr('askai.address')} <span className="text-xs text-muted">{tr('askai.addressHint', { url: LOCAL_AI_URL })}</span>
@@ -41,7 +42,7 @@ export default function AskAISettings({ onError }: { onError: (msg: string) => v
         <input value={ai.model ?? ''} onChange={(e) => set({ model: e.target.value })} aria-label={tr('askai.modelAria')} className={`${input} font-mono`} spellCheck={false} />
       </label>
       <label className="flex flex-col gap-1">{tr('askai.key')}
-        <Select value={key} className={`${input} w-full`} aria-label={tr('askai.keyAria')} placeholder={key ? tr('askai.keyMissing', { key }) : tr('askai.noKey')}
+        <Select value={key} className={selectBox} aria-label={tr('askai.keyAria')} placeholder={key ? tr('askai.keyMissing', { key }) : tr('askai.noKey')}
           onChange={(n) => set({ key: keyRef(n) })}
           options={[{ value: '', label: local ? tr('askai.noKeyLocal') : tr('askai.noKey') }, ...names.map((n) => ({ value: n, label: n }))]} />
         <span className="text-xs text-muted">{tr('askai.keyHintA')}<button className="underline" onClick={() => openSettings('secrets')}>{tr('askai.keyHintB')}</button></span>

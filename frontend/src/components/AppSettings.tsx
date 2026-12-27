@@ -19,6 +19,7 @@ import { checkUpdate, installUpdate, loadVersion, openReleasePage, useUpdate } f
 import AboutSettings from './settings/AboutSettings';
 import AiPolicySettings from './settings/AiPolicySettings';
 import ApiSettings from './settings/ApiSettings';
+import AssistantSettings from './settings/AssistantSettings';
 import AskAISettings from './settings/AskAISettings';
 import McpServersSettings from './settings/McpServersSettings';
 import DoctorPanel from './settings/DoctorPanel';
@@ -116,6 +117,7 @@ export default function AppSettings() {
       case 'api': return <ApiSettings api={settings!.api} onChange={saveApi} />;
       case 'mcp': return <McpSettings mcp={settings!.mcp} onChange={saveMcp} />;
       case 'policy': return <AiPolicySettings rules={settings!.aiPolicy ?? {}} onChange={savePolicy} onError={setError} />;
+      case 'assistant': return <AssistantSettings onError={setError} />;
       case 'askai': return <AskAISettings onError={setError} />;
       case 'servers': return <McpServersSettings onError={setError} />;
       case 'sync': return <SyncSettings />;

@@ -1,5 +1,6 @@
 // Icon riêng của ribbon (lệnh, không phải loại node): SVG 24×24, nét 1.6, đầu tròn. Icon loại node dùng StepIcon.
 export const RIBBON_ICON = {
+  chat: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',
   paste: 'M6 4h12v17H6zM9 4V2h6v2',
   cut: 'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 16 20 4M16 16 4 4',
   copy: 'M8 8h12v12H8zM16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3',

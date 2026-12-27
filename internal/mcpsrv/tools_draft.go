@@ -122,6 +122,35 @@ func (s *Server) draftScript(name string, d *draft) (model.Script, error) {
 	return s.parseScript(map[string]any{"name": name, "steps": d.steps})
 }
 
+// AssistantDraft – tên nháp trợ lý trong app dùng (lời nhắc ghi sẵn, bước 74).
+const AssistantDraft = "tro-ly"
+
+// Draft – kịch bản nháp name để app lưu; nháp trống trả lỗi.
+func (s *Server) Draft(name string) (model.Script, error) {
+	d, err := s.drafts.hold(name)
+	if err != nil {
+		return model.Script{}, err
+	}
+	defer d.mu.Unlock()
+	return s.draftScript(name, d)
+}
+
+// DraftSize – số node trong nháp name; -1 = đang chạy dở.
+func (s *Server) DraftSize(name string) int {
+	d := s.drafts.get(name)
+	if !d.mu.TryLock() {
+		return -1
+	}
+	defer d.mu.Unlock()
+	return len(d.steps)
+}
+
+// DropDraft – việc mới của trợ lý bắt đầu với nháp trống.
+func (s *Server) DropDraft(name string) {
+	s.drafts.drop(name)
+	s.drafts.done.forget(name)
+}
+
 func (s *Server) saveDraft(name string, d *draft, in draftIn) (*mcp.CallToolResult, any, error) {
 	scName := strings.TrimSpace(in.Name)
 	if scName == "" {

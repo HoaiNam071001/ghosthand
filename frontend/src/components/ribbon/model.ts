@@ -48,7 +48,7 @@ export type RibbonActions = {
   run(ask: boolean): void; stop(): void; runFrom(only: boolean): void; runStep(): void; preview(): void; record(): void; pickElement(): void; history(): void; bundle(): void;
   card(m: CardMode): void; detail(m: DetailMode): void; pin(on: boolean): void; minimap(on: boolean): void; theme(t: Theme): void;
   zoomIn(): void; zoomOut(): void; zoom100(): void; fit(): void; layout(): void; palette(): void;
-  region(): void; pickPoint(): void; settings(): void; mcp(): void; guide(): void;
+  region(): void; pickPoint(): void; settings(): void; mcp(): void; assistant(): void; guide(): void;
 };
 
 export type RibbonCtx = {
@@ -117,7 +117,7 @@ function home(c: RibbonCtx): RibbonGroup[] {
 // Tab Chèn node: mỗi nhóm node một nhóm ribbon, đủ mọi loại node từ danh mục palette (không chép danh sách).
 export function insertGroups(c: RibbonCtx): RibbonGroup[] {
   const t = c.t;
-  const words = fold(c.insertQuery ?? '').split(/s+/).filter(Boolean);
+  const words = fold(c.insertQuery ?? '').split(/\s+/).filter(Boolean);
   const hit = (g: PaletteGroup, it: PaletteGroup['items'][number]) => words.every((w) => fold(`${it.label} ${it.keywords} ${g.title ?? categoryName(g.cat)}`).includes(w));
   const groups: RibbonGroup[] = c.insert.map((g, k) => ({
     id: `${g.cat}${g.title ? `:${g.title}` : ''}${k}`,
@@ -210,6 +210,7 @@ function tools(c: RibbonCtx): RibbonGroup[] {
     ] },
     ...(c.slots.pageCheck ? [{ id: 'web', label: t('rb.g.web'), items: [{ id: 'pagecheck', label: t('rb.pageCheck'), size: 'big' as const, custom: c.slots.pageCheck }] }] : []),
     { id: 'ai', label: t('rb.g.ai'), items: [
+      big({ id: 'assistant', label: t('rb.assistant'), icon: 'chat', hotkey: `${MOD}J`, title: t('rb.t.assistant', { mod: MOD }), onClick: a.assistant }),
       big({ id: 'mcp', label: t('rb.mcp'), icon: 'plug', title: t('rb.t.mcp'), onClick: a.mcp }),
     ] },
     { id: 'app', label: t('rb.g.app'), items: [

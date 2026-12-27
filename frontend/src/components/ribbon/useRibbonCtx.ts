@@ -11,6 +11,7 @@ import { startRun } from '../../runForm';
 import { exportRunBundle, useRunLog } from '../../runStore';
 import { inWails, openOverlay } from '../../windowMode';
 import { setTheme, useTheme } from '../../theme';
+import { openAssistant } from '../../assistantStore';
 import { openGuide } from '../../guideNav';
 import { sendCanvas } from '../../canvasBus';
 import { openBackstage, openSettingsDialog, setInspectorPinned, setRunsDialog, setMinimap, useShell } from '../../shellStore';
@@ -69,6 +70,7 @@ export function useRibbonActions(): RibbonActions {
     region: () => void openOverlay('region'),
     pickPoint: () => void openOverlay('point'),
     settings: () => openSettingsDialog(),
+    assistant: () => openAssistant(),
     mcp: () => openSettings('mcp'),
     guide: () => openGuide(),
   }), [latestRun]);

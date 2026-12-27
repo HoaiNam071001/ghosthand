@@ -6,6 +6,8 @@ import { Quit } from '../../wailsjs/runtime/runtime';
 import { AiLevel } from '../aiLevel';
 import { Pause, Play, Stop, StepIcon, StepIconName, StepOver } from '../components/icons';
 import { AiChip, AiLevelRow } from '../components/minibar/AiChip';
+import { useAssistant } from '../assistantStore';
+import { doingKey, lastWords } from '../flow/assistant';
 import { useAiLevel, useCaptureDot } from '../components/minibar/hooks';
 import { elapsedNow, fmtElapsed, Progress, useEngine } from '../engineStore';
 import { RecordBarView } from '../components/minibar/RecordBar';
@@ -69,25 +71,31 @@ function RunBar() {
   const capturing = useCaptureDot();
   const ai = useAiLevel(inWails && running && engine.source === 'ai');
 
+  // Trợ lý (74): giữa hai thao tác không có lượt chạy nào nhưng việc chưa xong – thanh vẫn phải nói đang làm gì và cho dừng.
+  const { chat, last } = useAssistant();
+  const said = !running && last ? lastWords(chat) : '';
+
   const stop = () => {
-    if (running) StopScript();
+    if (running || chat.busy) StopScript();
     setWindowMode('main');
   };
 
   return (
     <MiniBarView progress={progress} paused={paused} countdown={engine.countdown} icon={cur?.type ?? 'click'}
-      title={!running ? (engine.lastError ? t('mb.err', { e: engine.lastError }) : engine.source === 'user' ? t('mb.notRun') : t('mb.finished'))
+      title={!running && chat.busy ? t('ast.mbThink', { d: t(doingKey(chat)).toLowerCase() })
+        : !running && said && !engine.lastError ? t('ast.mbDone')
+        : !running ? (engine.lastError ? t('mb.err', { e: engine.lastError }) : engine.source === 'user' ? t('mb.notRun') : t('mb.finished'))
         : counting ? t('mb.startIn', { n: engine.countdown })
         : !p ? t('mb.starting')
         : runTitle(p, waitNow, Date.now())}
-      lines={[
+      lines={said ? [said] : [
         ...(p?.nodeId ? [progressNode(p, engine.foreign ? progressSteps(p) : steps)] : []),
         ...(p?.counter || p?.retry || (w && (w.kind === 'image' || w.kind === 'pixel'))
           ? [[p.counter && counterText(p.counter), p.retry && t('mb.retry', { a: p.retry, b: p.retries ?? 0 }), w && (w.kind === 'image' || w.kind === 'pixel') && t('mb.best', { n: w.best ?? 0 })].filter(Boolean).join('   ')] : []),
         t('mb.loop', { a: p?.loop ?? 0, b: p && p.loops > 0 ? p.loops : '∞', c: p?.clicks ?? 0, t: fmtElapsed(elapsed) }),
         ...(engine.preset ? [t('mb.preset', { p: engine.preset })] : [])]}
       canPause={running && !counting} onPause={() => (paused ? ResumeScript() : PauseScript())} onStop={stop}
-      onStep={paused && p?.break ? () => StepScript() : undefined} onHold={paused && p?.pausedBy === 'touch' && p.resumeAt ? () => HoldPause() : undefined} onClose={inWails ? Quit : undefined} ai={ai} capturing={capturing} idle={!running} />
+      onStep={paused && p?.break ? () => StepScript() : undefined} onHold={paused && p?.pausedBy === 'touch' && p.resumeAt ? () => HoldPause() : undefined} onClose={inWails ? Quit : undefined} ai={ai} capturing={capturing} idle={!running && !chat.busy} />
   );
 }
 

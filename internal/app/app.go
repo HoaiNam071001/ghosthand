@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"ghosthand/internal/api"
+	"ghosthand/internal/assistant"
 	"ghosthand/internal/device"
 	"ghosthand/internal/mcpclient"
 	"ghosthand/internal/mcpsrv"
@@ -61,6 +62,8 @@ type App struct {
 
 	selfTry selfChecking // lượt tự thử nhìn – tìm – bấm (selfcheckapi.go)
 
+	helper *assistant.Manager // trợ lý trong app (assistantapi.go)
+
 	aiLog *store.AILog // dòng thời gian của AI (ailogapi.go)
 
 	upd updateState // bản mới đã hỏi được + đang cập nhật (updateapi.go)
@@ -82,6 +85,7 @@ func NewApp(background bool) *App {
 	a.sess.OnEnd = a.onRunEnd
 	a.sess.OnActivity = a.onActivity
 	a.background = background
+	a.helper = a.newAssistant()
 	return a
 }
 
@@ -116,6 +120,7 @@ func (a *App) shutdown(ctx context.Context) {
 	time.AfterFunc(3*time.Second, func() { os.Exit(0) })
 	log.Print("thoát")
 	a.StopScript()
+	a.helper.Close(1500 * time.Millisecond) // app AI là nhóm tiến trình riêng, không tự chết theo app
 	if a.aiLog != nil {
 		a.aiLog.Flush()
 	}

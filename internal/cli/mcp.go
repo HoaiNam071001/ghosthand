@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
+	"ghosthand/internal/agentcli"
 	"ghosthand/internal/mcpsrv"
 )
 
@@ -70,6 +72,9 @@ func (c *Client) postMCP(msg []byte, client string) ([]byte, error) {
 	req.Header.Set("Content-Type", "application/json")
 	if client != "" {
 		req.Header.Set(mcpsrv.ClientHeader, client) // /mcp không giữ phiên – tên loại AI đi kèm mọi request (31b2)
+	}
+	if t := os.Getenv(agentcli.RunEnv); t != "" {
+		req.Header.Set(mcpsrv.RunHeader, t)
 	}
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	res, err := c.HTTP.Do(req)

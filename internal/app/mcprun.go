@@ -145,7 +145,7 @@ func (a *App) stopAIRun(m store.MCPSettings) {
 }
 
 // secretEntryOK – kịch bản đã lưu (không phải bản AI thử) vừa qua hộp hỏi / đã được cho phép: người dùng biết nó sẽ chạy nên
-// {{secret.x}} được gõ vào ô mật khẩu. Mức Tự chạy không hỏi ai nên không tính là đã đồng ý.
+// {{secret.x}} được gõ vào ô mật khẩu. Mức Tự chạy (và trợ lý Tự làm) không hỏi ai nên không tính là đã đồng ý.
 func secretEntryOK(sc model.Script, path string) bool {
 	return path != "" && !sc.IsTrial() && store.CurrentSettings().MCP.RunMode() == store.AIRunAsk
 }
@@ -168,11 +168,14 @@ func (b mcpBackend) Run(sc model.Script, path string, values map[string]any, opt
 	for _, id := range opt.Nodes {
 		ask.Nodes = append(ask.Nodes, refs[id])
 	}
-	if err := b.a.aiAllowed(ask); err != nil {
-		return "", err
+	unasked := b.a.assistantAuto(opt.Token)
+	if !unasked {
+		if err := b.a.aiAllowed(ask); err != nil {
+			return "", err
+		}
 	}
 	opt.MaxMinutes = store.CurrentSettings().MCP.Limit()
-	opt.SecretEntry = secretEntryOK(sc, path)
+	opt.SecretEntry = !unasked && secretEntryOK(sc, path)
 	opt.ApproveKey = approveKey(sc, path)
 	noteTrialUsed(sc, path)
 	id, err := b.a.sess.Start(sc, values, opt)

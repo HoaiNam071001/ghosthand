@@ -31,6 +31,8 @@ type Settings struct {
 	Storage  StorageSettings `json:"storage"`
 	Overlay  OverlaySettings `json:"overlay"`
 	AI       AISettings      `json:"ai"`
+	// Assistant – trợ lý trong app (bước 74, assistant.go). Riêng từng máy.
+	Assistant AssistantSettings `json:"assistant"`
 	// MCPServers – MCP server ngoài app nối tới (bước 55, mcpservers.go)
 	MCPServers []MCPServer `json:"mcpServers,omitempty"`
 	// Sync – đồng bộ cloud (bước 54): phạm vi, lịch, tên máy. Riêng từng máy (không mang đi).

@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"ghosthand/internal/agentcli"
 	"ghosthand/internal/api"
 	"ghosthand/internal/mcpsrv"
 	"ghosthand/internal/model"
@@ -145,4 +146,25 @@ func TestMCPSurvivesRestart(t *testing.T) {
 	}
 	inW.Close()
 	<-done
+}
+
+// Trợ lý trong app (74): mã lượt trong biến môi trường đi theo mọi request.
+func TestMCPProxyRunToken(t *testing.T) {
+	t.Setenv(agentcli.RunEnv, "ma-luot")
+	got := ""
+	srv := api.New(nil, api.NewHub())
+	srv.Handle("/mcp", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get(mcpsrv.RunHeader)
+		_, _ = io.WriteString(w, `{}`)
+	}))
+	l, err := srv.Listen(0, "tok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.Close() })
+	c := &Client{Info: func() (store.APIInfo, error) { return store.APIInfo{Port: l.Port, Token: "tok"}, nil }, HTTP: http.DefaultClient}
+	var out bytes.Buffer
+	if c.MCP(strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`), &out, io.Discard); got != "ma-luot" {
+		t.Errorf("header = %q, ra %s", got, out.String())
+	}
 }

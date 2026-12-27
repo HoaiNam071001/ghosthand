@@ -35,6 +35,8 @@ func (a *App) startHotkeys() {
 			case ev.Kind == hook.KeyDown && ev.Rawcode == f8:
 				if a.sess.Running() != "" {
 					a.sess.StopWith(session.StopByF8)
+				} else if a.helper.State().Busy { // trợ lý đang nghĩ giữa hai thao tác
+					a.helper.Stop()
 				} else {
 					runtime.EventsEmit(a.ctx, "hotkey:f8start")
 				}

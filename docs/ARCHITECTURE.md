@@ -149,6 +149,7 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 | MCP cho AI (bước 31, `mcpapi.go`) | `SetMCPSettings`, `MCPLog` (lệnh AI gần đây), `MCPTools`, `MCPSeenClients` |
 | Tự khám (bước 76, `doctorapi.go`) | `Doctor` (nút *Kiểm tra tất cả*; cùng danh sách ở `GET /doctor` cho `ghosthand doctor`, phần hỏng ở `check_permissions`) |
 | Tự thử nhìn, tìm, bấm (bước 76, `selfcheckapi.go`) | `SelfCheckReady`, `SelfCheckPressed` (màn thử báo lại); chạy bằng `POST /self-check` ← `ghosthand self-check` |
+| Trợ lý (bước 74, `assistantapi.go`) | `GetAssistantInfo`, `SetAssistantSettings`, `AskAssistant(text, fresh)`, `StopAssistant`, `AssistantState`, `AssistantSuggest(text)`, `RunSaved(path)`, `SaveAssistantScript(name)` |
 | Nhật ký app (bước 76, `logapi.go`) | `OpenLogFolder` (thư mục `logs/`); `ExportRunBundle(…, withLog)` kèm nhật ký vào gói lỗi |
 | Dòng thời gian của AI (bước 76, `ailogapi.go`) | `AILogDays`, `AILogEvents(day)`, `AILogImage(day, name)`, `ClearAILog` |
 | Nối app AI (bước 76, `mcphostapi.go`) | `MCPHosts` (app AI trên máy + trạng thái), `ConnectMCPHost(id, replace)`, `DisconnectMCPHost(id)`, `MCPClients` (cấu hình mẫu để dán tay) |
@@ -178,6 +179,7 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 | `ai:ask` / `ai:ask-timeout` | `AIAsk{id, script, path, steps, from?, stopAt?, nodes?, resume?}` / `id` | aiAsk.ts → AIRunDialog (AI muốn chạy – mức Hỏi) |
 | `run:state` | `session.Activity{doing: countdown \| acting \| waiting \| paused \| done \| failed \| stopped, runId, source, script, waitKind?, what?, leftS?, pausedBy?, resumeInS?}` – phát khi đổi loại (58 D1) | API SSE (frontend không nghe – thanh mini tính từ `engine:progress`, `flow/runState.ts`); `Manager.OnActivity` → viền `App.showBorder` |
 | `selfcheck:show` / `selfcheck:close` | `Target {label, done, x, y}` / chế độ cửa sổ cũ | selfCheckStore |
+| `assistant:event` | `assistant.State {busy, doing?, lines, steps, costUsd?, canTalk}` | assistantStore → AssistantPanel, MiniBar |
 | `schedule:changed` / `schedule:error` | – / `{path, error}` | scheduleStore |
 
 ## 6. Muốn làm X → sửa ở đâu
@@ -320,6 +322,8 @@ Dòng thời gian của AI (76 C6): `session/timeline.go` đổi kết quả nod
 `internal/applog` – nhật ký app (76 C8): `applog.go` (`Start` chuyển gói `log` chuẩn sang `logs/ghosthand.log` 2 MB × 3, vết sập ở `crash.log`), `redact.go` (che khoá, mật khẩu, thư mục nhà ở mọi dòng). Muốn ghi thêm thì `log.Printf`; không ghi tên kịch bản, chữ trên màn hình.
 
 `internal/selfcheck` – tự thử nhìn, tìm, bấm (76 C3): `Run` (bốn dòng kết quả, kịch bản mẫu, chỗ nút ngẫu nhiên); nối thiết bị + cửa sổ ở `app/selfcheckapi.go`, màn thử `screens/SelfCheckScreen.tsx`, lệnh `cli/selfcheck.go`.
+
+Trợ lý trong app (bước 74 đợt 0): câu gõ ở khung trợ lý → `app/assistantapi.go` → khớp nguyên câu thì `internal/instant` (kịch bản, tên tắt, lệnh có sẵn) chạy ngay với nguồn `quick`; còn lại → `internal/assistant` (`Manager` giữ một việc, `prompt.go` lời nhắc, `save.go` nháp → kịch bản) → `internal/agentcli` (`detect.go` dò app, `claude.go` / `codex.go` cờ lệnh + đọc JSON từng dòng, `tree_unix.go` / `tree_windows.go` giết cả cây tiến trình) → app đó gọi lại `ghosthand --mcp` kèm mã lượt (`agentcli.RunEnv` → `mcpsrv.RunHeader` → `session.Options.Token`), `App.assistantAuto` so mã để bỏ hộp hỏi khi chọn *Tự làm*. Cài đặt `store/assistant.go`. Giao diện: `assistantStore.ts`, `flow/assistant.ts`, `components/assistant/`, `settings/AssistantSettings.tsx`, màn mẫu `#demo-assistant`.
 
 `internal/doctor` – tự khám (76 C1): `doctor.go` (`Run`: mỗi mục trần 3 s, mục đụng màn hình chạy lần lượt), `screen.go` (quyền, chụp ra đen, đọc chữ mẫu `sample.png`, đọc cây), `system.go` (môi trường, cổng, app AI, bản mới, ổ đĩa), `os_windows.go` / `os_other.go`. Lệnh `ghosthand doctor` ở `internal/cli/doctor.go`.
 

@@ -97,7 +97,7 @@
     "blocks": [
       { "kind": "list", "items": [
         "**Thanh tiêu đề** (trên cùng): Lưu / Hoàn tác / Làm lại, tên kịch bản (chip *Chưa lưu* khi có thay đổi), Hướng dẫn (F1), Cài đặt (Ctrl+,). Kéo cả hàng để dời cửa sổ; kéo mép / góc cửa sổ để đổi kích thước.",
-        "**Ribbon** (dưới thanh tiêu đề, như Word): các tab **Soạn** (chép / dán, hoàn tác, gom nhóm, bật-tắt node, vùng màn hình), **Chèn node** (mọi loại node theo nhóm – bấm để thêm; ô *Tìm node…* = Ctrl+K), **Chạy** (chạy từ / riêng / từng node, xem trước, ghi thao tác, lịch sử, gói báo lỗi), **Xem** (kiểu thẻ Gọn / Đầy đủ, cách mở chi tiết node, thu phóng, xếp lại tự động, sáng / tối) và **Công cụ** (lấy toạ độ, thử trang, MCP, cài đặt). Ctrl+F1 hoặc bấm đúp tab để thu gọn ribbon. Nút số vòng (lặp, đếm ngược) và nút **Chạy** kèm menu ▾ luôn ở bên phải hàng tab.",
+        "**Ribbon** (dưới thanh tiêu đề, như Word): các tab **Soạn** (chép / dán, hoàn tác, gom nhóm, bật-tắt node, vùng màn hình), **Chèn node** (mọi loại node theo nhóm – bấm để thêm; ô *Tìm node…* = Ctrl+K), **Chạy** (chạy từ / riêng / từng node, xem trước, ghi thao tác, lịch sử, gói báo lỗi), **Xem** (kiểu thẻ Gọn / Đầy đủ, cách mở chi tiết node, thu phóng, xếp lại tự động, sáng / tối) và **Công cụ** (lấy toạ độ, thử trang, trợ lý, MCP, cài đặt). Ctrl+F1 hoặc bấm đúp tab để thu gọn ribbon. Nút số vòng (lặp, đếm ngược) và nút **Chạy** kèm menu ▾ luôn ở bên phải hàng tab.",
         "**Tệp** (nút đầu hàng tab): trang toàn cửa sổ gồm *Trang đầu* (kịch bản trống + mẫu, kịch bản của tôi, lịch sử gần đây), Mới / Mở / Lưu / Lưu thành, *Mẫu thử*, *Nhúng kịch bản*, Lịch sử chạy và **Cài đặt**. *Xuất gói .zip* – kịch bản kèm file CSV / xlsx của Lặp qua danh sách, ảnh của Clipboard / Hỏi AI để gửi máy khác (ảnh mẫu đã nằm sẵn trong kịch bản); *Nhập gói .zip* – kịch bản kèm file CSV / xlsx của Lặp qua danh sách, ảnh của Clipboard / Hỏi AI để gửi máy khác (ảnh mẫu đã nằm sẵn trong kịch bản); *Nhập gói .zip* – giải nén vào thư mục kịch bản, đổi đường dẫn file sang chỗ mới rồi mở.",
         "**Canvas** (giữa): các node và cạnh nối. Kéo node để xếp, kéo từ cổng ra của node này sang node khác để nối. Ctrl+K (macOS: Cmd+K) mở bảng **Thêm node** có ô tìm không dấu (tab Chèn node cũng có đủ nút).",
         "**Inspector** (phải): hiện khi bấm một node, **nổi** trên canvas; nút ghim đưa nó dính cạnh phải (canvas co lại), Esc / ✕ để ẩn, kéo mép trái đổi bề rộng. Trường của node đang chọn. Nút ⓘ cạnh tên node cho biết node làm gì; *Xem hướng dẫn* mở trang của node đó trong modal này.",
@@ -353,6 +353,19 @@
       { "kind": "p", "text": "**Ứng dụng**: *AI không được thao tác* – bấm, gõ, kéo, mở đều bị chặn, node báo `policy_denied`. *AI không được nhìn thấy* – cửa sổ bị tô đen trong ảnh, không đọc được chữ hay phần tử, tiêu đề hiện là “(ẩn)”; không nhìn thấy thì cũng không bấm được. *AI chỉ được dùng* – có ít nhất một app thì mọi app khác bị chặn. Nút **Ẩn app riêng tư** thêm sẵn trình quản lý mật khẩu và app nhắn tin có trên máy." },
       { "kind": "p", "text": "**Trang web**: ghi tên miền như `bank.vn`, gồm cả trang con. **Loại thao tác**: mỗi loại chọn *Cho*, *Hỏi* hoặc *Cấm*. Cấm luôn thắng Hỏi. Bật **Từng bước** để mọi loại chưa cấm đều thành *Hỏi*: AI xin phép trước mỗi cú bấm, mỗi đoạn gõ." },
       { "kind": "warn", "text": "Đây là lưới đỡ, không phải tường. Nút chỉ có hình, không có chữ thì app không nhận ra là nút Gửi hay Xoá; phím Enter đơn cũng không bị hỏi. Trang đang mở chỉ đọc được ở Chrome, Edge, Brave, Cốc Cốc. Thông báo hệ thống của app bị ẩn vẫn có thể lọt vào ảnh. Việc thật sự không muốn AI đụng tới thì để mức AI là *Chỉ soạn* hoặc *Hỏi trước khi chạy*." }
+    ]
+  },
+  {
+    "id": "settings-assistant",
+    "group": "Cài đặt",
+    "title": "Trợ lý",
+    "summary": "Giao việc bằng lời ngay trong app, lưu việc vừa làm thành kịch bản.",
+    "blocks": [
+      { "kind": "p", "text": "Bấm Ctrl+J (macOS: Cmd+J) hoặc **Công cụ → Trợ lý**, gõ việc cần làm. App mượn **Claude Code** hoặc **Codex** đã cài và đăng nhập trên máy, dùng tài khoản của bạn; mỗi việc tính vào hạn mức tài khoản đó. App không tự cài và không giữ mật khẩu hay khoá nào." },
+      { "kind": "p", "text": "**Hỏi từng bước** (mặc định): mỗi thao tác hiện hộp hỏi. **Tự làm**: giao xong là làm tới cùng, tối đa 15 phút. Việc phải hỏi trong *Giới hạn AI* thì vẫn hỏi. Dừng bằng nút Dừng, F8, hoặc Esc hai lần: dừng cả việc, không chỉ thao tác đang làm. Mức AI *Tắt* hoặc *Chỉ soạn* thì trợ lý không làm được; *Hướng dẫn* thì nó chỉ khoanh chỗ cho bạn bấm." },
+      { "kind": "p", "text": "**Lưu thành kịch bản**: làm xong, các bước đã chạy được lưu thành kịch bản và mở trong màn soạn. Chữ gõ vào có trong câu bạn giao (tên người, ngày…) thành ô nhập, lần sau đổi được. Lần sau chạy không cần AI; gõ câu gần giống thì khung trợ lý gợi ý kịch bản đó." },
+      { "kind": "p", "text": "**Lệnh tức thì**, không qua AI: gõ đúng tên một kịch bản đã lưu, một **tên tắt** đặt ở tab này (mở kịch bản, địa chỉ web hoặc app), hoặc *cuộn xuống, cuộn lên, tab kế, tab trước, đóng tab, tải lại, dừng*. Không phân biệt hoa thường, gõ không dấu cũng được. Phải khớp cả câu: “mở mail rồi gửi cho Lan” là việc của AI." },
+      { "kind": "warn", "text": "Khi trợ lý làm việc, chữ và ảnh màn hình được gửi tới hãng của app AI (Anthropic hoặc OpenAI). App hỏi bạn đồng ý một lần trước việc đầu tiên. App bạn chọn *AI không được nhìn thấy* ở Giới hạn AI thì được che." }
     ]
   },
   {

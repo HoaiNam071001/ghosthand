@@ -15,6 +15,8 @@ import SaveChangesDialog from '../components/SaveChangesDialog';
 import DangerConfirmDialog from '../components/DangerConfirmDialog';
 import PermConfirmDialog from '../components/PermConfirmDialog';
 import { watchPerms } from '../store/permStore';
+import AssistantPanel from '../components/assistant/AssistantPanel';
+import { toggleAssistant } from '../assistantStore';
 import AIRunDialog from '../components/AIRunDialog';
 import UserAskDialog from '../components/ask/UserAskDialog';
 import MCPAskDialog from '../components/MCPAskDialog';
@@ -67,13 +69,14 @@ export default function MainScreen() {
     return () => clearInterval(id);
   }, []);
 
-  // Cmd/Ctrl + S lưu, + Shift + S lưu thành, + O mở, + N kịch bản mới (cả khi đang gõ trong ô nhập).
+  // Cmd/Ctrl + S lưu, + Shift + S lưu thành, + O mở, + N kịch bản mới, + J trợ lý (cả khi đang gõ trong ô nhập).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(isMac ? e.metaKey : e.ctrlKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 's') save(e.shiftKey);
       else if (k === 'o' && !e.shiftKey) openScript();
+      else if (k === 'j' && !e.shiftKey) toggleAssistant();
       else if (k === 'n' && !e.shiftKey) newScript();
       else return;
       e.preventDefault();
@@ -116,6 +119,7 @@ export default function MainScreen() {
       <SaveChangesDialog />
       <DangerConfirmDialog />
       <PermConfirmDialog />
+      <AssistantPanel />
       <AIRunDialog />
       <UserAskDialog />
       <MCPAskDialog />

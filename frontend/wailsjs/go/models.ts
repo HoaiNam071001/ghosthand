@@ -1,5 +1,62 @@
+export namespace agentcli {
+	
+	export class Agent {
+	    id: string;
+	    name: string;
+	    path: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Agent(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.path = source["path"];
+	    }
+	}
+
+}
+
 export namespace app {
 	
+	export class AssistantInfo {
+	    agents: agentcli.Agent[];
+	    use: string;
+	    settings: store.AssistantSettings;
+	    level: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AssistantInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.agents = this.convertValues(source["agents"], agentcli.Agent);
+	        this.use = source["use"];
+	        this.settings = this.convertValues(source["settings"], store.AssistantSettings);
+	        this.level = source["level"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class DangerCheck {
 	    ops: script.DangerOp[];
 	    fingerprint: string;
@@ -271,6 +328,67 @@ export namespace app {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.items = this.convertValues(source["items"], store.Trial);
 	        this.days = source["days"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
+export namespace assistant {
+	
+	export class Line {
+	    kind: string;
+	    text: string;
+	    count?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Line(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.text = source["text"];
+	        this.count = source["count"];
+	    }
+	}
+	export class State {
+	    busy: boolean;
+	    doing?: string;
+	    lines: Line[];
+	    steps: number;
+	    costUsd?: number;
+	    canTalk: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new State(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.busy = source["busy"];
+	        this.doing = source["doing"];
+	        this.lines = this.convertValues(source["lines"], Line);
+	        this.steps = source["steps"];
+	        this.costUsd = source["costUsd"];
+	        this.canTalk = source["canTalk"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -799,6 +917,39 @@ export namespace engine {
 	        this.count = source["count"];
 	        this.value = source["value"];
 	        this.ms = source["ms"];
+	    }
+	}
+
+}
+
+export namespace instant {
+	
+	export class Alias {
+	    name: string;
+	    target: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Alias(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.target = source["target"];
+	    }
+	}
+	export class Script {
+	    name: string;
+	    path: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Script(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.path = source["path"];
 	    }
 	}
 
@@ -2859,6 +3010,44 @@ export namespace store {
 	        this.token = source["token"];
 	    }
 	}
+	export class AssistantSettings {
+	    agent?: string;
+	    path?: string;
+	    auto?: boolean;
+	    agreed?: string;
+	    aliases?: instant.Alias[];
+	
+	    static createFrom(source: any = {}) {
+	        return new AssistantSettings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.agent = source["agent"];
+	        this.path = source["path"];
+	        this.auto = source["auto"];
+	        this.agreed = source["agreed"];
+	        this.aliases = this.convertValues(source["aliases"], instant.Alias);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class CustomNode {
 	    id: string;
 	    name: string;
@@ -3127,6 +3316,7 @@ export namespace store {
 	    storage: StorageSettings;
 	    overlay: OverlaySettings;
 	    ai: AISettings;
+	    assistant: AssistantSettings;
 	    mcpServers?: MCPServer[];
 	    sync: SyncSettings;
 	    web: WebSettings;
@@ -3146,6 +3336,7 @@ export namespace store {
 	        this.storage = this.convertValues(source["storage"], StorageSettings);
 	        this.overlay = this.convertValues(source["overlay"], OverlaySettings);
 	        this.ai = this.convertValues(source["ai"], AISettings);
+	        this.assistant = this.convertValues(source["assistant"], AssistantSettings);
 	        this.mcpServers = this.convertValues(source["mcpServers"], MCPServer);
 	        this.sync = this.convertValues(source["sync"], SyncSettings);
 	        this.web = this.convertValues(source["web"], WebSettings);

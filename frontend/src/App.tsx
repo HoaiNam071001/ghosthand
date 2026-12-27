@@ -13,11 +13,12 @@ import DemoMcp from './screens/DemoMcp';
 import DemoData from './screens/DemoData';
 import DemoRunTree from './screens/DemoRunTree';
 import DemoPolicy from './screens/DemoPolicy';
+import DemoAssistant from './screens/DemoAssistant';
 import DemoSync from './screens/DemoSync';
 import SelfCheckScreen from './screens/SelfCheckScreen';
 import './selfCheckStore';
 
-// Chọn màn theo hash URL (#preview, #overlay, #minibar, #demo, #demo-overlay, #demo-minibar, #demo-flow, #demo-illus, #demo-guide, #demo-mcp, #demo-data, #demo-runtree, #demo-sync, #demo-policy). setWindowMode() (windowMode.ts) đổi
+// Chọn màn theo hash URL (#preview, #overlay, #minibar, #demo, #demo-overlay, #demo-minibar, #demo-flow, #demo-illus, #demo-guide, #demo-mcp, #demo-data, #demo-runtree, #demo-sync, #demo-policy, #demo-assistant). setWindowMode() (windowMode.ts) đổi
 // kích thước cửa sổ bên Go rồi đổi hash; trên trình duyệt đổi hash tay để xem từng màn.
 const screens: Record<string, ComponentType> = {
     main: MainScreen,
@@ -36,6 +37,7 @@ const screens: Record<string, ComponentType> = {
     'demo-data': DemoData, // dữ liệu giữa node: thẻ Gọn / Đầy đủ, kéo nối (bước 60)
     'demo-runtree': DemoRunTree, // Lịch sử chạy dạng cây (bước 60)
     'demo-policy': DemoPolicy, // Cài đặt → Giới hạn AI + thẻ duyệt (bước 70)
+    'demo-assistant': DemoAssistant, // khung trợ lý + Cài đặt → Trợ lý (bước 74)
     'demo-sync': DemoSync, // Cài đặt → Đồng bộ + hộp xung đột (bước 54)
 };
 

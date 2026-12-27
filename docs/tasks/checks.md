@@ -4,6 +4,17 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 74 đợt 0 – Trợ lý trong app (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
+- [ ] Ctrl / Cmd + J → khung Trợ lý hiện tên app AI đúng với máy; lần đầu hỏi đồng ý gửi màn hình, đồng ý một lần là thôi
+- [ ] Giao "mở Ghi chú, tạo ghi chú mới, gõ xin chào" ở *Hỏi từng bước* → mỗi thao tác hỏi một lần; đổi sang *Tự làm* → không hỏi, thanh mini nói đang làm gì
+- [ ] Giữa lúc trợ lý đang nghĩ và giữa lúc đang bấm: thử nút Dừng, F8, Esc hai lần → dừng cả việc; Activity Monitor không còn tiến trình `claude` / `codex` do app mở
+- [ ] Xong việc → *Lưu thành kịch bản* → mở trong màn soạn, "xin chào" thành ô nhập; tắt mạng chạy lại vẫn được; gõ câu gần giống thì khung gợi ý kịch bản đó
+- [ ] Nói tiếp ("đóng nó lại") → trợ lý nhớ việc trước; *Việc mới* → quên
+- [ ] Gõ đúng tên kịch bản đã lưu, *cuộn xuống*, một tên tắt vừa đặt → chạy ngay, không gọi AI
+- [ ] Việc có nút Gửi / Xoá ở *Tự làm* → vẫn hiện thẻ xin phép
+- [ ] Chưa đăng nhập Claude / Codex → báo cách đăng nhập
+- [ ] Thử 5 việc thật (mở trang + tải file, điền form, đổi cài đặt hệ thống, soạn tin không gửi, một việc không làm được) → ghi xong / không, mất bao lâu
+
 ## 76 C3 – Tự thử nhìn, tìm, bấm (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Terminal: `/Applications/Ghosthand.app/Contents/MacOS/ghosthand self-check` → cửa sổ có một nút, chuột tự tới bấm, bốn dòng ✓; cửa sổ và chuột về chỗ cũ
 - [ ] Tắt quyền Trợ năng rồi chạy lại → báo đúng dòng *Bấm trúng nút* và cách sửa

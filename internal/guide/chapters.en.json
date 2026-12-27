@@ -278,7 +278,7 @@
         "kind": "list",
         "items": [
           "**Title bar** (top): Save / Undo / Redo, script name (an *Unsaved* chip when there are changes), Guide (F1), Settings (Ctrl+,). Drag the whole row to move the window; drag edges / corners to resize.",
-          "**Ribbon** (below the title bar, like Word): the **Compose** tab (copy / paste, undo, group, enable-disable nodes, screen region), **Insert node** (every node type by group – click to add; the *Search node…* box = Ctrl+K), **Run** (run from / only / node by node, preview, record actions, history, bug report bundle), **View** (Compact / Full card style, how node details open, zoom, auto re-layout, light / dark) and **Tools** (pick coordinates, test page, MCP, settings). Ctrl+F1 or double-click a tab to collapse the ribbon. The loop-count button (repeat, countdown) and the **Run** button with its ▾ menu always stay at the right of the tab row.",
+          "**Ribbon** (below the title bar, like Word): the **Compose** tab (copy / paste, undo, group, enable-disable nodes, screen region), **Insert node** (every node type by group – click to add; the *Search node…* box = Ctrl+K), **Run** (run from / only / node by node, preview, record actions, history, bug report bundle), **View** (Compact / Full card style, how node details open, zoom, auto re-layout, light / dark) and **Tools** (pick coordinates, test page, assistant, MCP, settings). Ctrl+F1 or double-click a tab to collapse the ribbon. The loop-count button (repeat, countdown) and the **Run** button with its ▾ menu always stay at the right of the tab row.",
           "**File** (the first button in the tab row): a full-window page with *Home* (blank script + samples, my scripts, recent history), New / Open / Save / Save as, *Samples*, *Embed script*, Run history and **Settings**. *Export .zip bundle* – the script plus the CSV / xlsx files of Loop over list and the images of Clipboard / Ask AI, to send to another machine (template images already live inside the script); *Import .zip bundle* – extracts into the script folder, changes file paths to the new place, then opens it.",
           "**Canvas** (middle): the nodes and edges. Drag a node to arrange it, drag from one node's output port to another node to connect. Ctrl+K (macOS: Cmd+K) opens the **Add node** palette with accent-insensitive search (the Insert node tab has every button too).",
           "**Inspector** (right): appears when you click a node, **floating** over the canvas; the pin button docks it to the right edge (the canvas shrinks), Esc / ✕ hides it, drag the left edge to resize. It shows the fields of the selected node. The ⓘ button next to the node name explains what the node does; *View guide* opens that node's page in this modal.",
@@ -841,6 +841,19 @@
         "kind": "warn",
         "text": "This is a safety net, not a wall. A button that is only an icon cannot be recognised as Send or Delete, and a plain Enter key is not asked about. The open page can only be read in Chrome, Edge, Brave and Cốc Cốc. System notifications from a hidden app can still appear in images. If the AI must never touch something, set the AI level to *Edit only* or *Ask before running*."
       }
+    ]
+  },
+  {
+    "id": "settings-assistant",
+    "group": "Settings",
+    "title": "Assistant",
+    "summary": "Give tasks in words inside the app, and save what was done as a script.",
+    "blocks": [
+      { "kind": "p", "text": "Press Ctrl+J (macOS: Cmd+J) or **Tools → Assistant** and type what you want done. The app uses the **Claude Code** or **Codex** already installed and signed in on this computer, under your account; each task counts towards that account's limits. Ghosthand does not install them and keeps no password or key." },
+      { "kind": "p", "text": "**Ask each step** (default): every action shows a prompt. **Work on its own**: once given a task it works to the end, up to 15 minutes. Actions that must be asked about in *AI limits* still ask. Stop with the Stop button, F8, or Esc twice: this stops the whole task, not just the current action. With the AI level *Off* or *Edit only* the assistant cannot work; with *Guide* it only points out where you should click." },
+      { "kind": "p", "text": "**Save as script**: when it is done, the steps that worked are saved as a script and opened in the editor. Typed text that also appears in your request (a name, a date…) becomes an input you can change next time. Running it later needs no AI; type something similar and the assistant suggests that script." },
+      { "kind": "p", "text": "**Instant commands**, without AI: type the exact name of a saved script, a **shortcut** set in this tab (opens a script, a web address or an app), or *scroll down, scroll up, next tab, previous tab, close tab, reload, stop*. Upper and lower case do not matter. The whole sentence must match: “open mail then write to Lan” goes to the AI." },
+      { "kind": "warn", "text": "While the assistant works, screen text and screenshots are sent to the AI app's vendor (Anthropic or OpenAI). The app asks for your consent once, before the first task. Apps you set to *AI may not see* in AI limits are masked." }
     ]
   },
   {

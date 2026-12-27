@@ -5,7 +5,7 @@ import type { RunSummary } from '../../runStore';
 
 export type LibraryRun = { id?: string; script: string; when: string; result: string; ok: boolean; muted?: boolean; active?: boolean };
 
-const SOURCE: Record<string, MsgKey | 'AI'> = { user: 'runs.src.user', schedule: 'runs.src.schedule', cli: 'runs.src.cli', ai: 'AI' };
+const SOURCE: Record<string, MsgKey | 'AI'> = { user: 'runs.src.user', schedule: 'runs.src.schedule', cli: 'runs.src.cli', quick: 'runs.src.quick', ai: 'AI' };
 const sourceText = (s: string) => { const k = SOURCE[s]; return k === 'AI' ? 'AI' : k ? tr(k) : s; };
 const two = (n: number) => String(n).padStart(2, '0');
 

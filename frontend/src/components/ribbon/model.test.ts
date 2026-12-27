@@ -44,6 +44,7 @@ describe('ribbon model', () => {
   it('ô tìm node lọc nút theo tên / từ khoá không dấu', () => {
     const g = buildRibbon('insert', ctx({ insertQuery: 'keo tha' }));
     expect(g.flatMap((x) => x.items.map((i) => i.label))).toEqual(['Kéo thả']);
+    expect(buildRibbon('insert', ctx({ insertQuery: 'tha  keo' })).flatMap((x) => x.items.map((i) => i.label))).toEqual(['Kéo thả']); // từng từ, không cần đúng thứ tự
     expect(buildRibbon('insert', ctx({ insertQuery: 'zzz' }))).toEqual([]);
   });
 

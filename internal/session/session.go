@@ -28,6 +28,7 @@ const (
 	SourceSchedule = "schedule"
 	SourceCLI      = "cli"
 	SourceAPI      = "api"
+	SourceQuick    = "quick" // lệnh tức thì gõ ở ô trợ lý (74)
 	SourceAI       = "ai"
 )
 
@@ -88,6 +89,8 @@ type Options struct {
 	SecretEntry bool `json:"-"`
 	// lượt AI, kịch bản đã lưu: dấu vân tay nội dung – “Luôn cho ở kịch bản này” trên thẻ duyệt nhớ theo nó (70)
 	ApproveKey string `json:"-"`
+	// lượt do trợ lý trong app gọi (74): mã lượt trợ lý, app so để khỏi hỏi lại từng bước khi người dùng chọn Tự làm
+	Token string `json:"-"`
 }
 
 // Status – trạng thái một phiên (GET /status, event "run:ended").
