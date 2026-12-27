@@ -4,6 +4,10 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 71 C6 – Ảnh vừa đủ cho AI (2026-12-27) · [71](phase3/71-ket-qua-co-bang-chung.md)
+- [ ] Nhờ AI soạn từng bước trong một app cửa sổ vừa (Ghi chú) → ảnh sau mỗi bước chỉ có cửa sổ đó, chữ rõ hơn; bấm nút mở hộp thoại → ảnh cả màn hình
+- [ ] Nhân lượt này đếm số ảnh giống hệt nhau AI nhận được (quyết định C5)
+
 ## 74 đợt 0 – Trợ lý trong app (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
 - [ ] Ctrl / Cmd + J → khung Trợ lý hiện tên app AI đúng với máy; lần đầu hỏi đồng ý gửi màn hình, đồng ý một lần là thôi
 - [ ] Giao "mở Ghi chú, tạo ghi chú mới, gõ xin chào" ở *Hỏi từng bước* → mỗi thao tác hỏi một lần; đổi sang *Tự làm* → không hỏi, thanh mini nói đang làm gì

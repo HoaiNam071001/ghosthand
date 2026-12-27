@@ -29,7 +29,7 @@
     - **Không** áp trong `run_script`: vòng lặp bấm *Tiếp* 100 lần là chủ ý của kịch bản. Ở đó chỉ đếm và thêm `hint` khi node trong vòng lặp có ≥ 5 lần `none` liền.
   - [ ] C5. **Không gửi lại ảnh y hệt:** `screenshot`, `run_step`, `wait_run`: nhớ dHash 64 bit + `vision.Thumb` của ảnh cuối **đã gửi cho phiên client đó** (theo `clientName` + vùng chụp). Không đổi (≤ 0,2 %) → trả chữ `{"image":"unchanged","since":"14:03:22"}` thay vì ảnh. AI cần ảnh thật thì gọi `screenshot` lần nữa: lần xin thứ hai liên tiếp luôn gửi (AI có thể đã mất ảnh cũ khi rút gọn hội thoại). Không cần tham số mới, không tốn ngân sách chữ.
     - Đo trước / sau trên một lượt soạn 10 node: số ảnh, tổng byte. Ghi vào đây; tiết kiệm < 20 % thì bỏ mục này.
-  - [ ] C6. **Ảnh vừa đủ:** `run_step` hiện gửi PNG **cả màn hình chính** dù thao tác ở màn phụ. Đổi sang cửa sổ đích (69) khi biết nó, cả màn hình có con trỏ khi không biết; kèm `area` để quy đổi toạ độ. JPEG q80 khi PNG > 700 KB (thử chữ nhỏ còn đọc được trước khi chốt mức nén).
+  - [x] C6. **Ảnh vừa đủ:** `run_step` hiện gửi PNG **cả màn hình chính** dù thao tác ở màn phụ. Đổi sang cửa sổ đích (69) khi biết nó, cả màn hình có con trỏ khi không biết; kèm `area` để quy đổi toạ độ. JPEG q80 khi PNG > 700 KB (thử chữ nhỏ còn đọc được trước khi chốt mức nén).
   - [x] C7. **Test:** màn hình giả: nút đổi màu khi rê chuột rồi đứng yên sau khi bấm → `none`; cửa sổ mới sau 300 ms → `seen by window`, chờ không quá 350 ms; video chạy góc màn → `unsure`; 3 `none` → `no_progress`, xem ảnh xong gọi lại được; vòng `run_script` 100 lần bấm không bị chặn; ảnh y hệt bị bỏ lần đầu, lần xin thứ hai có ảnh.
   - **Đã làm khác với bản kế hoạch trên** (2026-12-27):
     - Đo trên máy thật: chụp vùng nhỏ cũng mất ~100 ms như cả màn (135 ms), đọc danh sách cửa sổ ~75 ms. Nên mỗi lần nhìn chỉ chụp cả màn một lần rồi cắt vùng ra so, song song với đọc cửa sổ.
@@ -38,7 +38,8 @@
     - Bỏ `sent`: `error.detail.typed` đã có số ký tự khi bị ngắt giữa chừng.
     - `repeat_blocked` chỉ tính các lần **không** thấy tác dụng (bấm nút + bốn lần là bình thường); xem lại màn hình thì đếm lại.
     - Node web chỉ báo `seen` khi trang chuyển / mở tab mới; không thì không kết luận.
-  - C6 làm một phần: ảnh của `run_step` lấy đúng màn hình có chỗ vừa thao tác + ghi vùng chụp. C5 và nén JPEG cần đo trên một lượt soạn thật với AI rồi mới quyết.
+  - **C6 xong** (`mcpsrv/stepshot.go`): ảnh sau `run_step` chỉ còn cửa sổ vừa thao tác (thêm lề 24 px), ghi rõ vùng và cách xin cả màn. Vẫn gửi cả màn hình khi có cửa sổ mới hiện ra, chỗ bấm nằm ngoài cửa sổ trước, cửa sổ quá nhỏ hoặc chiếm > 75 % màn. **Không nén JPEG**: ảnh đã thu về ≤ 1280 px, 7 ảnh thật đo được đều ≤ 331 KB (ngưỡng plan là 700 KB), nén không bớt token mà làm mờ chữ nhỏ.
+  - **C5 chưa làm, mới có ít số đo** (2026-12-27): nhật ký các phiên soạn cũ của dự án chỉ có 7 ảnh, 0 cặp giống hệt, 2 cặp gần giống (≤ 0,2 %). Ngưỡng 0,2 % của plan nguy hiểm: một ô tick đổi trạng thái còn nhỏ hơn thế, báo *không đổi* là sai. Chỉ nên bỏ ảnh giống hệt, mà loại này đo được 0. Cần một lượt soạn ~10 node thật; vẫn < 20 % thì bỏ hẳn mục này.
   - Chuẩn bị cho MCP: `effect` mô tả một dòng trong `topic=debug`, đổi chỗ câu `screenUnchanged` cũ. Mã `no_progress`, `repeat_blocked` tự giải thích trong lời lỗi, không cần thêm vào primer.
   - Kiểm tra tay: nhờ AI bấm vào chỗ trống 4 lần → bị chặn lần 4 kèm lý do; bấm nút mở hộp thoại → `seen`; soạn 5 node trong app đứng yên → số ảnh giảm; đang mở YouTube → không báo `seen` bừa.
   - Xong khi: C1–C4 + C7 xong; C5–C6 theo số đo.

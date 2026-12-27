@@ -105,11 +105,11 @@ func (s *Server) stepOnce(ctx context.Context, name string, in runStepIn) (res *
 	var shot []byte
 	where := ""
 	if done > 0 {
-		var area model.Rect
-		shot, area = s.stepShot(tr.Results)
+		area, what := s.shotArea(tr.Results)
+		shot = s.stepShot(area)
 		d.steps, d.lastRun = raws[:first+done], id
 		d.shots = append(append(d.shots, make([][]byte, done-1)...), shot)
-		where = fmt.Sprintf(" Ảnh dưới: vùng x %d, y %d, rộng %d, cao %d (toạ độ chuột).", area.X, area.Y, area.W, area.H)
+		where = fmt.Sprintf(" Ảnh dưới: %s – vùng x %d, y %d, rộng %d, cao %d (toạ độ chuột).", what, area.X, area.Y, area.W, area.H)
 	}
 	note := oneNote(name, steps[0], done, len(d.steps))
 	if in.Step == nil {
@@ -148,31 +148,4 @@ func oneNote(name string, step model.Step, done, total int) string {
 		return fmt.Sprintf("Node %s lỗi – KHÔNG vào nháp (nháp %q còn %d node). Sửa step rồi gọi lại run_step.", step.Ref, name, total)
 	}
 	return fmt.Sprintf("Node %s thành công, đã vào nháp %q (%d node). Tiếp: run_step node kế, hoặc draft save.", step.Ref, name, total)
-}
-
-// stepShot – ảnh màn hình có chỗ node vừa thao tác (không rõ thì màn chính) + vùng đã chụp; nil nếu không chụp được.
-func (s *Server) stepShot(res []model.StepResult) ([]byte, model.Rect) {
-	r, err := s.area(areaIn{})
-	if len(res) > 0 {
-		out := res[len(res)-1].Output
-		x, okX := out["x"].(int)
-		y, okY := out["y"].(int)
-		for _, d := range s.back.Displays() {
-			if okX && okY && x >= d.X && x < d.X+d.W && y >= d.Y && y < d.Y+d.H {
-				r, err = d.Rect, nil
-			}
-		}
-	}
-	if err != nil {
-		return nil, r
-	}
-	img, _, err := s.back.Capture(r)
-	if err != nil {
-		return nil, r
-	}
-	s.back.NoteCapture()
-	if c, _ := pngContent(img); c != nil {
-		return c.Data, r
-	}
-	return nil, r
 }
