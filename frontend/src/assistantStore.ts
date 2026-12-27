@@ -1,6 +1,6 @@
 // Trợ lý trong app (bước 74): khung đang mở hay không, cuộc trò chuyện (event "assistant:event" từ Go), thông tin app AI.
 import { useSyncExternalStore } from 'react';
-import { AskAssistant, AssistantState as LoadState, GetAssistantInfo, RunSaved, SaveAssistantScript, SetAssistantSettings, StopAssistant } from '../wailsjs/go/app/App';
+import { AskAssistant, AssistantState as LoadState, GetAssistantInfo, RememberForAssistant, RunSaved, SaveAssistantScript, SetAssistantSettings, StopAssistant } from '../wailsjs/go/app/App';
 import { store } from '../wailsjs/go/models';
 import type { app } from '../wailsjs/go/models';
 import { EventsOn } from '../wailsjs/runtime/runtime';
@@ -59,5 +59,9 @@ export const stopAssistant = () => void StopAssistant();
 export const saveAssistant = () => attempt(async () => set({ saved: await SaveAssistantScript('') }));
 export const agreeAssistant = (agent: string) => attempt(async () => {
   await SetAssistantSettings(store.AssistantSettings.createFrom({ ...state.info?.settings, agreed: agent }));
+  await refreshAssistant();
+});
+export const rememberNote = (text: string) => attempt(async () => {
+  await RememberForAssistant(text);
   await refreshAssistant();
 });

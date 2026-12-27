@@ -108,6 +108,8 @@ export function FlowGuide():Promise<model.FlowGuideDoc>;
 
 export function FocusWindow(arg1:number):Promise<void>;
 
+export function ForgetForAssistant(arg1:string):Promise<Array<string>>;
+
 export function ForgetRecent(arg1:string):Promise<Array<string>>;
 
 export function GetAssistantInfo():Promise<app.AssistantInfo>;
@@ -213,6 +215,8 @@ export function PrivateApps():Promise<Array<policy.App>>;
 export function RecentScripts():Promise<Array<string>>;
 
 export function RefreshMCPServer(arg1:string):Promise<app.MCPServerView>;
+
+export function RememberForAssistant(arg1:string):Promise<Array<string>>;
 
 export function RemoveSchedule(arg1:string):Promise<void>;
 
@@ -329,6 +333,8 @@ export function TestMCPTool(arg1:string,arg2:string,arg3:string):Promise<Record<
 export function TestNode(arg1:model.Script,arg2:string):Promise<engine.NodeTest>;
 
 export function TrialScripts():Promise<app.TrialList>;
+
+export function TryAssistantAI():Promise<string>;
 
 export function ValidateScript(arg1:model.Script,arg2:Record<string, any>):Promise<void>;
 

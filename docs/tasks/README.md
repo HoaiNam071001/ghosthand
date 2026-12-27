@@ -6,9 +6,9 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** không có; mọi việc làm được mà không cần thử trên máy thật đã xong.
-- **Xong code, chờ kiểm tra tay:** 76, 74 đợt 0, 73, 72, 71 (C5 chờ số đo), 70, 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** người dùng thử theo [checks.md](checks.md) (ưu tiên 74 đợt 0, 67–72) → 71 C5 theo số đo → chọn 74 A–C / 75 / 76 C7 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Đang làm:** 75 giọng nói, rồi 76 C7 quay màn hình.
+- **Xong code, chờ kiểm tra tay:** 76 (trừ C7), 74, 73, 72, 71 (C5 chờ số đo), 70, 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
+- **Tiếp theo:** người dùng thử theo [checks.md](checks.md) (ưu tiên 74, 67–72) → 71 C5 theo số đo → 75, 76 C7 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
 - **Cập nhật lần cuối:** 2026-12-27 (76, 73, 72, 71, 70, 69, 68, 67, 66).
 
 ## Tính năng của hệ thống
@@ -115,7 +115,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Chính sách AI + thẻ duyệt | App / trang cấm, app AI không được nhìn, nút Gửi / Thanh toán / Xoá phải duyệt | [70](phase3/70-chinh-sach-ai.md) |
 | 🧪 | Kết quả có bằng chứng | Thao tác có làm màn hình đổi không, chặn lặp vô ích, không gửi lại ảnh y hệt | [71](phase3/71-ket-qua-co-bang-chung.md) |
 | 🧪 | AI chạy cụm thao tác | `run_step` nhận nhiều node, ghim cửa sổ, gọi lại không chạy hai lần | [72](phase3/72-ai-chay-cum-thao-tac.md) |
-| 🟡 | Trợ lý trong app | Ra lệnh bằng lời ngay trong Ghosthand (mượn Claude Code / Codex đã cài), xong lưu thành kịch bản; lệnh tức thì không cần AI. Chưa làm: tự gọi nhà cung cấp, trần chi phí, model trên máy | [74](phase3/74-tro-ly-trong-app.md) |
+| 🧪 | Trợ lý trong app | Ra lệnh bằng lời ngay trong Ghosthand: mượn Claude Code / Codex, hoặc gọi thẳng Anthropic / OpenAI / Gemini / model trên máy với trần tiền; xong lưu thành kịch bản; lệnh tức thì không cần AI | [74](phase3/74-tro-ly-trong-app.md) |
 | ⬜ | Giọng nói | Giữ phím để nói, nói "dừng" để dừng | [75](phase3/75-giong-noi.md) |
 | 🧪 | Nối / gỡ app AI một nút | Claude Code, Cursor, Codex, Gemini… giữ nguyên phần còn lại của file cấu hình | [76](phase3/76-van-hanh.md) |
 
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**75 / 86 bước xong code** · 🧪 **[442 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**75 / 86 bước xong code** · 🧪 **[447 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -197,7 +197,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 8 / 8 | [5 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 7 / 7 | [7 việc](checks.md) |
 | 🟡 đang làm | [76. Vận hành](phase3/76-van-hanh.md) | 10 / 11 | [23 việc](checks.md) |
-| 🟡 đang làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 4 / 13 | [9 việc](checks.md) |
+| 🟡 đang làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 13 / 13 | [14 việc](checks.md) |
 | ⬜ chưa làm | [75. Giọng nói](phase3/75-giong-noi.md) | 0 / 9 |  |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [43. Node chuyên sâu](phase3/43-node-chuyen-sau.md) | 43 / 43 | [22 việc](checks.md) |

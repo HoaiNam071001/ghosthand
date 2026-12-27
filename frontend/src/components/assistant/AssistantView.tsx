@@ -1,20 +1,22 @@
 // Khung trợ lý (bước 74) – chỉ hiển thị: lời đã nói, việc đang làm, gợi ý kịch bản có sẵn, ô giao việc. AssistantPanel nối Go, màn
 // #demo-assistant đưa dữ liệu giả.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n';
-import { AGENT_NAME, AssistantState, doingKey, Row, rows, VENDOR } from '../../flow/assistant';
+import { AssistantState, doingKey, Row, rows, spentText } from '../../flow/assistant';
 import { Play, Stop } from '../icons';
 
 export type Suggestion = { name: string; path: string };
 export type AssistantViewProps = {
   chat: AssistantState;
-  agent: string; // claude | codex; '' = chưa thấy app AI nào
+  agent: string; // tên hiện ra; '' = chưa có AI nào dùng được
+  vendor: string; // hãng nhận nội dung màn hình
+  direct: boolean; // gọi thẳng nhà cung cấp bằng key của người dùng, không mượn app AI
   agreed: boolean;
   auto: boolean; // không hỏi từng bước
   text: string; onText: (t: string) => void;
   suggestions: Suggestion[]; onRun: (s: Suggestion) => void;
   error: string; saved: string;
-  onSend: () => void; onStop: () => void; onNew: () => void; onSave: () => void; onAgree: () => void; onSettings: () => void; onClose: () => void;
+  onSend: () => void; onStop: () => void; onNew: () => void; onSave: () => void; onRemember: (text: string) => Promise<boolean>; onAgree: () => void; onSettings: () => void; onClose: () => void;
 };
 
 const btn = 'h-8 flex-none rounded-control border border-line bg-surface px-3 hover:bg-hover';
@@ -28,8 +30,8 @@ export default function AssistantView(p: AssistantViewProps) {
       className="flex max-h-[70vh] w-[560px] max-w-full flex-col overflow-hidden rounded-panel border border-line bg-surface text-[13px] text-ink shadow-[0_16px_48px_rgb(0_0_0/.22)]">
       <header className="flex items-center gap-2 border-b border-line bg-chrome px-3.5 py-2">
         <span className="font-semibold">{t('ast.title')}</span>
-        {p.agent && <span className="text-xs text-muted">{t('ast.via', { a: AGENT_NAME[p.agent] ?? p.agent })}</span>}
-        <button onClick={p.onSettings} className="ml-auto text-xs text-muted underline hover:text-ink">{t(p.auto ? 'ast.modeAuto' : 'ast.modeAsk')}</button>
+        {p.agent && <span className="min-w-0 truncate text-xs text-muted">{t('ast.via', { a: p.agent })}</span>}
+        <button onClick={p.onSettings} className="ml-auto flex-none text-xs text-muted underline hover:text-ink">{t(p.auto ? 'ast.modeAuto' : 'ast.modeAsk')}</button>
         {chat.lines.length > 0 && !chat.busy && <button onClick={p.onNew} className="h-7 rounded-control border border-line bg-surface px-2 text-xs hover:bg-hover">{t('ast.new')}</button>}
         <button onClick={p.onClose} aria-label={t('ast.close')} className="grid h-7 w-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink">✕</button>
       </header>
@@ -40,8 +42,9 @@ export default function AssistantView(p: AssistantViewProps) {
           {!p.saved && <button onClick={p.onSave} className={btn}>{t('ast.save')}</button>}
         </div>
       )}
+      {chat.lines.length > 0 && !chat.busy && p.agent && <After spent={spentText(chat)} onRemember={p.onRemember} />}
       {!p.agent && <Notice text={t('ast.noAgent')} action={t('ast.openSettings')} onAction={p.onSettings} />}
-      {p.agent && !p.agreed && <Notice text={t('ast.consent', { a: AGENT_NAME[p.agent] ?? p.agent, v: VENDOR[p.agent] ?? p.agent })} action={t('ast.agree')} onAction={p.onAgree} primary />}
+      {p.agent && !p.agreed && <Notice text={p.direct ? t('ast.consentApi', { v: p.vendor }) : t('ast.consent', { a: p.agent, v: p.vendor })} action={t('ast.agree')} onAction={p.onAgree} primary />}
       {p.suggestions.length > 0 && !chat.busy && (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3.5 py-2">
           <span className="text-xs text-muted">{t('ast.have')}</span>
@@ -82,6 +85,32 @@ function ChatRow({ row, live }: { row: Row; live: boolean }) {
     case 'run': return <p className="text-xs text-muted">{t('ast.ran', { s: row.text })}</p>;
     default: return <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{row.text}</p>;
   }
+}
+
+// After – dưới cuộc trò chuyện vừa xong: đã dùng bao nhiêu, và chỗ người dùng tự ghi điều cần nhớ cho lần sau.
+function After({ spent, onRemember }: { spent: string; onRemember: AssistantViewProps['onRemember'] }) {
+  const t = useT();
+  const [note, setNote] = useState<string | null>(null);
+  const [kept, setKept] = useState(false);
+  const keep = () => { if (note?.trim()) void onRemember(note).then((ok) => { if (ok) { setNote(null); setKept(true); } }); };
+  return (
+    <div className="flex min-h-10 items-center gap-2 border-t border-line px-3.5 py-1.5 text-xs text-muted">
+      {note === null ? (
+        <>
+          <span className="min-w-0 flex-1 font-mono">{spent}</span>
+          {kept && <span>{t('ast.kept')}</span>}
+          <button onClick={() => { setNote(''); setKept(false); }} className="flex-none underline hover:text-ink">{t('ast.remember')}</button>
+        </>
+      ) : (
+        <>
+          <input autoFocus value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder={t('ast.rememberPh')} aria-label={t('ast.remember')}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) keep(); if (e.key === 'Escape') { e.stopPropagation(); setNote(null); } }}
+            className="h-8 min-w-0 flex-1 rounded-control border border-line bg-field px-2 text-[13px] text-ink outline-none focus:ring-focus" />
+          <button onClick={keep} disabled={!note.trim()} className={`${btn} text-[13px] text-ink disabled:opacity-40`}>{t('ast.keep')}</button>
+        </>
+      )}
+    </div>
+  );
 }
 
 function Notice({ text, action, onAction, primary }: { text: string; action: string; onAction: () => void; primary?: boolean }) {

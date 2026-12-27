@@ -8,21 +8,23 @@ const BUSY: AssistantState = { busy: true, doing: 'run_step', steps: 2, canTalk:
   { kind: 'user', text: 'mở trang báo cáo tháng này rồi tải file về' }, { kind: 'do', text: 'describe_screen', count: 2 }, { kind: 'do', text: 'run_step', count: 1 },
   { kind: 'say', text: 'Trang đã mở, mình đang tìm nút tải.' }, { kind: 'do', text: 'run_step', count: 1 },
 ] };
-const DONE: AssistantState = { busy: false, steps: 5, canTalk: true, lines: [...BUSY.lines, { kind: 'say', text: 'Đã tải file bao-cao-12.xlsx vào thư mục Tải về. Mình chưa mở file để kiểm nội dung.' }] };
+const DONE: AssistantState = { busy: false, steps: 5, tokens: 48_200, costUsd: 0.063, canTalk: true, lines: [...BUSY.lines, { kind: 'say', text: 'Đã tải file bao-cao-12.xlsx vào thư mục Tải về. Mình chưa mở file để kiểm nội dung.' }] };
 const FAILED: AssistantState = { busy: false, steps: 0, canTalk: false, lines: [{ kind: 'user', text: 'gửi báo cáo cho Lan' }, { kind: 'error', text: 'app AI chưa đăng nhập – mở Terminal, chạy lệnh đó và đăng nhập một lần rồi thử lại' }] };
 const no = () => {};
 
 function Demo(p: Partial<AssistantViewProps>) {
   const [text, setText] = useState(p.text ?? '');
-  return <AssistantView chat={NO_CHAT} agent="claude" agreed auto={false} suggestions={[]} error="" saved="" onRun={no} onSend={no} onStop={no} onNew={no} onSave={no} onAgree={no} onSettings={no} onClose={no} {...p} text={text} onText={setText} />;
+  return <AssistantView chat={NO_CHAT} agent="Claude Code" vendor="Anthropic" direct={false} agreed auto={false} suggestions={[]} error="" saved="" onRun={no} onSend={no} onStop={no} onNew={no} onSave={no} onRemember={async () => true} onAgree={no} onSettings={no} onClose={no} {...p} text={text} onText={setText} />;
 }
 
 export default function DemoAssistant() {
-  const [form, setForm] = useState<AssistantForm>({ agreed: 'claude', aliases: [{ name: 'mở mail', target: 'https://mail.example.com' }] });
+  const [form, setForm] = useState<AssistantForm>({ agent: 'api', agreed: 'api:Anthropic', price: { in: 4, cached: 0.2, out: 20 }, taskUsd: 0.5, aliases: [{ name: 'mở mail', target: 'https://mail.example.com' }] });
+  const [notes, setNotes] = useState(['Lan = lan@example.com trong Outlook']);
   return (
     <div className="grid min-h-screen grid-cols-1 items-start gap-6 bg-bg p-6 text-[13px] text-ink lg:grid-cols-2">
       <div className="flex flex-col gap-4">
         <Demo agreed={false} />
+        <Demo agent="Google · gemini-3.8-flash" vendor="Google" direct agreed={false} />
         <Demo text="báo cáo doanh thu tuần" suggestions={[{ name: 'Báo cáo doanh thu tuần', path: '/k/bao-cao.json' }]} />
         <Demo chat={BUSY} />
       </div>
@@ -30,7 +32,8 @@ export default function DemoAssistant() {
         <Demo chat={DONE} auto />
         <Demo chat={FAILED} agent="" error="trợ lý đang làm việc trước – bấm Dừng nếu muốn giao việc khác" />
         <section className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-4">
-          <AssistantSettingsView agents={[{ id: 'claude', path: '/opt/homebrew/bin/claude' }]} level="ask" form={form} saved={false} onChange={(p) => setForm({ ...form, ...p })} onSave={no} />
+          <AssistantSettingsView agents={[{ id: 'claude', path: '/opt/homebrew/bin/claude' }]} use="claude" api={{ name: 'Anthropic', model: 'claude-opus-5-6', local: false }} today={{ in: 210_000, out: 9_400, usd: 0.41 }}
+            level="ask" form={form} saved={false} onChange={(p) => setForm({ ...form, ...p })} onSave={no} onTry={async () => 'claude-opus-5-6'} notes={notes} onForget={(n) => setNotes(notes.filter((x) => x !== n))} />
         </section>
       </div>
     </div>

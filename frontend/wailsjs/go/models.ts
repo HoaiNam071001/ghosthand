@@ -21,11 +21,33 @@ export namespace agentcli {
 
 export namespace app {
 	
+	export class AssistantAPI {
+	    name: string;
+	    model: string;
+	    local: boolean;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AssistantAPI(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.model = source["model"];
+	        this.local = source["local"];
+	        this.error = source["error"];
+	    }
+	}
 	export class AssistantInfo {
 	    agents: agentcli.Agent[];
 	    use: string;
 	    settings: store.AssistantSettings;
 	    level: string;
+	    api: AssistantAPI;
+	    agree: string;
+	    notes: string[];
+	    today: store.AIUsage;
 	
 	    static createFrom(source: any = {}) {
 	        return new AssistantInfo(source);
@@ -37,6 +59,10 @@ export namespace app {
 	        this.use = source["use"];
 	        this.settings = this.convertValues(source["settings"], store.AssistantSettings);
 	        this.level = source["level"];
+	        this.api = this.convertValues(source["api"], AssistantAPI);
+	        this.agree = source["agree"];
+	        this.notes = source["notes"];
+	        this.today = this.convertValues(source["today"], store.AIUsage);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -375,6 +401,7 @@ export namespace assistant {
 	    lines: Line[];
 	    steps: number;
 	    costUsd?: number;
+	    tokens?: number;
 	    canTalk: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -388,6 +415,7 @@ export namespace assistant {
 	        this.lines = this.convertValues(source["lines"], Line);
 	        this.steps = source["steps"];
 	        this.costUsd = source["costUsd"];
+	        this.tokens = source["tokens"];
 	        this.canTalk = source["canTalk"];
 	    }
 	
@@ -2976,6 +3004,22 @@ export namespace session {
 
 export namespace store {
 	
+	export class AIPrice {
+	    in?: number;
+	    cached?: number;
+	    out?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new AIPrice(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.in = source["in"];
+	        this.cached = source["cached"];
+	        this.out = source["out"];
+	    }
+	}
 	export class AISettings {
 	    kind?: string;
 	    baseUrl?: string;
@@ -2992,6 +3036,24 @@ export namespace store {
 	        this.baseUrl = source["baseUrl"];
 	        this.model = source["model"];
 	        this.key = source["key"];
+	    }
+	}
+	export class AIUsage {
+	    in: number;
+	    cachedIn: number;
+	    out: number;
+	    usd: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new AIUsage(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.in = source["in"];
+	        this.cachedIn = source["cachedIn"];
+	        this.out = source["out"];
+	        this.usd = source["usd"];
 	    }
 	}
 	export class APISettings {
@@ -3016,6 +3078,11 @@ export namespace store {
 	    auto?: boolean;
 	    agreed?: string;
 	    aliases?: instant.Alias[];
+	    model?: string;
+	    lookModel?: string;
+	    price: AIPrice;
+	    taskUsd?: number;
+	    dayUsd?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new AssistantSettings(source);
@@ -3028,6 +3095,11 @@ export namespace store {
 	        this.auto = source["auto"];
 	        this.agreed = source["agreed"];
 	        this.aliases = this.convertValues(source["aliases"], instant.Alias);
+	        this.model = source["model"];
+	        this.lookModel = source["lookModel"];
+	        this.price = this.convertValues(source["price"], AIPrice);
+	        this.taskUsd = source["taskUsd"];
+	        this.dayUsd = source["dayUsd"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

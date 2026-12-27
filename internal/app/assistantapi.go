@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"ghosthand/internal/agentcli"
 	"ghosthand/internal/assistant"
@@ -29,6 +30,10 @@ type AssistantInfo struct {
 	Use      string                  `json:"use"`    // id app sẽ dùng; "" = chưa có
 	Settings store.AssistantSettings `json:"settings"`
 	Level    string                  `json:"level"` // mức AI chung: off | edit | guide | ask | auto
+	API      AssistantAPI            `json:"api"`
+	Agree    string                  `json:"agree"` // mã cần có trong settings.agreed trước khi giao việc; "" = không gửi gì ra khỏi máy
+	Notes    []string                `json:"notes"`
+	Today    store.AIUsage           `json:"today"`
 }
 
 func (a *App) newAssistant() *assistant.Manager {
@@ -49,7 +54,8 @@ func (a *App) newAssistant() *assistant.Manager {
 				a.mcp.DropDraft(mcpsrv.AssistantDraft)
 			}
 		},
-		On: func(s assistant.State) { a.emit("assistant:event", s) },
+		Notes: noteLines,
+		On:    func(s assistant.State) { a.emit("assistant:event", s) },
 	}
 }
 
@@ -67,10 +73,9 @@ func aiLevel(m store.MCPSettings) string {
 // GetAssistantInfo – app AI tìm thấy, cài đặt trợ lý, mức AI.
 func (a *App) GetAssistantInfo() AssistantInfo {
 	s := store.CurrentSettings()
-	info := AssistantInfo{Agents: agentcli.Find(agentcli.System()), Settings: s.Assistant, Level: aiLevel(s.MCP)}
-	if g, err := pickAgent(s.Assistant); err == nil {
-		info.Use = g.ID
-	}
+	info := AssistantInfo{Agents: agentcli.Find(agentcli.System()), Settings: s.Assistant, Level: aiLevel(s.MCP), API: assistantAPI(s),
+		Notes: store.AssistantNotes(), Today: store.AIUsageOn(time.Now())}
+	info.Use, info.Agree = assistantBrain(s)
 	return info
 }
 
@@ -115,12 +120,16 @@ func (a *App) AskAssistant(text string, fresh bool) error {
 	case store.AIRunEdit:
 		return errors.New("mức AI đang là Chỉ soạn nên trợ lý không thao tác được – đổi ở Cài đặt → AI")
 	}
+	use, agree := assistantBrain(s)
+	if agree != "" && s.Assistant.Agreed != agree {
+		return errors.New("cần đồng ý gửi nội dung màn hình tới AI trước")
+	}
+	if use == store.AgentAPI {
+		return a.askDirect(s, text, fresh)
+	}
 	g, err := pickAgent(s.Assistant)
 	if err != nil {
 		return err
-	}
-	if s.Assistant.Agreed != g.ID {
-		return errors.New("cần đồng ý gửi nội dung màn hình cho " + g.Name + " trước")
 	}
 	dir, err := assistantWorkDir()
 	if err != nil {

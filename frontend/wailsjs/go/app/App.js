@@ -174,6 +174,10 @@ export function FocusWindow(arg1) {
   return window['go']['app']['App']['FocusWindow'](arg1);
 }
 
+export function ForgetForAssistant(arg1) {
+  return window['go']['app']['App']['ForgetForAssistant'](arg1);
+}
+
 export function ForgetRecent(arg1) {
   return window['go']['app']['App']['ForgetRecent'](arg1);
 }
@@ -384,6 +388,10 @@ export function RecentScripts() {
 
 export function RefreshMCPServer(arg1) {
   return window['go']['app']['App']['RefreshMCPServer'](arg1);
+}
+
+export function RememberForAssistant(arg1) {
+  return window['go']['app']['App']['RememberForAssistant'](arg1);
 }
 
 export function RemoveSchedule(arg1) {
@@ -616,6 +624,10 @@ export function TestNode(arg1, arg2) {
 
 export function TrialScripts() {
   return window['go']['app']['App']['TrialScripts']();
+}
+
+export function TryAssistantAI() {
+  return window['go']['app']['App']['TryAssistantAI']();
 }
 
 export function ValidateScript(arg1, arg2) {

@@ -8,8 +8,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 )
+
+var errNetwork = errors.New("không gọi được AI")
 
 // post gửi JSON, trả thân phản hồi. Lỗi mạng không kèm URL đầy đủ; mã ≠ 2xx → *Error kèm đoạn lời nhà cung cấp.
 func post(ctx context.Context, hc *http.Client, url string, header map[string]string, body any) ([]byte, error) {
@@ -35,15 +39,19 @@ func post(ctx context.Context, hc *http.Client, url string, header map[string]st
 		if errors.As(err, &ue) && ue.Unwrap() != nil {
 			err = ue.Unwrap() // url.Error kèm URL đầy đủ – chỉ lấy lý do
 		}
-		return nil, fmt.Errorf("không gọi được AI: %w", err)
+		return nil, fmt.Errorf("%w: %w", errNetwork, err)
 	}
 	defer resp.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, readMax))
 	if err != nil {
-		return nil, fmt.Errorf("đứt kết nối khi đọc phản hồi AI: %w", err)
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, fmt.Errorf("%w: đứt giữa chừng: %w", errNetwork, err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, &Error{Status: resp.StatusCode, Msg: fmt.Sprintf("AI trả HTTP %s – %s", resp.Status, errorText(data))}
+		secs, _ := strconv.Atoi(resp.Header.Get("Retry-After"))
+		return nil, &Error{Status: resp.StatusCode, RetryAfter: time.Duration(secs) * time.Second, Msg: fmt.Sprintf("AI trả HTTP %s – %s", resp.Status, errorText(data))}
 	}
 	return data, nil
 }

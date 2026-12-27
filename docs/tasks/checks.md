@@ -4,6 +4,13 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 74 đợt A–C – Trợ lý gọi thẳng AI (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
+- [ ] Cài đặt → AI → Trợ lý → *Bộ não: Gọi thẳng nhà cung cấp AI* → *Lưu và thử kết nối* với key thật (Anthropic, OpenAI, Gemini – cái bạn có) → báo dùng được; key sai → nói rõ lý do
+- [ ] Giao "mở Ghi chú, tạo ghi chú mới, gõ xin chào" → làm xong, hiện token và tiền; so tiền với trang thanh toán của hãng
+- [ ] Đặt trần mỗi việc 0,01 USD → dừng giữa chừng với lời báo hết tiền
+- [ ] Ollama / LM Studio: đặt địa chỉ máy mình ở tab Hỏi AI → không hỏi đồng ý; model không gọi được tool thì *thử kết nối* báo ngay
+- [ ] *Nhớ điều này cho lần sau* "Lan = …" → việc sau dùng đúng; gõ thử một mật khẩu → bị từ chối; xoá ở Cài đặt
+
 ## Đồng bộ không tự bật hộp Keychain (2026-12-27) · [54](phase3/54-dong-bo-cloud.md)
 - [ ] Cài bản mới, để AI làm một bước khi app chưa mở → không có hộp *wants to access key* nào hiện ra; tự mở cửa sổ Ghosthand → lúc đó mới hỏi, bấm *Always Allow* → đồng bộ lại chạy
 

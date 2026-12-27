@@ -63,6 +63,7 @@ type App struct {
 	selfTry selfChecking // lượt tự thử nhìn – tìm – bấm (selfcheckapi.go)
 
 	helper *assistant.Manager // trợ lý trong app (assistantapi.go)
+	talks  assistant.Talks
 
 	aiLog *store.AILog // dòng thời gian của AI (ailogapi.go)
 

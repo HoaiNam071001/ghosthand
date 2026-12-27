@@ -1,7 +1,8 @@
 // Khung trợ lý trên màn soạn (Ctrl / Cmd + J) – nối AssistantView với Go.
 import { useEffect, useState } from 'react';
 import { AssistantSuggest } from '../../../wailsjs/go/app/App';
-import { agreeAssistant, askAssistant, openAssistant, runSuggested, saveAssistant, stopAssistant, useAssistant } from '../../assistantStore';
+import { agreeAssistant, askAssistant, openAssistant, rememberNote, runSuggested, saveAssistant, stopAssistant, useAssistant } from '../../assistantStore';
+import { AGENT_API, brainName, VENDOR } from '../../flow/assistant';
 import { openSettings } from '../../settingsNav';
 import { inWails } from '../../windowMode';
 import AssistantView, { Suggestion } from './AssistantView';
@@ -21,10 +22,11 @@ function Panel() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-10 z-40 flex justify-center px-4">
       <div className="pointer-events-auto max-w-full">
-        <AssistantView chat={fresh ? { ...chat, lines: [], steps: 0, canTalk: false } : chat} agent={agent} agreed={!!agent && info?.settings.agreed === agent}
+        <AssistantView chat={fresh ? { ...chat, lines: [], steps: 0, canTalk: false } : chat} agent={brainName(agent, info?.api)} vendor={agent === AGENT_API ? info?.api.name ?? '' : VENDOR[agent] ?? agent} direct={agent === AGENT_API}
+          agreed={!!agent && (!info?.agree || info.settings.agreed === info.agree)}
           auto={info?.level === 'auto' || !!info?.settings.auto} text={text} onText={setText} suggestions={suggestions} error={error} saved={saved}
           onRun={(s) => void runSuggested(s.path).then(clear)} onSend={() => void askAssistant(text, fresh).then(clear)} onStop={stopAssistant} onNew={() => setFresh(true)}
-          onSave={() => void saveAssistant()} onAgree={() => void agreeAssistant(agent)} onSettings={() => openSettings('assistant')} onClose={() => openAssistant(false)} />
+          onSave={() => void saveAssistant()} onRemember={rememberNote} onAgree={() => void agreeAssistant(info?.agree ?? '')} onSettings={() => openSettings('assistant')} onClose={() => openAssistant(false)} />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ package mcpsrv
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"slices"
 	"sort"
@@ -99,19 +100,41 @@ func (s *Server) noteClient(name string) {
 // clientName – tên loại AI của request: header (proxy) → ?client= đã được Handler đưa vào header.
 func clientName(req mcp.Request) string {
 	if ex := req.GetExtra(); ex != nil {
-		return ex.Header.Get(ClientHeader)
+		if c := ex.Header.Get(ClientHeader); c != "" {
+			return c
+		}
+	}
+	if ss, ok := req.GetSession().(*mcp.ServerSession); ok && ss != nil { // nối trong tiến trình (InProcess): phiên nhớ tên
+		if p := ss.InitializeParams(); p != nil && p.ClientInfo != nil {
+			return p.ClientInfo.Name
+		}
 	}
 	return ""
+}
+
+// AssistantClient – tên trợ lý trong app ở nhật ký lệnh AI và bảng chọn tool.
+const AssistantClient = "tro-ly"
+
+// InProcess nối thẳng vào server trong cùng tiến trình cho trợ lý tự gọi nhà cung cấp AI (bước 74 C2), mang mã lượt token như header
+// RunHeader: cùng tool, cùng mọi chốt như AI nối từ ngoài. Đóng phiên trả về để ngắt.
+func (s *Server) InProcess(ctx context.Context, token string) (*mcp.ClientSession, error) {
+	if !s.back.Enabled() {
+		return nil, errors.New("AI đang Tắt – bật ở Cài đặt → AI")
+	}
+	ct, st := mcp.NewInMemoryTransports()
+	if _, err := s.mcp.Connect(context.WithValue(ctx, runTokenKey{}, token), st, nil); err != nil {
+		return nil, err
+	}
+	return mcp.NewClient(&mcp.Implementation{Name: AssistantClient}, nil).Connect(ctx, ct, nil)
 }
 
 // middleware: ghi nhận client, lọc tools/list, từ chối tools/call tool bị tắt.
 func (s *Server) accessMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
-		client, token := clientName(req), ""
-		if ex := req.GetExtra(); ex != nil {
-			if token = ex.Header.Get(RunHeader); token != "" {
-				ctx = context.WithValue(ctx, runTokenKey{}, token)
-			}
+		client, token := clientName(req), runToken(ctx)
+		if ex := req.GetExtra(); ex != nil && ex.Header.Get(RunHeader) != "" {
+			token = ex.Header.Get(RunHeader)
+			ctx = context.WithValue(ctx, runTokenKey{}, token)
 		}
 		switch p := req.GetParams().(type) {
 		case *mcp.InitializeParams:

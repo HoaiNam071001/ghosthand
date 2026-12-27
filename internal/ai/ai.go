@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Loại nhà cung cấp (Config.Kind).
@@ -22,12 +23,12 @@ var Kinds = []string{"", KindOpenAI, KindAnthropic, KindGemini}
 // Mặc định khi node để trống.
 const (
 	DefaultOpenAIURL    = "https://api.openai.com/v1"
-	DefaultOpenAIModel  = "gpt-4o-mini"
+	DefaultOpenAIModel  = "gpt-6-luna"
 	DefaultAnthropicURL = "https://api.anthropic.com"
 	DefaultAnthropicMdl = "claude-sonnet-5-5"
 	DefaultGeminiURL    = "https://generativelanguage.googleapis.com"
-	DefaultGeminiModel  = "gemini-2.0-flash"
-	maxTokens           = 1024
+	DefaultGeminiModel  = "gemini-3.8-flash"
+	maxTokens           = 8192 // gồm cả phần model nghĩ thầm (model mới luôn nghĩ): 1024 có lúc hết trước khi ra chữ nào
 	readMax             = 4 << 20
 )
 
@@ -53,8 +54,9 @@ type Provider interface {
 
 // Error – lỗi do nhà cung cấp trả (Status ≠ 0) hoặc cấu hình sai (Status = 0).
 type Error struct {
-	Status int
-	Msg    string
+	Status     int
+	Msg        string
+	RetryAfter time.Duration // hãng bảo chờ bao lâu (429)
 }
 
 func (e *Error) Error() string { return e.Msg }

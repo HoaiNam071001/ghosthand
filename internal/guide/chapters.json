@@ -361,11 +361,12 @@
     "title": "Trợ lý",
     "summary": "Giao việc bằng lời ngay trong app, lưu việc vừa làm thành kịch bản.",
     "blocks": [
-      { "kind": "p", "text": "Bấm Ctrl+J (macOS: Cmd+J) hoặc **Công cụ → Trợ lý**, gõ việc cần làm. App mượn **Claude Code** hoặc **Codex** đã cài và đăng nhập trên máy, dùng tài khoản của bạn; mỗi việc tính vào hạn mức tài khoản đó. App không tự cài và không giữ mật khẩu hay khoá nào." },
+      { "kind": "p", "text": "Bấm Ctrl+J (macOS: Cmd+J) hoặc **Công cụ → Trợ lý**, gõ việc cần làm. App mượn **Claude Code** hoặc **Codex** đã cài và đăng nhập trên máy, dùng tài khoản của bạn; mỗi việc tính vào hạn mức tài khoản đó. Không có hai app này thì trợ lý **gọi thẳng nhà cung cấp AI** bằng key bạn đặt ở *Cài đặt → Hỏi AI* (chọn tay ở mục *Bộ não*), kể cả model chạy trên máy như Ollama." },
       { "kind": "p", "text": "**Hỏi từng bước** (mặc định): mỗi thao tác hiện hộp hỏi. **Tự làm**: giao xong là làm tới cùng, tối đa 15 phút. Việc phải hỏi trong *Giới hạn AI* thì vẫn hỏi. Dừng bằng nút Dừng, F8, hoặc Esc hai lần: dừng cả việc, không chỉ thao tác đang làm. Mức AI *Tắt* hoặc *Chỉ soạn* thì trợ lý không làm được; *Hướng dẫn* thì nó chỉ khoanh chỗ cho bạn bấm." },
       { "kind": "p", "text": "**Lưu thành kịch bản**: làm xong, các bước đã chạy được lưu thành kịch bản và mở trong màn soạn. Chữ gõ vào có trong câu bạn giao (tên người, ngày…) thành ô nhập, lần sau đổi được. Lần sau chạy không cần AI; gõ câu gần giống thì khung trợ lý gợi ý kịch bản đó." },
+      { "kind": "p", "text": "**Khi gọi thẳng**: điền giá 1 triệu token của model rồi đặt trần tiền mỗi việc / mỗi ngày; chạm trần thì trợ lý dừng trước lần gọi kế. *Model nhìn* là model rẻ để tìm nút trong ảnh khi cách khác không ra. Bấm *Lưu và thử kết nối* để biết model có dùng tool được không. **Nhớ**: xong việc, bấm *Nhớ điều này cho lần sau* để ghi một câu (tối đa 30 điều, 200 chữ mỗi điều); xem và xoá ở tab này. Trợ lý không tự ghi, và app từ chối câu giống mật khẩu hay khoá." },
       { "kind": "p", "text": "**Lệnh tức thì**, không qua AI: gõ đúng tên một kịch bản đã lưu, một **tên tắt** đặt ở tab này (mở kịch bản, địa chỉ web hoặc app), hoặc *cuộn xuống, cuộn lên, tab kế, tab trước, đóng tab, tải lại, dừng*. Không phân biệt hoa thường, gõ không dấu cũng được. Phải khớp cả câu: “mở mail rồi gửi cho Lan” là việc của AI." },
-      { "kind": "warn", "text": "Khi trợ lý làm việc, chữ và ảnh màn hình được gửi tới hãng của app AI (Anthropic hoặc OpenAI). App hỏi bạn đồng ý một lần trước việc đầu tiên. App bạn chọn *AI không được nhìn thấy* ở Giới hạn AI thì được che." }
+      { "kind": "warn", "text": "Khi trợ lý làm việc, chữ và ảnh màn hình được gửi tới hãng của app AI (Anthropic hoặc OpenAI), hoặc tới nhà cung cấp bạn chọn khi gọi thẳng. App hỏi bạn đồng ý một lần cho mỗi hãng. Model chạy trên chính máy bạn thì không gửi đi đâu. App bạn chọn *AI không được nhìn thấy* ở Giới hạn AI thì được che." }
     ]
   },
   {

@@ -31,7 +31,8 @@ var (
 
 // Job – một lần gọi.
 type Job struct {
-	Prompt  string
+	Prompt  string // đã ghép lời dặn cho app AI dòng lệnh
+	Text    string // đúng câu người dùng gõ
 	Resume  string // mã phiên lần trước để nói tiếp; "" = việc mới
 	MCP     string // file chạy Ghosthand
 	Token   string // mã lượt (RunEnv)
@@ -42,6 +43,9 @@ type Job struct {
 type Event struct {
 	Tool string // tên tool Ghosthand vừa gọi
 	Text string // câu app AI vừa nói
+	// Vòng tự gọi (assistant/loop.go) báo sau mỗi lần hỏi model: token và tiền của riêng lần đó.
+	Tokens  int
+	CostUSD float64
 }
 
 // Reply – kết thúc bình thường.

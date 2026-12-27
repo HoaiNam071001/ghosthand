@@ -1,18 +1,20 @@
 // Cài đặt – AI → Trợ lý (bước 74): app AI dùng làm bộ não, hỏi từng bước hay tự làm, tên tắt cho lệnh tức thì. AssistantSettingsView
 // chỉ hiển thị (dùng chung với #demo-assistant).
 import { useEffect, useState } from 'react';
-import { GetAssistantInfo, SetAssistantSettings } from '../../../wailsjs/go/app/App';
+import { ForgetForAssistant, GetAssistantInfo, SetAssistantSettings, TryAssistantAI } from '../../../wailsjs/go/app/App';
 import { app, store } from '../../../wailsjs/go/models';
 import { refreshAssistant } from '../../assistantStore';
 import { errorText } from '../../engineStore';
-import { AGENT_NAME, VENDOR } from '../../flow/assistant';
+import { AGENT_API, AGENT_NAME, agreedName, AssistantApi } from '../../flow/assistant';
 import { useT } from '../../i18n';
 import Segmented from '../Segmented';
 import Select from '../Select';
 import { selectBox } from '../stepform/shared';
+import AssistantDirect, { DirectForm } from './AssistantDirect';
+import AssistantNotes from './AssistantNotes';
 
 type Alias = { name: string; target: string };
-export type AssistantForm = { agent?: string; path?: string; auto?: boolean; agreed?: string; aliases?: Alias[] };
+export type AssistantForm = { agent?: string; path?: string; auto?: boolean; agreed?: string; aliases?: Alias[] } & DirectForm;
 const input = 'rounded-control border border-line bg-field px-2 py-1.5 text-ink outline-none focus:ring-focus';
 
 export default function AssistantSettings({ onError }: { onError: (msg: string) => void }) {
@@ -24,16 +26,22 @@ export default function AssistantSettings({ onError }: { onError: (msg: string) 
   const save = () => SetAssistantSettings(store.AssistantSettings.createFrom(form)).then(load)
     .then(() => { setSaved(true); onError(''); void refreshAssistant(); }).catch((e) => onError(errorText(e)));
   if (!info) return null;
-  return <AssistantSettingsView agents={info.agents} level={info.level} form={form} saved={saved} onChange={(p) => { setForm({ ...form, ...p }); setSaved(false); }} onSave={save} />;
+  return (
+    <AssistantSettingsView agents={info.agents} use={info.use} api={info.api} today={info.today} level={info.level} form={form} saved={saved} onChange={(p) => { setForm({ ...form, ...p }); setSaved(false); }} onSave={save}
+      onTry={() => SetAssistantSettings(store.AssistantSettings.createFrom(form)).then(load).then(TryAssistantAI)}
+      notes={info.notes ?? []} onForget={(n) => void ForgetForAssistant(n).then((notes) => setInfo(app.AssistantInfo.createFrom({ ...info, notes }))).catch((e) => onError(errorText(e)))} />
+  );
 }
 
-export function AssistantSettingsView({ agents, level, form, saved, onChange, onSave }: {
-  agents: { id: string; path: string }[]; level: string; form: AssistantForm; saved: boolean; onChange: (p: Partial<AssistantForm>) => void; onSave: () => void;
+export function AssistantSettingsView({ agents, use, api, today, level, form, saved, onChange, onSave, onTry, notes, onForget }: {
+  agents: { id: string; path: string }[]; use: string; api: AssistantApi; today: { in: number; out: number; usd: number }; level: string; form: AssistantForm; saved: boolean;
+  onChange: (p: Partial<AssistantForm>) => void; onSave: () => void; onTry: () => Promise<string>; notes: string[]; onForget: (note: string) => void;
 }) {
   const t = useT();
   const found = (id: string) => agents.find((a) => a.id === id)?.path;
   const name = (id: string) => `${AGENT_NAME[id]}${found(id) ? '' : ` ${t('ast.set.missing')}`}`;
-  const auto = agents[0] ? t('ast.set.autoFound', { a: AGENT_NAME[agents[0].id] }) : t('ast.set.autoNone');
+  const direct = form.agent === AGENT_API || (!form.agent && use === AGENT_API);
+  const auto = !agents[0] && use === AGENT_API ? t('ast.set.autoApi') : agents[0] ? t('ast.set.autoFound', { a: AGENT_NAME[agents[0].id] }) : t('ast.set.autoNone');
   const levelNote = level === 'off' || level === 'edit' ? 'ast.set.levelOff' : level === 'guide' ? 'ast.set.levelGuide' : level === 'auto' ? 'ast.set.levelAuto' : null;
   return (
     <>
@@ -41,11 +49,12 @@ export function AssistantSettingsView({ agents, level, form, saved, onChange, on
       <span className="text-xs text-muted">{t('ast.set.desc')}</span>
       <label className="flex flex-col gap-1">{t('ast.set.agent')}
         <Select value={form.agent ?? ''} className={selectBox} aria-label={t('ast.set.agent')} onChange={(agent) => onChange({ agent })}
-          options={[{ value: '', label: auto }, ...Object.keys(AGENT_NAME).map((id) => ({ value: id, label: name(id) }))]} />
+          options={[{ value: '', label: auto }, ...Object.keys(AGENT_NAME).map((id) => ({ value: id, label: name(id) })), { value: AGENT_API, label: t('ast.set.api') }]} />
       </label>
-      <label className="flex flex-col gap-1">{t('ast.set.path')} <span className="text-xs text-muted">{t('ast.set.pathHint')}</span>
+      {direct && <AssistantDirect form={form} api={api} today={today} onChange={onChange} onTry={onTry} />}
+      {!direct && <label className="flex flex-col gap-1">{t('ast.set.path')} <span className="text-xs text-muted">{t('ast.set.pathHint')}</span>
         <input value={form.path ?? ''} onChange={(e) => onChange({ path: e.target.value })} placeholder={found(form.agent || agents[0]?.id || '') ?? ''} spellCheck={false} className={`${input} font-mono`} />
-      </label>
+      </label>}
       <div className="flex flex-col gap-1.5">{t('ast.set.mode')}
         <Segmented value={form.auto ? 'auto' : 'ask'} label={t('ast.set.mode')} onChange={(v) => onChange({ auto: v === 'auto' })}
           options={[{ id: 'ask', label: t('ast.modeAsk') }, { id: 'auto', label: t('ast.modeAuto') }]} />
@@ -53,9 +62,10 @@ export function AssistantSettingsView({ agents, level, form, saved, onChange, on
         {levelNote && <span className="text-xs text-warn">{t(levelNote)}</span>}
       </div>
       <div className="flex flex-col gap-1 text-xs text-muted">
-        <span>{t('ast.set.privacy')}</span>
-        {form.agreed && <span>{t('ast.set.agreed', { a: AGENT_NAME[form.agreed] ?? form.agreed, v: VENDOR[form.agreed] ?? '' })} <button className="underline hover:text-ink" onClick={() => onChange({ agreed: '' })}>{t('ast.set.revoke')}</button></span>}
+        {!direct && <span>{t('ast.set.privacy')}</span>}
+        {form.agreed && <span>{t('ast.set.agreed', { a: agreedName(form.agreed) })} <button className="underline hover:text-ink" onClick={() => onChange({ agreed: '' })}>{t('ast.set.revoke')}</button></span>}
       </div>
+      <AssistantNotes notes={notes} onForget={onForget} />
       <Aliases list={form.aliases ?? []} onChange={(aliases) => onChange({ aliases })} />
       <div className="flex items-center gap-2">
         <button onClick={onSave} className="btn-primary rounded-control px-3 py-1.5 text-on-accent">{t('askai.save')}</button>

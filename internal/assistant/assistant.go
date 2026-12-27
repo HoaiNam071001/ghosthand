@@ -19,6 +19,7 @@ const (
 
 var (
 	ErrBusy    = errors.New("trợ lý đang làm việc trước – bấm Dừng nếu muốn giao việc khác")
+	errNoTools = errors.New("model trả lời được nhưng không gọi tool nên không làm trợ lý được – chọn model khác")
 	errStopped = errors.New("đã dừng")
 	errTimeout = errors.New("quá 15 phút mà chưa xong nên đã dừng – chia nhỏ việc rồi giao lại")
 )
@@ -45,6 +46,7 @@ type State struct {
 	Lines   []Line  `json:"lines"`
 	Steps   int     `json:"steps"`             // số bước chạy được, lưu thành kịch bản được
 	CostUSD float64 `json:"costUsd,omitempty"` // cộng dồn từ lúc giao việc, app AI có báo mới có
+	Tokens  int     `json:"tokens,omitempty"`  // chỉ có khi gọi thẳng nhà cung cấp
 	CanTalk bool    `json:"canTalk"`           // còn phiên để nói tiếp
 }
 
@@ -56,6 +58,7 @@ type Manager struct {
 	MCP   string     // file chạy Ghosthand
 	Steps func() int // số bước trong nháp; < 0 = đang chạy dở, chưa đếm được
 	Reset func()     // bỏ nháp cũ khi có việc mới
+	Notes func() string // điều người dùng bảo nhớ, mỗi dòng một điều; "" = không có
 	On    func(State)
 
 	mu      sync.Mutex
@@ -148,9 +151,14 @@ func (m *Manager) Ask(agentID string, run Runner, text string, fresh bool) error
 	if fresh {
 		m.st, m.session, m.goal, m.agent = State{}, "", "", agentID
 	}
-	job := agentcli.Job{Prompt: text, Resume: m.session, MCP: m.MCP, Token: rand.Text()}
+	job := agentcli.Job{Prompt: text, Text: text, Resume: m.session, MCP: m.MCP, Token: rand.Text()}
 	if m.session == "" { // việc mới, hoặc lần trước hỏng trước khi có phiên
 		m.goal, job.Prompt = text, firstPrompt(text)
+		if m.Notes != nil {
+			if n := m.Notes(); n != "" {
+				job.Prompt += "\n\nNgười dùng từng bảo nhớ:\n" + n
+			}
+		}
 	}
 	m.token, m.cancel, m.done = job.Token, cancel, make(chan struct{})
 	done, first := m.done, job.Resume == ""
@@ -180,6 +188,10 @@ func (m *Manager) work(ctx context.Context, run Runner, job agentcli.Job, done c
 		}
 		steps := m.steps()
 		m.change(func(s *State) {
+			s.Tokens, s.CostUSD = s.Tokens+e.Tokens, s.CostUSD+e.CostUSD
+			if e.Tokens > 0 { // chỉ báo chi phí
+				return
+			}
 			s.Doing = e.Tool
 			s.count(steps)
 			if e.Tool != "" {

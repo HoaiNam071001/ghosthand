@@ -1,6 +1,7 @@
 package mcpsrv
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -68,5 +69,29 @@ func TestToolCatalogAndSeenClients(t *testing.T) {
 	post(t, srv.Handler(), "/mcp", "", `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"cursor-vscode","version":"1"}}}`)
 	if c := srv.Clients(); len(c) != 1 || c[0] != "cursor-vscode" {
 		t.Errorf("Clients = %v", c)
+	}
+}
+
+// Trợ lý trong app nối thẳng: thấy đúng nhóm tool của trợ lý, có tên trong nhật ký, và mã lượt tới được Backend.
+func TestInProcess(t *testing.T) {
+	_, back, srv := connectServer(t)
+	cs, err := srv.InProcess(context.Background(), "ma-luot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cs.Close()
+	tl, err := cs.ListTools(context.Background(), nil)
+	if err != nil || len(tl.Tools) != len(assistantTools) {
+		t.Fatal(err, len(tl.Tools))
+	}
+	if out, isErr := call(t, cs, "create_script", map[string]any{"script": "{}"}); !isErr || out["code"] != "tool_disabled" {
+		t.Error("tool ngoài nhóm phải bị chặn", out)
+	}
+	call(t, cs, "run_step", map[string]any{"draft": AssistantDraft, "step": map[string]any{"type": "type", "text": "a"}})
+	if back.lastOpt.Token != "ma-luot" {
+		t.Errorf("mã lượt = %q", back.lastOpt.Token)
+	}
+	if log := srv.Log(); len(log) == 0 || log[0].Client != AssistantClient {
+		t.Errorf("nhật ký thiếu tên: %+v", log)
 	}
 }
