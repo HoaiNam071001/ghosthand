@@ -35,6 +35,7 @@ static AXUIElementRef win_ax_window(pid_t pid, CGWindowID id) {
 	if (wins) {
 		for (CFIndex i = 0; i < CFArrayGetCount(wins) && !found; i++) {
 			AXUIElementRef w = (AXUIElementRef)CFArrayGetValueAtIndex(wins, i);
+			AXUIElementSetMessagingTimeout(w, 1.0); // hạn đặt cho app không áp sang cửa sổ của nó
 			CGWindowID wid = 0;
 			if (_AXUIElementGetWindow(w, &wid) == kAXErrorSuccess && wid == id) found = (AXUIElementRef)CFRetain(w);
 		}
@@ -181,6 +182,7 @@ static int win_do(unsigned int id, int act, double x, double y, double wd, doubl
 	switch (act) {
 	case WIN_FOCUS: {
 		AXUIElementRef app = AXUIElementCreateApplication(pid);
+		AXUIElementSetMessagingTimeout(app, 1.0);
 		AXUIElementSetAttributeValue(app, kAXFrontmostAttribute, kCFBooleanTrue);
 		CFRelease(app);
 		[[NSRunningApplication runningApplicationWithProcessIdentifier:pid] activateWithOptions:NSApplicationActivateAllWindows];

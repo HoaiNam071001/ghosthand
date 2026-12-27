@@ -41,7 +41,7 @@ func readText(src image.Image) ([]vision.TextLine, error) {
 	return readTextWinRT(src)
 }
 
-func readTextWinRT(src image.Image) (lines []vision.TextLine, err error) {
+func readTextWinRT(src image.Image) ([]vision.TextLine, error) {
 	b := src.Bounds()
 	if b.Dx() == 0 || b.Dy() == 0 {
 		return nil, nil
@@ -52,7 +52,9 @@ func readTextWinRT(src image.Image) (lines []vision.TextLine, err error) {
 			img.Set(x, y, src.At(b.Min.X+x, b.Min.Y+y))
 		}
 	}
-	onCOM(func() {
+	var lines []vision.TextLine
+	var err error
+	if late := onCOM(comOCR, func() {
 		if ocrEngine == nil {
 			if ocrEngine, err = newOcrEngine(); err != nil {
 				return
@@ -64,7 +66,9 @@ func readTextWinRT(src image.Image) (lines []vision.TextLine, err error) {
 			}
 		}
 		lines, err = recognize(ocrEngine, ocrBmpFactory, img)
-	})
+	}); late != nil {
+		return nil, errors.New("đọc chữ quá 30 giây chưa xong")
+	}
 	return lines, err
 }
 

@@ -310,6 +310,8 @@ Dừng / tạm dừng: `StopScript` (huỷ ctx), `PauseScript` / `ResumeScript` 
 
 `internal/api` – API local (bước 22): `server.go` (route, `Backend`, `Listen` 127.0.0.1 + token, chặn Host lạ, lỗi có mã; 59: `/health` kèm version + commit, `POST /quit` – `App.quitBlocker` chung với nút Cập nhật), `events.go` (SSE `/events`), `hub.go` (phát event tới SSE). `internal/api/batch.go` (61 M2: `/batch`, `/batch/stop`). `internal/cli` – lệnh `run` / `test` / `quit`: `cli.go` (`Parse`, `Main`, mã thoát), `test.go` (61 M2: `ParseTest`, `Client.Test` – bảng qua / lỗi), `quit.go` (59: `ghosthand quit` – thoát êm rồi chờ tắt hẳn; `scripts/dev-install.sh` dùng), `client.go` (nối app qua `api.json`, mở app khi chưa có, theo SSE), `launch.go` (mở app tách terminal; `--background` = mở nền cho `--mcp` – `LaunchBackground`, `IsBackground`) + `console_*.go` (gắn console Windows).
 
+`internal/device/lane.go` – luồng riêng có hạn cho mọi lời gọi COM (76 C10): app khác treo thì bỏ luồng kẹt, dựng luồng mới; lỗi `ErrAppHung` → mã `timeout`.
+
 `internal/applog` – nhật ký app (76 C8): `applog.go` (`Start` chuyển gói `log` chuẩn sang `logs/ghosthand.log` 2 MB × 3, vết sập ở `crash.log`), `redact.go` (che khoá, mật khẩu, thư mục nhà ở mọi dòng). Muốn ghi thêm thì `log.Printf`; không ghi tên kịch bản, chữ trên màn hình.
 
 `internal/doctor` – tự khám (76 C1): `doctor.go` (`Run`: mỗi mục trần 3 s, mục đụng màn hình chạy lần lượt), `screen.go` (quyền, chụp ra đen, đọc chữ mẫu `sample.png`, đọc cây), `system.go` (môi trường, cổng, app AI, bản mới, ổ đĩa), `os_windows.go` / `os_other.go`. Lệnh `ghosthand doctor` ở `internal/cli/doctor.go`.

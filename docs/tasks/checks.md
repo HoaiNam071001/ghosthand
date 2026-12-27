@@ -4,6 +4,11 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C10 – App khác treo (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] macOS: mở Ghi chú, Terminal gõ `killall -STOP Notes`, chạy node tìm phần tử ở Notes → báo *app không trả lời* sau vài giây; tìm ở app khác ngay sau đó vẫn chạy; xong gõ `killall -CONT Notes`
+- [ ] macOS: bấm phần tử / đọc bảng ở Chrome trang nặng vẫn đủ như trước
+- [ ] Windows: làm treo một app (vd tạm dừng tiến trình trong Resource Monitor) rồi thử như trên; trang nặng trong Chrome đọc phần tử vẫn đủ
+
 ## 76 C8 – Nhật ký app (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Cài đặt → Giới thiệu → *Mở thư mục nhật ký*: có `ghosthand.log`, mở ra thấy dòng khởi động và kết quả vài lượt chạy, không thấy chữ đã gõ hay tên kịch bản
 - [ ] Lịch sử chạy → *Xuất gói lỗi* khi bật / tắt *Kèm nhật ký app* → trong `.zip` có / không có thư mục `logs`

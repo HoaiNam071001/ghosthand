@@ -47,6 +47,9 @@ func readElements(app string) ([]element.Node, error) {
 	if err != nil {
 		return nil, appErr(err, name)
 	}
+	if err := awake(hwnds, name); err != nil {
+		return nil, err
+	}
 	pid := hwndPID(hwnds[0])
 	if _, seen := uiaSeen.LoadOrStore(pid, true); seen {
 		return uiaReadAll(hwnds)
@@ -77,13 +80,17 @@ func hwndPID(h uintptr) uint32 {
 	return pid
 }
 
-func uiaReadAll(hwnds []uintptr) (nodes []element.Node, err error) {
-	onCOM(func() {
+func uiaReadAll(hwnds []uintptr) ([]element.Node, error) {
+	var nodes []element.Node
+	var err error
+	if late := onCOM(comTree, func() {
 		var w *uiaWalk
 		if w, err = uiaWalkWindows(hwnds, nil); err == nil {
 			nodes = w.nodes
 		}
-	})
+	}); late != nil {
+		return nil, late
+	}
 	return nodes, err
 }
 

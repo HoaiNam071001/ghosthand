@@ -35,16 +35,21 @@ func actAt(app string, index int, act, value string) error {
 	if err != nil {
 		return appErr(err, name)
 	}
+	if err := awake(hwnds, name); err != nil {
+		return err
+	}
 	acted := false
 	var actErr error
-	onCOM(func() {
+	if late := onCOM(comTree, func() {
 		_, err = uiaWalkWindows(hwnds, func(i int, el *comObj) bool {
 			if i == index {
 				acted, actErr = true, uiaDo(el, act, value)
 			}
 			return i == index
 		})
-	})
+	}); late != nil {
+		return late
+	}
 	switch {
 	case err != nil:
 		return err

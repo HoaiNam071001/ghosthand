@@ -103,12 +103,15 @@ func chromeInit() error {
 }
 
 // withChrome đọc giao diện cửa sổ hwnd rồi gọi fn (trên luồng COM, phần tử còn sống trong fn).
-func withChrome(hwnd uint64, fn func(*chromeUI) error) (err error) {
+func withChrome(hwnd uint64, fn func(*chromeUI) error) error {
 	h, err := liveWindow(hwnd)
 	if err != nil {
 		return err
 	}
-	onCOM(func() {
+	if hungWindow(h) {
+		return ErrAppHung
+	}
+	if late := onCOM(comTree, func() {
 		if err = chromeInit(); err != nil {
 			return
 		}
@@ -125,7 +128,9 @@ func withChrome(hwnd uint64, fn func(*chromeUI) error) (err error) {
 		}()
 		ui.walk(root, 0)
 		err = fn(ui)
-	})
+	}); late != nil {
+		return late
+	}
 	return err
 }
 

@@ -20,20 +20,25 @@ func docTexts(app string, indices []int, selection bool) ([]string, error) {
 	if err != nil {
 		return nil, appErr(err, name)
 	}
+	if err := awake(hwnds, name); err != nil {
+		return nil, err
+	}
 	want := map[int]int{} // chỉ số nút → vị trí trong out
 	last := -1
 	for k, i := range indices {
 		want[i], last = k, max(last, i)
 	}
 	out := make([]string, len(indices))
-	onCOM(func() {
+	if late := onCOM(comTree, func() {
 		_, err = uiaWalkWindows(hwnds, func(i int, el *comObj) bool {
 			if k, ok := want[i]; ok {
 				out[k] = uiaText(el, selection)
 			}
 			return i >= last
 		})
-	})
+	}); late != nil {
+		return nil, late
+	}
 	return out, err
 }
 

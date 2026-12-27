@@ -75,7 +75,7 @@ func errCode(err error) string {
 		return model.ErrWebDialog
 	case errors.As(err, &exit):
 		return model.ErrExitCode
-	case errors.As(err, &late):
+	case errors.As(err, &late), errors.Is(err, device.ErrAppHung):
 		return model.ErrTimeout
 	case errors.Is(err, device.ErrNoPermission), errors.Is(err, device.ErrNoAccessibility), errors.Is(err, errDangerNotAllowed), errors.Is(err, mcpclient.ErrDenied),
 		errors.Is(err, browser.ErrNoAutomation), errors.Is(err, device.ErrNoFinder), errors.Is(err, device.ErrSelfInput):

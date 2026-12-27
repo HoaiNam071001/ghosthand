@@ -17,6 +17,7 @@ var (
 	procIsIconic             = user32.NewProc("IsIconic")
 	procGetWindowTextW       = user32.NewProc("GetWindowTextW")
 	procGetWindowThreadPID   = user32.NewProc("GetWindowThreadProcessId")
+	procSendMessageTimeout   = user32.NewProc("SendMessageTimeoutW")
 	procGetWindowLongPtrW    = user32.NewProc("GetWindowLongPtrW")
 	procDwmGetWindowAttr     = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmGetWindowAttribute")
 	kernel32                 = syscall.NewLazyDLL("kernel32.dll")
@@ -114,6 +115,24 @@ func windowMatches(app, exe, title string) bool {
 	a, t := strings.ToLower(strings.TrimSpace(app)), strings.ToLower(title)
 	e := strings.ToLower(exe)
 	return a == e || a == e+".exe" || a == t || strings.HasSuffix(t, " - "+a) || strings.HasSuffix(t, " — "+a)
+}
+
+// hungWindow – luồng giao diện của cửa sổ h không trả lời trong 1 s. Hỏi trước khi đọc UI Automation: app treo thì lời gọi COM
+// đứng tới khi nó tỉnh lại. Bị từ chối (app chạy quyền quản trị) không tính là treo.
+func hungWindow(h uintptr) bool {
+	const wmNull, abortIfHung, accessDenied, invalidWindow = 0, 2, syscall.Errno(5), syscall.Errno(1400)
+	r, _, err := procSendMessageTimeout.Call(h, wmNull, 0, 0, abortIfHung, 1000, 0)
+	return r == 0 && err != accessDenied && err != invalidWindow
+}
+
+// awake – có cửa sổ đang treo thì ErrAppHung kèm tên app (các cửa sổ một app thường chung luồng giao diện).
+func awake(hwnds []uintptr, name string) error {
+	for _, h := range hwnds {
+		if hungWindow(h) {
+			return appErr(ErrAppHung, name)
+		}
+	}
+	return nil
 }
 
 // appWindows – các cửa sổ đang hiện (không thu nhỏ) của app; "" = app có cửa sổ trên cùng, không tính app này.

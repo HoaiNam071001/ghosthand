@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -198,5 +199,13 @@ func TestElementRead(t *testing.T) {
 	_, e, err = elementRun(t, elems, read)
 	if out := e.results[e.sc.Steps[0].ID].Output; err != nil || out["text"] != "" {
 		t.Errorf("ô trống: %v %v", out, err)
+	}
+}
+
+// App đích treo: chờ như lúc app chưa mở, hết giờ thì báo mã timeout chứ không phải lỗi lạ.
+func TestHungAppIsTimeout(t *testing.T) {
+	err := fmt.Errorf("%w (App)", device.ErrAppHung)
+	if !waitable(err) || errCode(err) != model.ErrTimeout {
+		t.Errorf("waitable %v, mã %s", waitable(err), errCode(err))
 	}
 }

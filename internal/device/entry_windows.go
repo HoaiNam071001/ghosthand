@@ -12,14 +12,15 @@ const propIsPassword = 30019
 
 // readEntry đọc phần tử đang focus, hỏi IsPassword, rồi đọc phần tử focus lần nữa: focus nhảy đúng lúc đang hỏi thì câu trả
 // lời là của ô cũ → không biết.
-func readEntry() (out Entry) {
+func readEntry() Entry {
 	fg, _, _ := procGetForegroundWindow.Call()
-	out = Entry{WindowID: uint64(fg)}
+	base := Entry{WindowID: uint64(fg)}
 	if fg != 0 {
-		out.PID = int(hwndPID(fg))
-		out.App = processName(uint32(out.PID))
+		base.PID = int(hwndPID(fg))
+		base.App = processName(uint32(base.PID))
 	}
-	onCOM(func() {
+	out := base
+	if late := onCOM(comPoint, func() {
 		if uiaInit() != nil {
 			return
 		}
@@ -53,7 +54,9 @@ func readEntry() (out Entry) {
 		if vcall(el, "get_CurrentBoundingRectangle", 43, uintptr(unsafe.Pointer(&r))) == nil {
 			out.Box = model.Rect{X: int(r.L), Y: int(r.T), W: int(r.R - r.L), H: int(r.B - r.T)}
 		}
-	})
+	}); late != nil {
+		return base // không biết
+	}
 	return out
 }
 

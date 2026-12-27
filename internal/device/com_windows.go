@@ -1,12 +1,12 @@
 package device
 
 import (
+	"errors"
 	"fmt"
-	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"syscall"
+	"time"
 	"unicode/utf16"
 	"unsafe"
 )
@@ -24,26 +24,28 @@ var (
 	procSysFreeString = oleaut32.NewProc("SysFreeString")
 	procVariantClear  = oleaut32.NewProc("VariantClear")
 	procRtlMoveMemory = syscall.NewLazyDLL("kernel32.dll").NewProc("RtlMoveMemory")
-	comOnce           sync.Once
-	comCalls          chan func()
 )
 
-// onCOM chạy fn trên luồng COM (lần đầu dựng luồng, RoInitialize MTA – dùng được cho cả COM thường) rồi chờ xong.
-func onCOM(fn func()) {
-	comOnce.Do(func() {
-		comCalls = make(chan func())
-		go func() {
-			runtime.LockOSThread() // không thả luồng này – apartment gắn với luồng
-			procRoInitialize.Call(1)
-			for f := range comCalls {
-				f()
-			}
-		}()
-	})
-	done := make(chan struct{})
-	comCalls <- func() { defer close(done); fn() }
-	<-done
+// Hạn mỗi lần gọi: hỏi một phần tử thì nhanh; cả cây một trang nặng hoặc OCR ảnh lớn thì lâu. App treo hẳn đã bị bắt trước đó
+// bằng hungWindow, các hạn này chỉ để không bao giờ kẹt mãi.
+const (
+	comPoint = 3 * time.Second
+	comTree  = 10 * time.Second
+	comOCR   = 30 * time.Second
+)
+
+// comLane – RoInitialize MTA, dùng được cho cả COM thường. Bỏ luồng kẹt thì không release đối tượng cũ (luồng đó còn dùng).
+var comLane = &lane{
+	init: func() { procRoInitialize.Call(1) },
+	reset: func() {
+		uiaAuto, uiaCacheReq, uiaChromeReq, uiaChromeWalker, ocrEngine, ocrBmpFactory = nil, nil, nil, nil, nil, nil
+	},
 }
+
+// onCOM chạy fn trên luồng COM, tối đa limit. Lỗi thì không được đọc biến fn ghi (lane.do).
+func onCOM(limit time.Duration, fn func()) error { return comLane.do(limit, fn) }
+
+var errNilCOM = errors.New("đối tượng COM đã bỏ")
 
 // comObj – con trỏ đối tượng COM: trường đầu là vtable.
 type comObj struct{ vtbl *[128]uintptr }
@@ -76,6 +78,9 @@ func parseGUID(s string) *comGUID {
 //
 //go:uintptrescapes
 func vcall(o *comObj, name string, slot int, args ...uintptr) error {
+	if o == nil { // luồng kẹt vừa tỉnh lại sau khi reset
+		return errNilCOM
+	}
 	r, _, _ := syscall.SyscallN(o.vtbl[slot], append([]uintptr{uintptr(unsafe.Pointer(o))}, args...)...)
 	if int32(r) < 0 {
 		return fmt.Errorf("%s: HRESULT 0x%08X", name, uint32(r))

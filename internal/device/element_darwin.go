@@ -60,6 +60,9 @@ static void ax_walk_el(AXUIElementRef el, int depth, ax_walk *c) {
 	if (c->n >= c->max || CFAbsoluteTimeGetCurrent() > c->deadline) return;
 	if (depth > 200 || CFSetContainsValue(c->seen, el)) return;
 	CFSetAddValue(c->seen, el);
+	// hạn chờ chỉ có tác dụng với đúng phần tử được đặt; không đặt thì theo mức chung của tiến trình (6 s, hoặc 0,15 s sau khi
+	// entry_darwin.go đọc ô đang gõ)
+	AXUIElementSetMessagingTimeout(el, 1.0);
 	CFArrayRef vals = NULL;
 	// một lần hỏi nhiều thuộc tính – nhanh hơn hỏi từng cái (mỗi lần là một IPC sang app)
 	if (AXUIElementCopyMultipleAttributeValues(el, c->attrs, 0, &vals) != kAXErrorSuccess || !vals) return;
@@ -146,14 +149,14 @@ static void ax_enable(pid_t pid) {
 	CFRelease(ax);
 }
 
-// Đọc cây các cửa sổ không thu nhỏ của app pid. Trả 0 được, 3 không có cửa sổ đang hiện.
+// Đọc cây các cửa sổ không thu nhỏ của app pid. Trả 0 được, 3 không có cửa sổ đang hiện, 4 app không trả lời.
 // target ≥ 0: không đọc mà làm act (AX_ACT_*, val cho AX_ACT_SET) với nút thứ target, *acted = 1 nếu được (thứ tự duyệt như lần đọc).
 static int ax_read(pid_t pid, int maxNodes, double seconds, int target, int act, const char *val, int *acted, ax_node **nodes, int *n) {
 	*nodes = NULL; *n = 0; *acted = 0;
 	AXUIElementRef ax = AXUIElementCreateApplication(pid);
 	AXUIElementSetMessagingTimeout(ax, 1.0);
 	CFTypeRef wins = NULL;
-	AXUIElementCopyAttributeValue(ax, kAXWindowsAttribute, &wins);
+	if (AXUIElementCopyAttributeValue(ax, kAXWindowsAttribute, &wins) == kAXErrorCannotComplete) { CFRelease(ax); return 4; }
 	CFStringRef names[AX_NATTR] = {kAXRoleAttribute, kAXSubroleAttribute, kAXTitleAttribute, kAXDescriptionAttribute,
 		kAXValueAttribute, CFSTR("AXPlaceholderValue"), kAXSelectedTextAttribute, kAXPositionAttribute, kAXSizeAttribute, kAXChildrenAttribute};
 	ax_walk c = {0};
@@ -166,8 +169,9 @@ static int ax_read(pid_t pid, int maxNodes, double seconds, int target, int act,
 	c.seen = CFSetCreateMutable(NULL, 0, &kCFTypeSetCallBacks);
 	int shown = 0;
 	if (wins && CFGetTypeID(wins) == CFArrayGetTypeID()) {
-		for (CFIndex i = 0; i < CFArrayGetCount(wins); i++) {
+		for (CFIndex i = 0; i < CFArrayGetCount(wins) && CFAbsoluteTimeGetCurrent() <= c.deadline; i++) {
 			AXUIElementRef w = (AXUIElementRef)CFArrayGetValueAtIndex(wins, i);
+			AXUIElementSetMessagingTimeout(w, 1.0);
 			CFTypeRef mini = NULL;
 			BOOL minimized = AXUIElementCopyAttributeValue(w, kAXMinimizedAttribute, &mini) == kAXErrorSuccess && mini == kCFBooleanTrue;
 			if (mini) CFRelease(mini);
@@ -181,6 +185,7 @@ static int ax_read(pid_t pid, int maxNodes, double seconds, int target, int act,
 	CFRelease(c.seen);
 	CFRelease(ax);
 	*nodes = c.nodes; *n = c.n; *acted = c.acted;
+	if (c.n == 0 && target < 0 && CFAbsoluteTimeGetCurrent() > c.deadline) return 4; // treo giữa chừng, chưa đọc được gì
 	return shown ? 0 : 3;
 }
 
@@ -223,7 +228,11 @@ func readElements(app string) ([]element.Node, error) {
 		return nil, err
 	}
 	if _, seen := axEnabled.LoadOrStore(int(pid), true); !seen {
-		return firstRead(pid, name)
+		nodes, err := firstRead(pid, name)
+		if err != nil {
+			axEnabled.Delete(int(pid)) // app chưa nhận lệnh bật cây – lần sau bật lại
+		}
+		return nodes, err
 	}
 	return readPid(pid, name)
 }
@@ -258,11 +267,21 @@ func actAt(app string, index int, act, value string) error {
 	defer C.free(unsafe.Pointer(cval))
 	rc := C.ax_read(pid, maxElementNodes, maxElementSeconds, C.int(index), code, cval, &acted, &ns, &n)
 	C.ax_free(ns, n)
-	if rc == 3 {
-		return fmt.Errorf("%w (%s)", ErrNoWindow, name)
+	if err := readErr(rc, name); err != nil {
+		return err
 	}
 	if acted == 0 {
 		return errors.New("app không nhận thao tác này trên phần tử (trang vừa đổi, hoặc phần tử không hỗ trợ)")
+	}
+	return nil
+}
+
+func readErr(rc C.int, name string) error {
+	switch rc {
+	case 3:
+		return fmt.Errorf("%w (%s)", ErrNoWindow, name)
+	case 4:
+		return fmt.Errorf("%w (%s)", ErrAppHung, name)
 	}
 	return nil
 }
@@ -313,8 +332,8 @@ func readPid(pid C.pid_t, name string) ([]element.Node, error) {
 	)
 	rc := C.ax_read(pid, maxElementNodes, maxElementSeconds, -1, 0, nil, &acted, &ns, &n)
 	defer C.ax_free(ns, n)
-	if rc == 3 {
-		return nil, fmt.Errorf("%w (%s)", ErrNoWindow, name)
+	if err := readErr(rc, name); err != nil {
+		return nil, err
 	}
 	out := make([]element.Node, 0, int(n))
 	for _, c := range unsafe.Slice(ns, int(n)) {

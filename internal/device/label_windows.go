@@ -3,9 +3,10 @@ package device
 import "unsafe"
 
 // labelAt – tên phần tử UI Automation tại (x, y): trúng chữ / icon bên trong nút thì leo lên vài cha tới nút.
-func labelAt(x, y int) (label string, ok bool) {
+func labelAt(x, y int) (string, bool) {
+	var label string
 	input := false
-	onCOM(func() {
+	if late := onCOM(comPoint, func() {
 		if uiaInit() != nil {
 			return
 		}
@@ -45,7 +46,9 @@ func labelAt(x, y int) (label string, ok bool) {
 			el.release()
 			el = up
 		}
-	})
+	}); late != nil {
+		return "", false
+	}
 	label = oneLine(label)
 	return label, label != "" || input
 }

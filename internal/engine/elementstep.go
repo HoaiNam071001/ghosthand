@@ -50,9 +50,9 @@ func (e *Engine) elementArea(s model.Step) *model.Rect {
 	return &a
 }
 
-// waitable – lỗi có thể hết khi chờ thêm: app chưa mở / cửa sổ chưa hiện.
+// waitable – lỗi có thể hết khi chờ thêm: app chưa mở / cửa sổ chưa hiện / app đang bận.
 func waitable(err error) bool {
-	return errors.Is(err, device.ErrNoWindow) || errors.Is(err, device.ErrAppNotFound)
+	return errors.Is(err, device.ErrNoWindow) || errors.Is(err, device.ErrAppNotFound) || errors.Is(err, device.ErrAppHung)
 }
 
 func (e *Engine) lookElement(app string, q element.Query) ([]element.Node, element.Result, error) {
