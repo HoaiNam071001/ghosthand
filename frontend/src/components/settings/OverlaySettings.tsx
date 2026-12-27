@@ -23,6 +23,10 @@ export default function OverlaySettings({ overlay, onChange }: { overlay: Partia
         <span className="flex flex-col">{tr('ovl.yield')}<span className="text-xs text-muted">{tr('ovl.yield.hint')}</span></span>
         <Switch on={!!overlay.yieldUser} onChange={(yieldUser) => onChange({ yieldUser })} label={tr('ovl.yield')} />
       </label>
+      <label className="mt-3 flex items-center justify-between gap-3">
+        <span className="flex flex-col">{tr('ovl.target')}<span className="text-xs text-muted">{tr('ovl.target.hint')}</span></span>
+        <Switch on={!!overlay.checkTarget} onChange={(checkTarget) => onChange({ checkTarget })} label={tr('ovl.target')} />
+      </label>
     </div>
   );
 }

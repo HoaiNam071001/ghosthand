@@ -86,7 +86,7 @@ func Embed(parent, child model.Script, screen model.Rect, from string) (EmbedRes
 		if st.Pos != nil {
 			st.Pos = &model.Pos{X: st.Pos.X + dx, Y: st.Pos.Y + dy}
 		}
-		if from2 != to2 && st.CoordSpace != CoordAbsolute {
+		if from2 != to2 && st.CoordSpace != CoordAbsolute && st.CoordSpace != CoordWindow {
 			for i := range st.Points {
 				st.Points[i] = reanchorPoint(st.Points[i], from2, to2)
 			}

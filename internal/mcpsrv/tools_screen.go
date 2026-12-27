@@ -22,7 +22,7 @@ const (
 )
 
 type areaIn struct {
-	Window string `json:"window,omitempty" jsonschema:"chụp cửa sổ có tiêu đề / tên app chứa chữ này (cửa sổ trên cùng khớp)"`
+	Window string `json:"window,omitempty" jsonschema:"cửa sổ có tiêu đề / tên app này, hoặc #id"`
 	X      int    `json:"x,omitempty" jsonschema:"vùng (toạ độ chuột); w = 0 = cả màn hình chính"`
 	Y      int    `json:"y,omitempty"`
 	W      int    `json:"w,omitempty"`
@@ -53,17 +53,19 @@ func (s *Server) addScreenTools() {
 
 // area – vùng cần xem: cửa sổ khớp tên > vùng gửi lên > màn chính.
 func (s *Server) area(in areaIn) (model.Rect, error) {
-	if q := strings.ToLower(strings.TrimSpace(in.Window)); q != "" {
+	if strings.TrimSpace(in.Window) != "" {
 		ws, err := s.back.Windows()
 		if err != nil {
 			return model.Rect{}, err
 		}
-		for _, w := range ws {
-			if !w.Minimized && (strings.Contains(strings.ToLower(w.Title), q) || strings.Contains(strings.ToLower(w.App), q)) {
-				return w.Box, nil
-			}
+		best := model.RankWindows(ws, in.Window)
+		switch len(best) {
+		case 0:
+			return model.Rect{}, fmt.Errorf("không thấy cửa sổ đang hiện nào khớp %q – describe_screen để xem danh sách", in.Window)
+		case 1:
+			return best[0].Box, nil
 		}
-		return model.Rect{}, fmt.Errorf("không thấy cửa sổ đang hiện nào khớp %q – describe_screen để xem danh sách", in.Window)
+		return model.Rect{}, fmt.Errorf("%d cửa sổ khớp %q, gửi window: \"#id\" để chọn: %s", len(best), in.Window, model.WindowList(best, 5))
 	}
 	if in.W > 0 && in.H > 0 {
 		return model.Rect{X: in.X, Y: in.Y, W: in.W, H: in.H}, nil

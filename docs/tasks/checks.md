@@ -4,6 +4,17 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 69 – Kiểm tra đích (2026-12-27) · [69](phase3/69-kiem-tra-dich.md)
+- [ ] Nhờ AI bấm một nút, trong lúc chuột đang đi thì mở app khác đè lên → không bấm, lỗi `target_changed` nói đúng tên hai app
+- [ ] AI chờ ảnh rồi bấm: kéo cửa sổ đi ~100 px giữa hai việc → vẫn trúng nút
+- [ ] AI bấm được icon Dock, thanh menu, menu xổ xuống, hộp chọn (Windows: thanh tác vụ, khay)
+- [ ] AI đang gõ một đoạn dài, bạn không chạm máy mà một app khác tự nhảy lên trước → dừng gõ, lỗi ghi đã gõ bao nhiêu ký tự
+- [ ] Nhờ AI gửi đoạn chữ nhiều dòng vào ô chat (Zalo, Messenger, Slack) → vào ô nguyên đoạn, không bị gửi từng dòng
+- [ ] Cài đặt → Khi chạy → Màn hình: bật *Kiểm tra cửa sổ trước khi bấm* thì kịch bản bạn tự chạy cũng dừng khi bị che; tắt thì chạy như cũ
+- [ ] AI không bấm được vào cửa sổ Ghosthand (hộp hỏi quyền) – phần chặn này trước đây hỏng trên macOS vì Dock
+- [ ] Hai cửa sổ Chrome, nhờ AI chụp cửa sổ "Chrome" → AI được hỏi lại, chọn đúng cái cần
+- [ ] Windows: Task Manager (quyền quản trị) → lỗi `elevated_target`; màn 125 % vẫn nhận đúng cửa sổ dưới chuột
+
 ## 68 – Ô mật khẩu (2026-12-27) · [68](phase3/68-o-mat-khau.md)
 - [ ] Nhờ AI gõ chữ vào ô mật khẩu (Safari, Chrome, một app Electron) → không ký tự nào vào; thẻ *AI đang nhờ bạn* hiện, con trỏ vẫn ở ô mật khẩu; tự nhập, bấm *Xong* → AI làm tiếp đúng cửa sổ; *Bỏ qua* → node lỗi `protected_entry`
 - [ ] Trong lúc thẻ hiện: nhờ AI chụp màn hình → bị từ chối; gõ phím không làm hiện "đang nhường"
@@ -23,6 +34,7 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 
 ## 66 – Click an toàn, C1–C3 (2026-12-27) · [66](phase3/66-click-an-toan-theo-cua-so.md)
 - [ ] Nhờ AI gọi `run_step` với `click` thiếu `points` (hoặc viết `x`, `y`) → báo lỗi có gợi ý, chuột đứng yên; `points` ở góc màn hình → lỗi `failsafe_zone`, chuột đứng yên
+- [ ] Nhờ AI bấm với `coordSpace: "window"` + `winApp`: kéo cửa sổ sang chỗ khác rồi chạy lại → vẫn trúng đúng nút; cửa sổ bị che thì tự đưa lên trước; inspector của node ghi "Điểm tính từ góc trên trái của cửa sổ"
 
 ## Bấm icon Dock khi app mở nền (macOS, 2026-12-27)
 - [ ] App do AI / `make dev-install` mở nền (có icon Dock, không thấy cửa sổ): bấm icon Dock → màn chính hiện; sau đó AI chạy xong một lượt → app **không** tự đóng nữa. Thu nhỏ cửa sổ rồi bấm icon Dock → hiện lại

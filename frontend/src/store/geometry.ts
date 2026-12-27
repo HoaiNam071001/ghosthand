@@ -13,8 +13,11 @@ export const boundsOf = (region: Rect | null, s?: Space): Rect => {
   return stepBounds(s ?? {}, region ?? screen, screen);
 };
 
-// Node tính toạ độ theo màn hình, không theo vùng (đổi vùng không dời điểm của nó).
-export const isAbsolute = (s: Space) => s.coordSpace === 'absolute';
+// Điểm tính trong khung cửa sổ (66 C4): không biết chỗ trên màn hình cho tới lúc chạy – không marker, chọn lại thì về toạ độ thường.
+export const inWindow = (s: Space) => s.coordSpace === 'window';
+
+// Node không tính toạ độ theo vùng (đổi vùng không dời điểm của nó).
+export const offRegion = (s: Space) => s.coordSpace === 'absolute' || inWindow(s);
 
 // Điểm đã lưu (neo theo vùng) → toạ độ màn hình thật.
 export const toScreen = (p: StepPoint, region: Rect | null, s?: Space): Point => resolvePoint(p, boundsOf(region, s));
@@ -38,7 +41,7 @@ export const pointKey = (id: string, index: number) => `${id}:${index}`;
 
 // Điểm chọn được của một node: A "từ điểm trước" tự tính, điểm dùng biến (F5b) không có chỗ cố định – không chọn / biến đổi.
 export const selectableIndexes = (s: Step) =>
-  (s.points.length === 0 || s.type === 'wait' || s.type === 'type' || s.type === 'key' || s.type === 'open' ? []
+  (s.points.length === 0 || inWindow(s) || s.type === 'wait' || s.type === 'type' || s.type === 'key' || s.type === 'open' ? []
     : s.type === 'drag' ? (s.dragFromPrev ? [1] : [0, 1]) : s.type === 'path' && !s.shape ? s.points.map((_, j) => j) : [0]).filter((j) => s.points[j] && !usesVar(s.points[j]));
 
 // pts: mọi điểm của node Vẽ đường (null = điểm dùng biến)
@@ -56,7 +59,7 @@ export function endpoints(sc: Pick<Script, 'steps' | 'start' | 'edges'>, region:
   for (const id of flowOrder(sc)) {
     const s = byId.get(id)!;
     if (!s.enabled || !s.points.length) continue;
-    const at = (p: StepPoint) => (usesVar(p) ? null : toScreen(p, region, s));
+    const at = (p: StepPoint) => (usesVar(p) || inWindow(s) ? null : toScreen(p, region, s));
     if (s.type === 'waitPixel') { // có điểm (marker) nhưng không di chuột
       const p = at(s.points[0]);
       out.set(s.id, { start: p, end: p, prevStep: null });

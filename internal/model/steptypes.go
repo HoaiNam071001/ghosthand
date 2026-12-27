@@ -78,7 +78,7 @@ const flowExample = `{"name":"Nhắn tin","steps":[
 "inputs":[{"key":"profile","label":"Trang cá nhân","type":"text","default":"lan.nguyen"}]}`
 
 var stepTypeDocs = []StepTypeDoc{
-	{StepClick, "Click", "Click chuột Clicks lần tại points[0] (neo theo cạnh vùng, xem script/anchor.go). coordSpace \"absolute\" = toạ độ màn hình thật như ảnh screenshot (mặc định cộng gốc vùng của kịch bản).",
+	{StepClick, "Click", "Click chuột Clicks lần tại points[0] (neo theo cạnh vùng, xem script/anchor.go). coordSpace: trống = cộng gốc vùng của kịch bản | \"absolute\" = toạ độ màn hình như ảnh screenshot | \"window\" + winApp / winTitle = tính từ góc cửa sổ đó, tự tìm + đưa lên trước lúc chạy (cửa sổ dời vẫn đúng) – dùng được ở mọi node có điểm.",
 		[]string{"points[1]", "coordSpace", "button", "clicks", "clickInterval", "jitterPx"}, []string{"clicks", "clickInterval", "jitterPx", "delayAfter", "jitterMs", "enabled"},
 		`{"id":"s1","ref":"n1","type":"click","points":[{"x":400,"y":300}],"button":"left","clicks":1,"delayAfter":500,"enabled":true}`, []string{"x", "y", "window", "windowApp"}, nil},
 	{StepDouble, "Double click", "Double click tại points[0].",

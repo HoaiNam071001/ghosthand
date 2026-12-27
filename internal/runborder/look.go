@@ -4,7 +4,7 @@
 package runborder
 
 // Title – tên cửa sổ viền: device bỏ cửa sổ này khi chụp màn hình / xét "cửa sổ của app tại điểm" (chép nguyên chuỗi
-// trong C của capture_darwin.go + selfguard_darwin.go).
+// trong C của capture_darwin.go + target_darwin.go).
 const Title = "ghosthand-border"
 
 // Độ dày viền (store.OverlaySettings.Border).

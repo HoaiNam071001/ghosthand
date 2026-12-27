@@ -687,6 +687,10 @@
       {
         "kind": "p",
         "text": "**Border while running**: while the app (you pressed Run, an AI, a schedule) controls the machine, the screen edge has a border – blinking blue = clicking / typing (do not touch the mouse), dim blue = waiting for an image / text / window, yellow = paused; it turns off when done. The mini bar says exactly what it waits for and how many seconds remain. The border does not appear in screenshots, image search or text reading. Choose *Off*, *Thin* (default) or *Medium*."
+      },
+      {
+        "kind": "p",
+        "text": "**Check the window before clicking**: right before pressing the mouse or typing, the app asks the operating system again whether that spot still belongs to the intended window. If a notification or another app got in the way, the node reports `target_changed` and does not click; if the window moved after the image / text was found, the click follows it. AI runs and nodes with *Only in window* always check; for scripts you run yourself, turn it on here (off by default – games and repeated clicking often click whatever window is there on purpose)."
       }
     ]
   },

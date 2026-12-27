@@ -40,8 +40,14 @@ func ResolvePoint(p model.Point, b model.Rect) model.Point {
 // CoordAbsolute – Step.CoordSpace: điểm là toạ độ màn hình thật, không cộng gốc vùng (khớp ảnh screenshot).
 const CoordAbsolute = "absolute"
 
-// StepBounds – khung tính toạ độ điểm của node s: absolute thì gốc (0,0) của màn hình, còn lại như Bounds.
-// Phải khớp stepBounds trong frontend/src/anchor.ts.
+// CoordWindow – Step.CoordSpace: điểm tính trong khung cửa sổ WinApp + WinTitle, engine tìm cửa sổ lúc chạy (66 C4).
+const CoordWindow = "window"
+
+// CoordSpaces – giá trị hợp lệ của Step.CoordSpace.
+var CoordSpaces = []string{"", "region", CoordAbsolute, CoordWindow}
+
+// StepBounds – khung tính toạ độ điểm của node s: absolute thì gốc (0,0) của màn hình, còn lại như Bounds
+// (CoordWindow: khung cửa sổ chỉ biết lúc chạy – engine tự thay). Phải khớp stepBounds trong frontend/src/anchor.ts.
 func StepBounds(sc model.Script, screen model.Rect, s model.Step) model.Rect {
 	if s.CoordSpace == CoordAbsolute {
 		return model.Rect{W: screen.X + screen.W, H: screen.Y + screen.H}

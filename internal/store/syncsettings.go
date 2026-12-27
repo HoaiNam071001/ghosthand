@@ -43,7 +43,7 @@ var syncPolicy = map[string]bool{
 	"SyncSettings.Scripts": false, "SyncSettings.Settings": false, "SyncSettings.Secrets": false,
 	"SyncSettings.Backend": false, "SyncSettings.MCP": false, "SyncSettings.OnOpen": false, "SyncSettings.OnSave": false, "SyncSettings.IntervalMin": false, "SyncSettings.Device": false,
 
-	"OverlaySettings.Toolbar": true, "OverlaySettings.Border": true, "OverlaySettings.YieldUser": true, "WebSettings.Browser": false,
+	"OverlaySettings.Toolbar": true, "OverlaySettings.Border": true, "OverlaySettings.YieldUser": true, "OverlaySettings.CheckTarget": true, "WebSettings.Browser": false,
 	"AISettings.Kind": true, "AISettings.BaseURL": false, "AISettings.Model": true, "AISettings.Key": true,
 
 	"MCPSettings.Enabled": false, "MCPSettings.Run": false, "MCPSettings.MaxMinutes": false,

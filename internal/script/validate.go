@@ -26,6 +26,9 @@ func ValidateScript(sc model.Script, screen model.Rect) error {
 	}
 	// Node absolute: toạ độ màn hình thật, kiểm tra trong khung màn hình (không cộng gốc vùng).
 	insideStep := func(s model.Step, p model.Point) bool {
+		if s.CoordSpace == CoordWindow {
+			return true // khung cửa sổ chỉ biết lúc chạy
+		}
 		if s.CoordSpace != CoordAbsolute {
 			return inside(p)
 		}
@@ -39,6 +42,14 @@ func ValidateScript(sc model.Script, screen model.Rect) error {
 		}
 		s = withNumVarPlaceholders(s)
 		enabled++
+		if !slices.Contains(CoordSpaces, s.CoordSpace) {
+			return stepErr(i, s, "coordSpace", "hệ toạ độ không hợp lệ: %q (trống = theo vùng | absolute = toạ độ màn hình | window = trong cửa sổ winApp / winTitle)", s.CoordSpace)
+		}
+		if s.CoordSpace == CoordWindow {
+			if err := validateWindowTarget(i, s); err != nil {
+				return err
+			}
+		}
 		if s.OnlyInWindow {
 			if err := validateGuard(i, s); err != nil {
 				return err

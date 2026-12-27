@@ -35,10 +35,11 @@ var fieldHints = map[string]string{
 	"seconds":  "thời gian tính bằng ms: delayAfter / timeoutMs",
 	"timeout":  "dùng timeoutMs (ms)",
 	"selector": "dùng selectors: [\"…\"] (danh sách)",
+	"window":   `bấm trong một cửa sổ: coordSpace: "window" + winApp / winTitle`,
 	"query":    "tìm chữ dùng findBy: \"text\" + findText",
 }
 
-const pointsHint = `toạ độ ghi ở points: [{"x":800,"y":145}], thêm coordSpace: "absolute" nếu là toạ độ màn hình (như ảnh screenshot)`
+const pointsHint = `toạ độ ghi ở points: [{"x":800,"y":145}], thêm coordSpace: "absolute" nếu là toạ độ màn hình (như ảnh screenshot), "window" + winApp / winTitle nếu tính trong cửa sổ`
 
 // checkRawFields – raw có trường model.Step không có (kể cả trong points, cases…) → lỗi kèm gợi ý + trường của loại đó.
 // Trường có thật nhưng loại này không dùng thì bỏ qua: file đổi loại node vẫn mang trường cũ.

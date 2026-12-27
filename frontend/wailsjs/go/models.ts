@@ -331,6 +331,8 @@ export namespace engine {
 	    items?: string[];
 	    input?: boolean;
 	    timeoutMs?: number;
+	    kind?: string;
+	    app?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new AskQuestion(source);
@@ -343,6 +345,8 @@ export namespace engine {
 	        this.items = source["items"];
 	        this.input = source["input"];
 	        this.timeoutMs = source["timeoutMs"];
+	        this.kind = source["kind"];
+	        this.app = source["app"];
 	    }
 	}
 	export class CondPart {
@@ -2719,6 +2723,7 @@ export namespace store {
 	    toolbar?: string;
 	    border?: string;
 	    yieldUser?: boolean;
+	    checkTarget?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new OverlaySettings(source);
@@ -2729,6 +2734,7 @@ export namespace store {
 	        this.toolbar = source["toolbar"];
 	        this.border = source["border"];
 	        this.yieldUser = source["yieldUser"];
+	        this.checkTarget = source["checkTarget"];
 	    }
 	}
 	export class WebSettings {

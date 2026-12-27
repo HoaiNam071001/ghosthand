@@ -63,7 +63,7 @@ type findImageIn struct {
 	Y         int    `json:"y,omitempty"`
 	W         int    `json:"w,omitempty"`
 	H         int    `json:"h,omitempty"`
-	Window    string `json:"window,omitempty" jsonschema:"tìm trong cửa sổ có tiêu đề / tên app chứa chữ này"`
+	Window    string `json:"window,omitempty" jsonschema:"tìm trong cửa sổ có tiêu đề / tên app này, hoặc #id"`
 	Threshold int    `json:"threshold,omitempty" jsonschema:"% khớp tối thiểu (mặc định 80)"`
 	MatchMode string `json:"matchMode,omitempty" jsonschema:"\"\" = so độ sáng | edge = so viền (chịu đổi theme)"`
 	ColorTol  int    `json:"colorTol,omitempty" jsonschema:"% lệch màu tối đa (0 = không kiểm tra màu)"`

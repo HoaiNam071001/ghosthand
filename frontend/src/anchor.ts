@@ -86,7 +86,8 @@ export function anchorSummary({ x, y, ax, ay }: StepPoint) {
   return axisOf(ax) === 'ratio' ? `${px} · ${part(y, axisOf(ay), 'y')}` : `${px}, ${part(y, axisOf(ay), 'y', axisOf(ay) === axisOf(ax))}`;
 }
 
-// Khung tính toạ độ điểm của node: coordSpace "absolute" = gốc (0,0) của màn hình, còn lại là khung b (vùng hoặc màn hình).
+// Khung tính toạ độ điểm của node: coordSpace "absolute" (và "window" – khung cửa sổ chỉ biết lúc chạy) = gốc (0,0)
+// của màn hình, còn lại là khung b (vùng hoặc màn hình).
 // Phải khớp StepBounds trong internal/script/anchor.go.
 export const stepBounds = (s: { coordSpace?: string }, b: Rect, screen: Rect): Rect =>
-  s.coordSpace === 'absolute' ? { x: 0, y: 0, w: screen.x + screen.w, h: screen.y + screen.h } : b;
+  s.coordSpace === 'absolute' || s.coordSpace === 'window' ? { x: 0, y: 0, w: screen.x + screen.w, h: screen.y + screen.h } : b;

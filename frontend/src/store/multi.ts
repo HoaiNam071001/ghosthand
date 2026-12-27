@@ -4,7 +4,7 @@ import { anchorPoint, insideBounds } from '../anchor';
 import { apply, IDENTITY, Mat, rectToRect, translate } from '../transform';
 import { Point, Rect, Script, Step } from '../types';
 import { getEditor, setEditor, setNotice, updateScript } from './editor';
-import { boundsOf, endpoints, isAbsolute, pointKey, selectableIndexes, toScreen } from './geometry';
+import { boundsOf, endpoints, offRegion, pointKey, selectableIndexes, toScreen } from './geometry';
 
 const script = () => getEditor().script;
 
@@ -148,8 +148,8 @@ export type RegionMapMode = 'anchor' | 'scale' | 'screen';
 export function regionMapping(to: Rect | null, mode: RegionMapMode) {
   const sc = script();
   const f = mode === 'scale' ? rectToRect(boundsOf(sc.region), boundsOf(to)) : IDENTITY;
-  // node absolute không theo vùng – đổi vùng không dời điểm của nó
-  const abs = new Set(sc.steps.filter(isAbsolute).map((s) => s.id));
+  // node absolute / window không theo vùng – đổi vùng không dời điểm của nó
+  const abs = new Set(sc.steps.filter(offRegion).map((s) => s.id));
   return mapPoints(sc, sc.region, to, (p) => apply(f, p), (id) => mode !== 'anchor' && !abs.has(id));
 }
 

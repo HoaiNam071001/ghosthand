@@ -43,6 +43,9 @@ type Options struct {
 	AvoidCorners bool                        // lượt AI: điểm nằm ở góc dừng khẩn cấp → lỗi failsafe_zone, không đưa chuột tới (cornerguard.go)
 	Entry        device.EntryProbe           // lượt AI: dò ô đang nhận phím trước khi gõ – ô mật khẩu thì dừng, nhờ người dùng tự nhập (entryguard.go); nil = không xét
 	SecretEntry  bool                        // cùng Entry: người dùng đã đồng ý cho kịch bản này – node chỉ gồm một {{secret.<tên>}} được gõ vào ô mật khẩu
+	Targets      *device.TargetProbe         // hỏi cửa sổ nằm dưới điểm bấm / đang nhận phím (targetcheck.go); nil = không kiểm
+	CheckTarget  bool                        // cùng Targets: kiểm mọi node chuột / phím (lượt AI, Cài đặt → Khi chạy); false = chỉ node đặt onlyInWindow
+	PasteLines   bool                        // lượt AI: chữ có xuống dòng ở giữa thì dán thay vì gõ – Enter ở ô chat là gửi
 	WatchClicks  bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
 }
 
@@ -78,6 +81,8 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.rv.secrets, e.mask = o.Secrets, newMasker(o.Secrets)
 	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners, e.yield = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners, o.Yield
 	e.ask, e.entry, e.secretEntry = o.Ask, o.Entry, o.SecretEntry
+	e.target = targeting{probe: o.Targets, always: o.CheckTarget, elevate: o.Targets != nil && goruntime.GOOS == "windows"}
+	e.pasteLines = o.PasteLines
 	e.pasteAuto, e.imeCheck = goruntime.GOOS == "windows", true
 	e.step.Store(o.StepMode)
 	if o.KeepShots {

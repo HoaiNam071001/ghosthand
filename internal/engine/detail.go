@@ -79,6 +79,14 @@ func errDetail(err error) map[string]any {
 	if errors.As(err, &entry) {
 		return entry.detail()
 	}
+	var target *targetErr
+	if errors.As(err, &target) {
+		return target.detail()
+	}
+	var elevated *elevatedErr
+	if errors.As(err, &elevated) {
+		return map[string]any{"app": elevated.app}
+	}
 	var dialog *dialogErr
 	if errors.As(err, &dialog) {
 		return map[string]any{"dialog": dialog.d}

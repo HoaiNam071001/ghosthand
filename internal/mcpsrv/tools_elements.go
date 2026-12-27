@@ -39,22 +39,24 @@ func (s *Server) addElementTools() {
 }
 
 // appFor – app cần đọc phần tử: app gửi lên > app của cửa sổ khớp tên > "" (app có cửa sổ trên cùng).
-func (s *Server) appFor(window, app string) string {
+func (s *Server) appFor(window, app string) (string, error) {
 	if app = strings.TrimSpace(app); app != "" {
-		return app
+		return app, nil
 	}
-	q := strings.ToLower(strings.TrimSpace(window))
-	if q == "" {
-		return ""
+	ws, err := s.back.Windows()
+	if err != nil {
+		return "", nil
 	}
-	if ws, err := s.back.Windows(); err == nil {
-		for _, w := range ws {
-			if !w.Minimized && (strings.Contains(strings.ToLower(w.Title), q) || strings.Contains(strings.ToLower(w.App), q)) {
-				return w.App
-			}
+	best := model.RankWindows(ws, window)
+	if len(best) == 0 {
+		return "", nil
+	}
+	for _, w := range best[1:] {
+		if w.App != best[0].App { // nhiều cửa sổ cùng một app thì vẫn là app đó
+			return "", fmt.Errorf("nhiều app có cửa sổ khớp %q, gửi window: \"#id\" để chọn: %s", window, model.WindowList(best, 5))
 		}
 	}
-	return ""
+	return best[0].App, nil
 }
 
 // readItems đọc cây của app, rút gọn, lọc theo vùng (nil = không lọc) và find (nil = không lọc – 56 B3: lọc trước khi
@@ -100,7 +102,10 @@ func (s *Server) describeElements(in describeIn, r model.Rect) (*mcp.CallToolRes
 	if in.Window != "" || in.W > 0 {
 		area = &r
 	}
-	app := s.appFor(in.Window, in.App)
+	app, err := s.appFor(in.Window, in.App)
+	if err != nil {
+		return fail(err)
+	}
 	find, err := textop.NewFinder(in.Find)
 	if err != nil {
 		return fail(err)
@@ -132,7 +137,11 @@ func (s *Server) describeElements(in describeIn, r model.Rect) (*mcp.CallToolRes
 
 // markImage – screenshot marks:true: vẽ số lên phần tử bấm / gõ được trong vùng r, ghi danh sách vào out.
 func (s *Server) markImage(img image.Image, r model.Rect, in areaIn, app string, out map[string]any) (image.Image, error) {
-	items, _, omitted, err := s.readItems(s.appFor(in.Window, app), &r, element.OutlineOpts{InteractiveOnly: true}, nil)
+	app, err := s.appFor(in.Window, app)
+	if err != nil {
+		return nil, err
+	}
+	items, _, omitted, err := s.readItems(app, &r, element.OutlineOpts{InteractiveOnly: true}, nil)
 	if err != nil {
 		return nil, err
 	}

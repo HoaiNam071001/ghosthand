@@ -4,7 +4,7 @@ import { useState } from 'react';
 import NumInput from '../NumInput';
 import Segmented from '../Segmented';
 import AnchorField, { AnchorMap } from '../steps/AnchorField';
-import { boundsOf, endpoints, isAbsolute, refOf, setAnchor, setDragFromPrev, setDragRelative, updateStep, useScript } from '../../store';
+import { boundsOf, endpoints, offRegion, refOf, setAnchor, setDragFromPrev, setDragRelative, updateStep, useScript } from '../../store';
 import { numVarOf, Step } from '../../types';
 import { usesVar } from '../../anchor';
 import PointSource from './PointSource';
@@ -15,7 +15,7 @@ export const isMouse = (s: Step) => s.type === 'click' || s.type === 'double' ||
 export function MouseFields({ step: s, setPoint }: { step: Step; setPoint: SetPoint }) {
   const t = useT();
   const { region } = useScript();
-  const inZone = region && !isAbsolute(s); // node absolute: toạ độ màn hình, không theo vùng
+  const inZone = region && !offRegion(s); // node absolute / window: không theo vùng
   const set = (patch: Partial<Step>) => updateStep(s.id, patch);
   const mouse = isMouse(s);
   return (
@@ -63,7 +63,7 @@ function DragPoints({ step: s, setPoint }: { step: Step; setPoint: SetPoint }) {
   const t = useT();
   const script = useScript();
   const { region } = script;
-  const inZone = region && !isAbsolute(s);
+  const inZone = region && !offRegion(s);
   const ends = endpoints(script, region).get(s.id);
   const inRegion = inZone && <span className="ml-1.5 text-xs">{t('if.inRegion').trim()}</span>;
   // Bản đồ chung A + B: chọn điểm nào để đổi neo (chỉ điểm lưu vị trí – không phải "từ điểm trước" / "lệch so với A").

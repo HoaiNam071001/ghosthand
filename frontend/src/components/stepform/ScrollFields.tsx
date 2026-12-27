@@ -3,7 +3,7 @@ import NumInput from '../NumInput';
 import Segmented from '../Segmented';
 import AnchorField from '../steps/AnchorField';
 import ScrollMap from '../steps/ScrollMap';
-import { boundsOf, endpoints, isAbsolute, setAnchor, setScrollAt, toScreen, updateStep, useScript } from '../../store';
+import { boundsOf, endpoints, inWindow, offRegion, setAnchor, setScrollAt, toScreen, updateStep, useScript } from '../../store';
 import { pinnedInput, setPinnedValue } from '../../scriptInputs';
 import { insideBounds } from '../../anchor';
 import { ScrollDirection, Step } from '../../types';
@@ -16,7 +16,7 @@ export function ScrollFields({ step: s, setPoint }: { step: Step; setPoint: SetP
   const t = useT();
   const script = useScript();
   const { region } = script;
-  const inZone = region && !isAbsolute(s); // node absolute: toạ độ màn hình, không theo vùng
+  const inZone = region && !offRegion(s); // node absolute / window: không theo vùng
   const set = (patch: Partial<Step>) => updateStep(s.id, patch);
   return (
           <>
@@ -44,7 +44,7 @@ export function ScrollFields({ step: s, setPoint }: { step: Step; setPoint: SetP
             {(menu) => <>
             <AnchorField value={s.points[0]} onChange={(p) => setPoint(0, p)} onAnchor={(ax, ay) => setAnchor(s.id, 0, ax, ay)}
               pick={<PickButton step={s} />} menu={menu} />
-            {!insideBounds(toScreen(s.points[0], region, s), boundsOf(region, s)) && (
+            {!inWindow(s) && !insideBounds(toScreen(s.points[0], region, s), boundsOf(region, s)) && (
               <span className={errText}>
                 {t('sc.outside', { where: inZone ? t('sc.zone') : t('sc.screen'), w: boundsOf(region, s).w, h: boundsOf(region, s).h })}
                 {' '}{t('sc.outsideTip')}

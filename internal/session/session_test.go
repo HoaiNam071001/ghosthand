@@ -11,6 +11,7 @@ import (
 
 	"ghosthand/internal/device"
 	"ghosthand/internal/device/devicetest"
+	"ghosthand/internal/device/targettest"
 	"ghosthand/internal/model"
 	"ghosthand/internal/web"
 )
@@ -51,6 +52,8 @@ func testManager(t *testing.T) (*Manager, *events, *[]model.RunRecord) {
 		Corners:     func(context.Context, *device.TrackingInput, func()) {},
 		Touch:       func(context.Context, *device.TrackingInput, func() bool, func()) {},
 		EntryProbe:  func() device.Entry { return device.Entry{State: device.EntryClear} },
+		Targets:     targettest.SameTarget(),
+		CheckTarget: func() bool { return false },
 		Physical:    func(context.Context, func(device.PhysEvent)) error { return device.ErrPhysUnsupported },
 		YieldUser:   func() bool { return false },
 		YieldKeys:   func() bool { return true },

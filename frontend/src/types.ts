@@ -26,7 +26,7 @@ export const CAN_FAIL: StepType[] = ['waitImage', 'clickImage', 'waitPixel', 'wa
 // Cạnh: node from đi ra cổng port thì chạy node to. Mỗi cổng tối đa một cạnh. Khớp Edge trong model.go.
 export interface Edge { id: string; from: string; port: string; to: string }
 export type StepStatus = 'success' | 'fail' | 'skipped' | 'cancelled';
-export type ErrorCode = 'not_found' | 'timeout' | 'permission' | 'invalid_input' | 'cancelled' | 'end' | 'browser' | 'http_status' | 'network' | 'exit_code' | 'window_mismatch' | 'failsafe_zone' | 'protected_entry' | 'interrupted' | 'web_dialog' | 'internal';
+export type ErrorCode = 'not_found' | 'timeout' | 'permission' | 'invalid_input' | 'cancelled' | 'end' | 'browser' | 'http_status' | 'network' | 'exit_code' | 'window_mismatch' | 'failsafe_zone' | 'protected_entry' | 'target_changed' | 'elevated_target' | 'interrupted' | 'web_dialog' | 'internal';
 // Lượt thứ index (từ 1) của node lặp nodeId – khớp IterRef trong flow.go.
 export interface IterRef { nodeId: string; index: number }
 // Kết quả một lần chạy node (event engine:node) – khớp StepResult trong flow.go.
@@ -108,7 +108,7 @@ export interface Step extends AdvancedFields, TextFields {
   dragMs: number;
   dragFromPrev: boolean; // drag: bắt đầu từ chỗ chuột dừng ở bước chuột trước (bỏ qua points[0])
   dragRelative: boolean; // drag: points[1] là độ lệch (dx, dy) so với điểm bắt đầu
-  coordSpace?: "region" | "absolute"; // node có điểm: absolute = toạ độ màn hình thật (không cộng gốc vùng)
+  coordSpace?: "region" | "absolute" | "window"; // node có điểm: absolute = toạ độ màn hình thật (không cộng gốc vùng); window = trong khung cửa sổ winApp + winTitle, chỉ biết lúc chạy
   text: string; // type / webType: chuỗi cần gõ
   typeMode?: TypeMode; // type / webType: bỏ trống = tự chọn (Windows + không giống người: dán)
   keys: string[]; // key: phím chính theo tên robotgo (enter, tab, a, f5…)

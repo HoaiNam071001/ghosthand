@@ -1,9 +1,11 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 
 	"ghosthand/internal/model"
+	"ghosthand/internal/script"
 )
 
 // windowMismatchErr – node đặt OnlyInWindow nhưng cửa sổ đích mất hoặc không ở trước (46 C2).
@@ -34,6 +36,7 @@ func (e *Engine) guardWindow(s model.Step) error {
 	if hasFront {
 		// cửa sổ đang ở trước khớp là đủ – nhiều cửa sổ cùng app thì MatchWindow chọn theo thứ tự chồng, không đáng tin
 		if j, _ := model.MatchWindow([]model.WindowInfo{front}, s.WinApp, s.WinTitle, s.WinMatch); j == 0 {
+			e.aimWindow(front, s.WinTitle == "")
 			return nil
 		}
 	}
@@ -43,6 +46,38 @@ func (e *Engine) guardWindow(s model.Step) error {
 	if !hasFront || wins[i].ID != front.ID {
 		return &windowMismatchErr{fmt.Sprintf("cửa sổ %s không ở trước%s – chưa thao tác gì; thêm node Cửa sổ (focus) trước node này", want, frontNote(front, hasFront))}
 	}
+	e.aimWindow(front, s.WinTitle == "")
+	return nil
+}
+
+// useWindowFrame – node có điểm tính trong cửa sổ (coordSpace window, 66 C4): tìm cửa sổ, đưa lên trước, nhớ khung để tính điểm.
+func (e *Engine) useWindowFrame(ctx context.Context, s model.Step) error {
+	if s.CoordSpace != script.CoordWindow || len(s.Points) == 0 {
+		return nil
+	}
+	w, ok, err := e.findWindow(s)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		wins, _ := e.wins.List()
+		return &notFoundErr{msg: fmt.Sprintf("không thấy cửa sổ %s để tính điểm – chưa thao tác gì", windowLabel(s)), detail: windowMiss(s, wins)}
+	}
+	wins, err := e.wins.List()
+	if err != nil {
+		return err
+	}
+	if front, has := foreground(wins); !has || front.ID != w.ID {
+		if err := e.wins.Focus(w.ID); err != nil {
+			return err
+		}
+		if err := Sleep(ctx, focusSettleMs); err != nil {
+			return err
+		}
+		w = e.reread(w) // đang thu nhỏ thì khung cũ rỗng
+	}
+	e.winFrame = w.Box
+	e.aimWindow(w, false)
 	return nil
 }
 

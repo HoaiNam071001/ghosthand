@@ -104,6 +104,11 @@ func validateGuard(i int, s model.Step) error {
 	default:
 		return stepErr(i, s, "onlyInWindow", "loại node này không có công tắc onlyInWindow (chỉ chuột / phím)")
 	}
+	return validateWindowTarget(i, s)
+}
+
+// validateWindowTarget – cửa sổ đích của node chuột / phím (onlyInWindow, coordSpace window).
+func validateWindowTarget(i int, s model.Step) error {
 	if !slices.Contains(model.NameMatches, s.WinMatch) {
 		return stepErr(i, s, "winMatch", "cách so tên không hợp lệ: %q (trống = chứa | exact | regex)", s.WinMatch)
 	}

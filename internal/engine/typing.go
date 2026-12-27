@@ -35,18 +35,26 @@ func (e *Engine) typeText(ctx context.Context, text, mode string) error {
 	if text == "" {
 		return nil
 	}
+	check, err := e.typingTarget()
+	if err != nil {
+		return err
+	}
 	if usePaste(mode, e.pasteAuto, e.human != nil) {
-		return e.pasteText(ctx, text)
+		return e.pasteText(ctx, text, check)
+	}
+	if mode != model.TypeKeys && e.pasteLines && !e.entrySecret && strings.Contains(strings.TrimRight(text, "\r\n"), "\n") {
+		e.pasted = true // ô chat: Enter là gửi – gõ từng phím sẽ gửi đi từng đoạn
+		return e.pasteText(ctx, text, check)
 	}
 	if ime := e.runningIME(); ime != "" {
 		e.note(fmt.Sprintf("bộ gõ %s đang chạy có thể làm méo chữ khi gõ từng phím – tắt tiếng Việt (vd Ctrl+Shift) hoặc chọn cách nhập Dán", ime))
 	}
-	return e.typeKeys(ctx, text)
+	return e.typeKeys(ctx, text, check)
 }
 
 // typeKeys gõ từng ký tự để dừng / tạm dừng được giữa chừng với chuỗi dài; giống người thì theo nhịp humanize.Typing
 // (nhịp không đều, ngừng, gõ nhầm rồi xoá).
-func (e *Engine) typeKeys(ctx context.Context, text string) error {
+func (e *Engine) typeKeys(ctx context.Context, text string, check func(typed int) error) error {
 	var keys []humanize.Key
 	if e.human != nil {
 		keys = humanize.Typing(e.rng, *e.human, text)
@@ -70,6 +78,9 @@ func (e *Engine) typeKeys(ctx context.Context, text string) error {
 			typed--
 			continue
 		}
+		if err := check(typed); err != nil {
+			return err
+		}
 		if err := e.checkEntry(typed); err != nil {
 			return err
 		}
@@ -83,13 +94,16 @@ func (e *Engine) typeKeys(ctx context.Context, text string) error {
 
 // pasteText ghi text vào clipboard, bấm Ctrl/Cmd+V, rồi trả lại chữ cũ trong clipboard (clipboard cũ không phải chữ –
 // ảnh, file – thì không khôi phục được, để nguyên text).
-func (e *Engine) pasteText(ctx context.Context, text string) error {
+func (e *Engine) pasteText(ctx context.Context, text string, check func(typed int) error) error {
 	old, _ := e.clip.ReadText()
 	if err := e.clip.WriteText(text); err != nil {
 		return fmt.Errorf("không ghi được clipboard để dán: %w", err)
 	}
 	paste := model.Step{Keys: []string{"v"}, Modifiers: []string{shortcutMod()}, KeyMode: model.KeyChord}
-	err := e.pressKeys(ctx, paste)
+	err := check(0)
+	if err == nil {
+		err = e.pressKeys(ctx, paste)
+	}
 	if err == nil {
 		err = Sleep(ctx, pasteWaitMs)
 	}
@@ -119,6 +133,14 @@ func (e *Engine) runningIME() string {
 		e.ime = &name
 	}
 	return *e.ime
+}
+
+// noteTyping – ghi vào output khi chữ nhiều dòng đã được dán thay vì gõ (pasteLines).
+func (e *Engine) noteTyping(out map[string]any) map[string]any {
+	if e.pasted && out != nil {
+		out["newline"] = "paste"
+	}
+	return out
 }
 
 // note – lời nhắc của node đang chạy; execNode ghi vào nhật ký node (mức warn).

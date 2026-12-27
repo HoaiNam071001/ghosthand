@@ -43,6 +43,9 @@ func (e *Engine) pressKeys(ctx context.Context, s model.Step) error {
 			return err
 		}
 	}
+	if err := e.checkElevatedKeys(); err != nil {
+		return err
+	}
 	for _, m := range s.Modifiers {
 		if err := press(m, nil); err != nil {
 			return err

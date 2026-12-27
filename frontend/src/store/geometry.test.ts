@@ -40,4 +40,10 @@ describe('coordSpace absolute', () => {
     expect(ends.get('a')?.start).toEqual({ x: 110, y: 70 });
     expect(ends.get('b')?.start).toEqual({ x: 10, y: 20 });
   });
+
+  it('điểm trong cửa sổ: chưa biết chỗ trên màn hình', () => { // coordSpace window (66 C4)
+    const w = makeStep({ id: 'w', ref: 'n3', type: 'click', coordSpace: 'window', winApp: 'Safari', points: [{ x: 10, y: 20 }] });
+    expect(endpoints({ steps: [w], start: 'w', edges: [] }, region).get('w')).toEqual({ start: null, end: null, prevStep: null });
+    expect(selectableIndexes(w)).toEqual([]);
+  });
 });

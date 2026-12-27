@@ -8,7 +8,7 @@ import { simplifyStroke } from '../overlay/stroke';
 import { makeStep, Anchor, Point, Step, STEP_LABEL, StepPoint, StepType } from '../types';
 import { inWails, openOverlay, setWindowMode } from '../windowMode';
 import { getEditor, setEditor, setNotice } from './editor';
-import { boundsOf, centerPoint, endpoints, toRelative, toScreen } from './geometry';
+import { boundsOf, centerPoint, endpoints, inWindow, toRelative, toScreen } from './geometry';
 import { clearInsertAt, insertAfterSelected, insertNode, insertTarget, newId, setInsertAt, updateStep } from './nodes';
 import { flowTail } from '../flow/edit';
 import { updateCond } from './control';
@@ -37,7 +37,7 @@ export function setAnchor(id: string, index: number, ax: Anchor, ay: Anchor) {
   const s = steps.find((x) => x.id === id);
   const p = s?.points[index];
   if (!s || !p) return;
-  const q = anchorPoint(toScreen(p, region, s), boundsOf(region, s), ax, ay);
+  const q = inWindow(s) ? { ...p, ax, ay } : anchorPoint(toScreen(p, region, s), boundsOf(region, s), ax, ay);
   updateStep(id, { points: s.points.map((x, i) => (i === index ? q : x)) });
 }
 
@@ -212,7 +212,7 @@ export function placeStroke(screen: Point[]): boolean {
     return false;
   }
   pickTarget = null;
-  updateStep(target.id, { points: points as StepPoint[], shape: undefined, shapeW: undefined, shapeH: undefined });
+  updateStep(target.id, { points: points as StepPoint[], coordSpace: undefined, shape: undefined, shapeW: undefined, shapeH: undefined });
   setEditor({ selected: target.id, notice: tr('pt2.drawn', { n: points.length, ref: target.ref }) });
   setWindowMode('main');
   return true;
@@ -221,8 +221,10 @@ export function placeStroke(screen: Point[]): boolean {
 // Dời điểm thứ index của node id tới toạ độ màn hình screen (kéo marker, chọn lại điểm). Ngoài vùng → báo và giữ nguyên.
 export function movePoint(id: string, index: number, screen: Point): boolean {
   const sc = script();
-  const step = sc.steps.find((s) => s.id === id);
-  if (!step) return false;
+  const found = sc.steps.find((s) => s.id === id);
+  if (!found) return false;
+  // chọn trên màn hình thì không biết thuộc cửa sổ nào – về toạ độ thường
+  const step = inWindow(found) ? { ...found, coordSpace: undefined } : found;
   const rel = toRelative(screen, sc.region, step.points[index], step);
   if (!rel) {
     setNotice(tr('pt2.keepOld', { x: screen.x, y: screen.y }));
@@ -239,7 +241,7 @@ export function movePoint(id: string, index: number, screen: Point): boolean {
     }
     value = { x: screen.x - start.x, y: screen.y - start.y };
   }
-  updateStep(id, { points: step.points.map((p, i) => (i === index ? value : p)) });
+  updateStep(id, { points: step.points.map((p, i) => (i === index ? value : p)), coordSpace: step.coordSpace });
   setEditor({ selected: id, notice: tr('pt2.set', { label, p: fmtPoint(value) }) });
   return true;
 }

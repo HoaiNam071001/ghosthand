@@ -28,6 +28,10 @@ type Deps struct {
 	Corners func(ctx context.Context, in *device.TrackingInput, onHit func())
 	// EntryProbe – ô đang nhận phím có phải ô mật khẩu không (68, chỉ lượt AI); nil = device.ReadEntry.
 	EntryProbe device.EntryProbe
+	// Targets – cửa sổ nằm dưới điểm bấm / đang nhận phím (69); nil = device.SystemTargets. CheckTarget – lượt không do AI chạy
+	// cũng kiểm mọi cú bấm; nil = theo Cài đặt → Khi chạy.
+	Targets     *device.TargetProbe
+	CheckTarget func() bool
 	// Touch – lượt AI: người dùng đụng chuột (chuột tới chỗ engine không đưa tới) → onTouch (chạy tới khi ctx huỷ).
 	Touch func(ctx context.Context, in *device.TrackingInput, paused func() bool, onTouch func())
 	// Physical – cảm biến chuột / phím vật lý (67); nil = device.WatchPhysical.
@@ -121,6 +125,12 @@ func (d Deps) withDefaults() Deps {
 	}
 	if d.EntryProbe == nil {
 		d.EntryProbe = device.ReadEntry
+	}
+	if d.Targets == nil {
+		d.Targets = device.SystemTargets()
+	}
+	if d.CheckTarget == nil {
+		d.CheckTarget = func() bool { return store.CurrentSettings().Overlay.CheckTarget }
 	}
 	if d.Physical == nil {
 		d.Physical = device.WatchPhysical

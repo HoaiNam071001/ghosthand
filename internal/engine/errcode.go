@@ -27,6 +27,8 @@ func errCode(err error) string {
 	var dialog *dialogErr
 	var corner *cornerErr
 	var entry *entryErr
+	var target *targetErr
+	var elevated *elevatedErr
 	switch {
 	case errors.As(err, &nf), errors.Is(err, browser.ErrTabGone):
 		return model.ErrNotFound
@@ -52,6 +54,10 @@ func errCode(err error) string {
 		return model.ErrFailsafeZone
 	case errors.As(err, &entry):
 		return model.ErrProtectedEntry
+	case errors.As(err, &target):
+		return model.ErrTargetChanged
+	case errors.As(err, &elevated):
+		return model.ErrElevated
 	case errors.As(err, &dialog):
 		return model.ErrWebDialog
 	case errors.As(err, &exit):

@@ -231,12 +231,15 @@ func (e *Engine) clickImage(ctx context.Context, s model.Step) (map[string]any, 
 			return nil, err
 		}
 		out, p, box = h.output(), h.center(), h.Box
+		e.noteFound(s.ID, p, out)
+		e.aimFound(s.ID)
 	} else {
 		c, b, err := e.nodeBox(s.ImageFrom)
 		if err != nil {
 			return nil, err
 		}
 		out, p, box = map[string]any{}, c, b
+		e.aimFound(s.ImageFrom)
 	}
 	at := e.aim(model.Point{X: p.X + s.Dx, Y: p.Y + s.Dy}, box, s.Dx, s.Dy)
 	x, y := e.jitter(at.X, s.JitterPx), e.jitter(at.Y, s.JitterPx)

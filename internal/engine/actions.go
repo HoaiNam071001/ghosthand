@@ -21,6 +21,9 @@ const scrollGapMs = 30
 // click bấm tại chỗ chuột đang đứng; giống người thì nhấn giữ ClickHold rồi nhả (double click giữ cách của hệ điều hành
 // – tự gửi 2 lần nhấn / nhả không được nhận là double click trên macOS).
 func (e *Engine) click(ctx context.Context, button string, double bool) error {
+	if err := e.checkTarget(ctx); err != nil { // trước khi đưa cửa sổ dưới chuột lên – cửa sổ chen ngang thì đừng focus nó
+		return err
+	}
 	if err := e.focusUnderCursor(ctx); err != nil {
 		return err
 	}
@@ -45,6 +48,7 @@ func (e *Engine) move(ctx context.Context, x, y, size int) error {
 	if err := e.checkCorner(x, y); err != nil {
 		return err
 	}
+	e.pinTarget(x, y)
 	if e.human != nil {
 		return e.glide(ctx, x, y, size)
 	}
@@ -54,7 +58,11 @@ func (e *Engine) move(ctx context.Context, x, y, size int) error {
 
 // pointAt – toạ độ màn hình của điểm (neo theo vùng / màn hình, hoặc tính từ biến đã thay – F5b).
 func (e *Engine) pointAt(s model.Step, p model.Point) (model.Point, error) {
-	q, err := script.PointOnScreen(p, script.StepBounds(e.sc, e.screen, s))
+	b := script.StepBounds(e.sc, e.screen, s)
+	if s.CoordSpace == script.CoordWindow {
+		b = e.winFrame
+	}
+	q, err := script.PointOnScreen(p, b)
 	if err != nil {
 		return q, &invalidErr{err.Error()}
 	}
@@ -70,13 +78,18 @@ func (e *Engine) runStep(ctx context.Context, s model.Step, wait int) (map[strin
 	if err := e.guardWindow(s); err != nil {
 		return nil, err
 	}
+	if err := e.useWindowFrame(ctx, s); err != nil {
+		return nil, err
+	}
 	switch s.Type {
 	case model.StepWaitImage:
 		h, err := e.findImage(ctx, s)
 		if err != nil {
 			return nil, err
 		}
-		return h.output(), nil
+		out := h.output()
+		e.noteFound(s.ID, h.center(), out)
+		return out, nil
 	case model.StepClickImage:
 		return e.clickImage(ctx, s)
 	case model.StepWebWait, model.StepWebClick, model.StepWebType, model.StepWebRead, model.StepWebScroll:
@@ -235,6 +248,9 @@ func (e *Engine) doStep(ctx context.Context, s model.Step) error {
 			if err := e.move(ctx, x, y, 0); err != nil {
 				return err
 			}
+			if err := e.checkTarget(ctx); err != nil {
+				return err
+			}
 		}
 		return e.wheel(ctx, s.Direction, s.Amount)
 	case model.StepOpen:
@@ -306,6 +322,7 @@ func (e *Engine) drag(ctx context.Context, s model.Step, pt func(int) (int, int,
 	if err := e.checkCorner(bx, by); err != nil {
 		return err
 	}
+	e.target.fixed = true
 	if err := e.move(ctx, ax, ay, 0); err != nil {
 		return err
 	}

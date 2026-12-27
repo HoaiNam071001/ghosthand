@@ -117,6 +117,10 @@ type Engine struct {
 	entryMem     device.EntryMemory           // cửa sổ đang đứng ở ô mật khẩu
 	secretEntry  bool                         // Options.SecretEntry
 	entrySecret  bool                         // node đang chạy được gõ bí mật vào ô mật khẩu (setEntry)
+	target       targeting                    // kiểm tra cửa sổ đích trước khi bấm / gõ (targetcheck.go)
+	winFrame     model.Rect                   // node coordSpace window: khung cửa sổ đích (windowguard.go useWindowFrame)
+	pasteLines   bool                         // lượt AI: chữ nhiều dòng thì dán, không gõ từng phím (typing.go)
+	pasted       bool                         // node đang chạy đã đổi sang dán vì pasteLines
 	entryUnknown bool                         // node đang chạy đã gõ mà không biết ô nhận phím là ô gì
 	lastClick    *clickMark                   // ảnh trước node chuột vừa chạy – node kế lỗi thì so (clickwatch.go)
 	dialogText   string                       // chữ hộp thoại JS node web vừa tự đóng (webdialog.go)

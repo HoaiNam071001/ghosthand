@@ -6,10 +6,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** 69 (kiểm tra đích trước khi bấm) cùng 66 C4–C5.
-- **Xong code, chờ kiểm tra tay:** 68, 67, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** 69 (+ 66 C4–C5) → 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-12-27 (68, 67, 66 C1–C3).
+- **Đang làm:** 70 (chính sách AI).
+- **Xong code, chờ kiểm tra tay:** 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
+- **Tiếp theo:** 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (69, 68, 67, 66).
 
 ## Tính năng của hệ thống
 
@@ -92,7 +92,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Canvas khi chạy + nhật ký từng node | Đường đã đi, node xong / lỗi / ×n, bảng nhật ký (output, log, ảnh lúc lỗi), lời nhắn Kết thúc thành công | [20 F5](phase3/20-flow.md) |
 | 🧪 | Lịch sử chạy, debug | Lưu 50 lần chạy gần nhất / kịch bản, mở lại từ thư viện; điểm dừng, từng node (F10), chạy từ node, chạy riêng một node | [20 F5](phase3/20-flow.md), [20 F7](phase3/20-flow.md) |
 | 🧪 | Hẹn giờ, thông báo, CLI / API local | Chạy lúc HH:mm, báo Telegram / Discord / webhook, lệnh `ghosthand run`, API local cho chương trình khác (tắt mặc định). **Xong code 2026-10-20**, chưa thử tay | [22](phase3/22-hen-gio-cli-api.md) |
-| ⬜ | Kiểm tra cửa sổ đích ngay trước khi bấm / gõ | Cửa sổ khác chen lên thì không bấm; cửa sổ dời thì bấm theo; lượt AI luôn bật, lượt người dùng tuỳ chọn | [69](phase3/69-kiem-tra-dich.md) |
+| 🧪 | Kiểm tra cửa sổ đích ngay trước khi bấm / gõ | Cửa sổ khác chen lên thì không bấm; cửa sổ dời thì bấm theo; lượt AI luôn bật, lượt người dùng tuỳ chọn | [69](phase3/69-kiem-tra-dich.md) |
 | ⬜ | Dòng thời gian lượt chạy, tự khám, nhật ký | Xem lại từng thao tác của AI; `ghosthand doctor` / `self-check`; log xoay vòng đã che bí mật | [76](phase3/76-van-hanh.md) |
 
 ### AI
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**72 / 86 bước xong code** · 🧪 **[368 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**72 / 86 bước xong code** · 🧪 **[378 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -188,10 +188,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [63. Layout chính kiểu ribbon](phase3/63-layout-ribbon.md) | 8 / 8 | [10 việc](checks.md) |
 | 🟡 đang làm | [64. Chọn ngôn ngữ giao diện](phase3/64-ngon-ngu-vi-en.md) | 4 / 5 |  |
 | 🟡 đang làm | [65. Chọn element trên Wisp → thêm step vào kịch bản](phase3/65-chon-element-tu-wisp.md) | 5 / 6 |  |
-| 🟡 đang làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 3 / 5 | [1 việc](checks.md) |
+| 🟡 đang làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 5 / 5 | [2 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | 9 / 9 | [7 việc](checks.md) |
 | 🟡 đang làm | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | 6 / 8 | [6 việc](checks.md) |
-| ⬜ chưa làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 0 / 8 |  |
+| 🟡 đang làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 8 / 8 | [9 việc](checks.md) |
 | ⬜ chưa làm | [70. Chính sách AI](phase3/70-chinh-sach-ai.md) | 0 / 8 |  |
 | ⬜ chưa làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 0 / 7 |  |
 | ⬜ chưa làm | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 0 / 8 |  |

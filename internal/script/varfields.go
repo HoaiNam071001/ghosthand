@@ -37,7 +37,7 @@ func VarFields(s *model.Step) []VarField {
 	for i := range s.NumVars {
 		out = append(out, VarField{Name: fmt.Sprintf("numVars[%d].expr", i), Ptr: &s.NumVars[i].Expr, Num: true})
 	}
-	if s.OnlyInWindow { // cửa sổ đích của công tắc chỉ-thao-tác-trong-cửa-sổ (46 C2); node Cửa sổ / chờ sự kiện tự thêm bên dưới
+	if s.OnlyInWindow || s.CoordSpace == CoordWindow { // cửa sổ đích của node chuột / phím (46 C2, 66 C4); node Cửa sổ / chờ sự kiện tự thêm bên dưới
 		add("winApp", &s.WinApp, false)
 		add("winTitle", &s.WinTitle, false)
 	}
