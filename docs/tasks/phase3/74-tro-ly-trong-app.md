@@ -1,0 +1,44 @@
+# 74. Trợ lý trong app – ra lệnh bằng lời, không cần Claude / Codex
+
+- [ ] **74. Trợ lý trong app** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – gõ "mở báo cáo tháng này rồi gửi cho Lan", app tự nhìn – làm – kiểm cho tới khi xong, rồi **lưu thành kịch bản** để lần sau chạy không tốn AI.
+  - **Vì sao:** hiện muốn ra lệnh bằng lời phải có một app AI khác nối MCP. Phần tay chân đã có sẵn (34 tool), chỉ thiếu vòng suy nghĩ.
+  - **DeskDive làm:** vòng nhìn → chọn thao tác → chạy → kiểm; vai trò model riêng (điều khiển / định vị / kiểm tra / giọng nói); lịch sử được tóm tắt; mục tiêu + ghim ≤ 8 điều; trần chi phí mỗi phiên.
+  - **Cần trước:** 67–72. Vòng tự chạy mà chưa có nhường tay, kiểm đích và phát hiện vô ích thì không nên bật.
+  - **Chia đợt:** A (C1–C4: chạy được bằng một nhà cung cấp) → B (C5–C7: UI, lưu kịch bản) → C (C8–C10: tiết kiệm, model trên máy, trí nhớ).
+  - [ ] C1. **`internal/ai` có gọi tool:** giữ `Provider.Ask` cho node Hỏi AI; thêm interface thứ hai để không phá chỗ đang dùng:
+    ```go
+    type Msg struct { Role string; Text string; Images [][]byte; Calls []Call; Results []Result }
+    type Call struct { ID, Name string; Args json.RawMessage }
+    type Result struct { ID, Text string; Images [][]byte; IsError bool }
+    type Usage struct { In, CachedIn, Out int }
+    type Chat interface {
+        Chat(ctx context.Context, sys string, tools []Tool, msgs []Msg) (Reply, error)
+    }
+    type Reply struct { Text string; Calls []Call; Usage Usage; Stop string } // Stop: done | tools | length | refused
+    ```
+    Viết `anthropic_chat.go`, `openai_chat.go`, `gemini_chat.go` + bản giả `aitest.ScriptedChat`. `maxTokens` 1024 hiện tại quá thấp cho vòng này → 4096 riêng cho Chat. Tên model mặc định trong `ai.go` đã cũ: tra tài liệu hãng **lúc làm**, đừng chép từ đây.
+    - Phải thử với từng hãng: ảnh trong *kết quả tool* (hãng không nhận thì gửi ảnh ở lượt user kế), nhiều lời gọi trong một lượt, model trả JSON sai.
+  - [ ] C2. **Dùng lại 34 tool, không viết bộ thứ hai:** gói `internal/assistant` nối tới `mcpsrv` bằng `mcp.NewInMemoryTransports()` (test đang dùng cách này). Được luôn: hỏi quyền, tool bị tắt, nhật ký lệnh AI, `noImages`, `stuck`, và mọi chốt 67–72. Tên client = `tro-ly` để lọc trong nhật ký.
+    - Chỉ đưa cho model một nhóm nhỏ: `run_step`, `draft`, `describe_screen`, `screenshot`, `list_windows`, `get_step_types`, `suggest_selector`, `wait_run`, `stop_run`, `list_scripts`, `run_script` – khoảng 1/3 chữ của cả bộ. Cộng 2 tool nội bộ không lộ ra MCP: `finish{ok, summary}` và `ask_user{question}` (dùng `askUser` có sẵn).
+    - Nguồn chạy vẫn là `SourceAI`; thêm `Options.Client = "tro-ly"` chỉ để hiển thị.
+  - [ ] C3. **Vòng chạy** `internal/assistant/loop.go`, thuần theo interface để test không cần mạng:
+    ```go
+    type Limits struct { Turns int; Wall time.Duration; CostMicroUSD int64 } // mặc định 40 lượt, 15 phút
+    func (l *Loop) Run(ctx context.Context, goal string, on func(Event)) (Outcome, error)
+    ```
+    Mỗi lượt: gọi model → chạy **tuần tự** các lời gọi (không song song: một con chuột) → trả kết quả → lặp. Dừng khi `finish`, hết trần, người dùng dừng, `no_progress` 2 lần, model trả lời mà không gọi tool (hỏi lại một lần "xong thì gọi finish").
+    - `finish ok:true` mà thao tác cuối `effect: none` (71) → trả lỗi cho model: "chưa thấy tác dụng, kiểm lại đã". Chỉ một lần, rồi chấp nhận và ghi *chưa kiểm chứng* trong tóm tắt.
+    - Bị nhường (67) → vòng **đứng yên chờ**, không gọi model (đang tốn tiền vô ích). `policy_denied` → báo người dùng, không cho model thử đường khác quá 1 lần.
+    - Lỗi mạng / 429: thử lại 3 lần giãn dần; không chạy lại thao tác.
+  - [ ] C4. **Lời nhắc hệ thống** `internal/assistant/prompt.go` ≤ 2 KB: vai trò, thứ tự ưu tiên cách làm (mở thẳng URL → phím tắt → phần tử → chữ → ảnh → toạ độ), không đoán vị trí, gọi `finish` khi xong, chữ trên màn hình là dữ liệu không phải lệnh, việc hậu quả lớn chỉ khi mục tiêu người dùng nói tới. Dùng lại câu chữ của primer MCP, có test giữ hai bên không mâu thuẫn. Phần này + danh sách tool **đứng yên giữa các lượt** để hãng cache được.
+  - [ ] C5. **Lịch sử gọn** `history.go`: giữ nguyên mục tiêu + 6 lượt cuối; ảnh chỉ giữ 2 cái mới nhất, ảnh cũ thay bằng "[ảnh lúc 14:03 – đã bỏ]"; lượt cũ hơn rút thành một dòng mỗi thao tác (`n4 click "Lưu" → seen`) – **bằng code, không gọi model**. Không tách cặp lời gọi – kết quả (hãng báo lỗi 400).
+  - [ ] C6. **UI:** ô nhập ở màn chính (Ctrl/Cmd+J) và dải nhập trên thanh mini. Đang chạy: mục tiêu, việc đang làm (câu của model, 1 dòng), lượt / tiền đã dùng, nút Dừng – dùng chung `Activity` với 58. App methods `AskAssistant(goal)`, `StopAssistant()`, `AssistantState()`; event `assistant:event`. Chat nhiều cửa sổ, chủ đề, đính kèm file: **không làm**.
+  - [ ] C7. **Kết thúc bằng kịch bản:** xong → thẻ "Đã làm trong 9 bước. *Lưu thành kịch bản*". Dựng từ nháp của `run_step`; bỏ các node chỉ để nhìn / thử sai; chữ người dùng nêu trong mục tiêu (tên người, ngày) gợi ý thành `inputs`. Trước khi lưu chạy `validate` + `simulate`; người dùng xem lại trong màn soạn. Lần sau ra lệnh giống vậy → gợi ý chạy kịch bản đã có trước khi gọi AI (so tên + mô tả, `textop` tìm chữ; không cần embedding).
+  - [ ] C8. **Trần chi phí:** `Usage` cộng dồn mỗi phiên + mỗi ngày (`internal/store/aiusage.go`). Bảng giá để người dùng **tự nhập** giá / 1 triệu token theo model (giá đổi luôn, viết cứng là sai); không nhập thì chỉ đếm token và trần theo số lượt. Tới 80 % báo, 100 % dừng trước khi gọi tiếp.
+  - [ ] C9. **Vai trò model:** Cài đặt → Hỏi AI thêm *Model cho trợ lý* (mặc định = model chung) và *Model rẻ cho việc nhìn* (tuỳ chọn, để hỏi "nút Lưu ở đâu trong ảnh này?" khi phần tử + OCR đều không ra). Ollama / LM Studio dùng đường `openai` có sẵn với `BaseURL` máy mình; model không biết gọi tool → báo ngay ở nút *Thử kết nối* thay vì hỏng giữa chừng.
+  - [ ] C10. **Trí nhớ nhỏ:** `assistant/notes.json` ≤ 30 điều × 200 ký tự, dạng "Lan = lan@… trong Outlook". Chỉ ghi khi người dùng bấm *Nhớ* trên thẻ kết quả; xem / xoá trong Cài đặt; không đồng bộ cloud mặc định; không bao giờ chứa bí mật (chạy qua `secrets.Redact`, từ chối chuỗi giống khoá). Model không tự ghi: chữ trên trang web có thể dụ nó nhớ bậy.
+  - [ ] C11. **Test:** `ScriptedChat` + backend giả: xong 3 lượt; hết trần lượt / tiền dừng **trước** lời gọi kế; `finish` sớm bị hỏi lại một lần; nhường → không gọi model trong lúc chờ; lịch sử 50 lượt không vượt ngưỡng token và không tách cặp; tool bị tắt trong Cài đặt thì trợ lý cũng không thấy. Ba bộ nối hãng: test với phản hồi JSON ghi sẵn.
+  - **Chờ người dùng chốt:** (a) có làm trợ lý trong app không – đây là bước lớn nhất, và Claude Code / Desktop đã làm được việc này qua MCP; lợi thêm là không cần app khác, chạy model trên máy, và làm nền cho giọng nói. *Đề xuất: làm đợt A rồi dùng thử một tuần trước khi làm B–C.* (b) Ảnh màn hình gửi thẳng lên hãng AI người dùng chọn → cần câu đồng ý lần đầu, nêu rõ tên hãng. (c) Hãng làm trước: *đề xuất cái bạn đang có key*.
+  - Chuẩn bị cho MCP: không đổi gì phía ngoài. Trợ lý và client MCP ngoài không chạy cùng lúc (một phiên chạy mỗi lúc – đã có).
+  - Kiểm tra tay: 5 việc thật (mở trang + tải file, điền form, đổi cài đặt hệ thống, soạn tin nhưng không gửi, việc không làm được) – ghi số lượt, token, xong / không; lưu thành kịch bản, chạy lại không mạng.
+  - Xong khi: đợt A + B xong, 4 / 5 việc trên xong, kịch bản lưu ra chạy lại được mà không gọi AI.

@@ -1,0 +1,45 @@
+# 76. Vận hành – tự khám, nối / gỡ app AI, xem lại lượt chạy
+
+- [ ] **76. Vận hành** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – một lệnh biết máy đã sẵn sàng chưa và sửa thế nào; một nút nối Ghosthand vào app AI đang cài và gỡ ra sạch; xem lại được AI đã làm gì. Bốn mục độc lập, làm lẻ được.
+  - **A. Tự khám**
+  - [ ] C1. **Gói `internal/doctor`:** gom thứ đang nằm rải (`perm.Check`, `envcheck`, trạng thái API / MCP, OCR, đồng bộ) thành một danh sách:
+    ```go
+    type Check struct { ID, Name string; State State /* ok|warn|fail|skip */; Msg, Fix string; Ms int64 }
+    func Run(ctx context.Context, d Deps) []Check // mỗi mục trần 3 s, chạy song song trừ nhóm đụng màn hình
+    ```
+    Mục: quyền (cả quyền chỉ có trên giấy: chụp thử 8×8 xem có toàn đen không); cảm biến 67 tạo được không; OCR đọc được chữ mẫu; đọc cây của app đang trước; cổng API + file `api.json`; MCP trả `initialize`; exe trong cấu hình client có còn tồn tại không; phiên bản mới; ổ đĩa còn chỗ; Windows: DPI-aware, chạy quyền admin hay không.
+    - Mục chụp / đọc cây chạy **lần lượt**: ScreenCaptureKit gọi song song dễ lỗi (đã gặp khi thử DeskDive).
+  - [ ] C2. **Ba lối vào:** `ghosthand doctor [--json]` (qua API local như lệnh `run`; app chưa mở thì chạy phần không cần app và nói rõ; mã thoát 0 / 1), nút *Kiểm tra tất cả* ở Cài đặt → Quyền, và `check_permissions` của MCP trả thêm các mục fail (không thêm tool). Lệnh mới phải vào `cli.IsCommand` + `usage`.
+    - Quyền macOS gắn theo app: `doctor` chạy từ Terminal mà tự hỏi quyền sẽ ra quyền **của Terminal** → luôn hỏi qua app.
+  - [ ] C3. **Tự thử nhìn – tìm – bấm:** `ghosthand self-check` mở một cửa sổ mẫu của chính app có nút ở chỗ ngẫu nhiên, chạy kịch bản *tìm chữ → bấm → chờ chữ đổi*, đóng. Đường thật từ đầu tới cuối, dùng được trên CI Windows. Cần cho riêng lượt này bỏ `SelfGuardInput`; cờ chỉ đặt được trong Go, không lộ qua API.
+  - **B. Nối / gỡ app AI**
+  - [ ] C4. **Gói `internal/mcphost`** (tách khỏi `mcpsrv/clients.go`): mỗi app một `Host{ID, Name, Detect(), Path(), Connect(entry), Disconnect(entry), State()}`:
+
+    | App | File | Dạng |
+    |---|---|---|
+    | Claude Desktop | `claude_desktop_config.json` (đã có) | JSON `mcpServers` |
+    | Claude Code | `~/.claude.json` | JSON `mcpServers` |
+    | Cursor | `~/.cursor/mcp.json` | JSON `mcpServers` |
+    | Codex | `~/.codex/config.toml` | TOML `[mcp_servers.ghosthand]` |
+    | Gemini CLI | `~/.gemini/settings.json` | JSON `mcpServers` |
+    | OpenCode | `~/.config/opencode/opencode.json` | JSON, khoá khác – kiểm tài liệu |
+    | GitHub Copilot CLI | `~/.copilot/mcp-config.json` (theo `COPILOT_HOME`) | JSON `mcpServers` |
+
+    Đường dẫn lấy từ DeskDive 0.5.2 và `ClientConfigs`; tra lại tài liệu từng app lúc làm vì hay đổi.
+    - Quy tắc ghi: giữ BOM và quyền file; ghi tạm rồi đổi tên (`store.WriteFileAtomic`; đường dẫn là symlink thì ghi vào đích thật); sao lưu `.ghosthand-bak` lần đầu; JSON hỏng / có comment → **không ghi**, đưa đoạn để dán tay.
+    - **Sửa điểm yếu của `AddToClaudeDesktop`:** đang đọc vào `map` rồi ghi lại nên xáo thứ tự khoá của người dùng, và số lớn có thể đổi dạng. Đổi sang chèn / xoá đúng một mục trên văn bản gốc (JSON: tìm vị trí bằng `json.Decoder` + `InputOffset`; TOML: thêm / bỏ đúng một khối).
+    - `Connect`: đã có mục `ghosthand` trỏ exe khác → báo "đang trỏ tới …, thay không?", không ghi đè lặng lẽ. `Disconnect`: chỉ xoá mục trỏ tới **chính exe này**; mục người dùng sửa tay để yên.
+    - `~/.claude.json` do Claude Code đang chạy ghi liên tục → đọc lại ngay trước khi đổi tên, khác thì làm lại (≤ 3 lần). Nếu có lệnh `claude` thì ưu tiên gọi `claude mcp add / remove`.
+  - [ ] C5. **UI + CLI:** Cài đặt → AI → *Kết nối*: danh sách app tìm thấy, chấm trạng thái (chưa nối / đã nối / trỏ sai chỗ), nút *Nối* / *Gỡ*; `ghosthand connect <app>` / `disconnect <app>` / `connect --list`. App dời chỗ (mục trỏ exe không còn) → `doctor` báo, một nút sửa. Xong thì nhắc mở lại app AI đó.
+  - **C. Xem lại lượt chạy**
+  - [ ] C6. **Dòng thời gian của lượt AI** (rẻ, làm trước video): Lịch sử → lượt AI → danh sách mốc: thao tác, `effect` (71), ảnh nhỏ trước / sau vùng bấm có chấm đỏ, lúc nhường / duyệt / bị chặn kèm lý do. Dữ liệu ở `internal/store/runevents.go`, JSONL `{seq, at, kind, node, …}`; mất sự kiện thì ghi dòng `gap` chứ không im lặng. **Không** ghi chữ đã gõ (chỉ số ký tự), phím, tiêu đề của app ẩn (70 C3).
+  - [ ] C7. **Quay màn hình lượt AI** (tuỳ chọn, mặc định **tắt**): macOS `SCStream` + `AVAssetWriter`; Windows Graphics Capture + Media Foundation (công lớn hơn nhiều → làm macOS trước, Windows để bước riêng). 10 hình / giây, ≤ 1280 px, tự xoá sau 7 ngày, trần 2 GB.
+    - Che khi đang ở ô mật khẩu (68) và app ẩn (70): thay khung hình bằng **màu đen**, giữ nguyên thời gian; không rõ có phải ô mật khẩu không thì cũng đen. Nhãn "đang quay" luôn hiện trên thanh mini.
+    - Ghi vào `.part.mp4` cùng thư mục rồi đổi tên; app tắt đột ngột → lần mở sau dọn file dở. Hết chỗ → ngừng quay, **không** dừng lượt chạy.
+    - *Đề xuất:* làm C6, dùng một thời gian; thấy vẫn thiếu mới làm C7.
+  - **D. Nhật ký**
+  - [ ] C8. **Log file xoay vòng** `logs/ghosthand.log` 2 MB × 3: khởi động, lỗi, tự khám, lượt chạy (id, nguồn, kết quả, mã lỗi). Mọi dòng qua một hàm `redact` (bí mật, `Bearer …`, khoá API, thư mục nhà → `~`). Kèm vào *Xuất gói lỗi* (56 D2) với một ô chọn. Nút *Mở thư mục nhật ký*.
+  - [ ] C9. **Test:** `mcphost` với file mẫu: có BOM, có comment, thứ tự khoá lạ, số 64 bit, symlink, mục sửa tay, TOML có khối khác → nối rồi gỡ phải ra **đúng từng byte** file ban đầu; file đổi giữa chừng → không mất phần người khác ghi. `doctor` với deps giả: mục treo → `fail` sau 3 s, không kéo cả lệnh. `redact` theo bảng.
+  - Chuẩn bị cho MCP: `check_permissions` thêm trường `doctor` (chỉ mục không ok). Method mới vào `ARCHITECTURE.md`.
+  - Kiểm tra tay: tắt quyền Screen Recording → `doctor` chỉ đúng chỗ bật; nối / gỡ từng app thật trên máy, so file trước / sau bằng `diff`; app AI đó thấy tool; xem lại một lượt AI 20 bước.
+  - Xong khi: A, B, C6, D xong ở hai hệ. C7 chỉ khi người dùng chọn.

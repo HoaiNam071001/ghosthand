@@ -8,8 +8,8 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 - **Đang làm:** không có bước dở.
 - **Xong code, chờ kiểm tra tay:** 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** chưa chọn – xem bảng *Tổng quan*. Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-11-16 (63 xong code: layout ribbon kiểu Word – trang Tệp, inspector nổi, viền resize).
+- **Tiếp theo:** đề xuất 66 C1–C3 → 67 → 68 → 69 (+ 66 C4–C5) → 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); mục *Chờ người dùng chốt* ở từng file. Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (thêm kế hoạch 67–76, chưa code).
 
 ## Tính năng của hệ thống
 
@@ -65,6 +65,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Phần tử app không cần chuột, hệ điều hành | Bấm / đặt giá trị / tick qua AX / UIA, chờ sự kiện giao diện, đọc tài liệu; chạy lệnh (người duyệt), Shortcuts, nguồn, thông tin máy, tiến trình, bộ gõ, màn hình / âm thanh, zip, thông báo, kho bí mật | [43 E, S](phase3/43-node-chuyen-sau.md) |
 | 🧪 | Đọc chữ vùng, thống kê lần chạy, gói kịch bản | Node *Đọc chữ vùng* (OCR cả vùng → biến, rẽ nhánh theo chữ; OCR Windows đọc được chữ đậm cỡ lớn); dòng thống kê ở Lịch sử chạy (% thành công, trung bình, node hay lỗi); xuất / nhập gói .zip kèm file CSV / ảnh | [28](phase3/28-mo-rong.md) |
 | 🟡 | Kịch bản mẫu để test | Nút *Mẫu thử* ở Thư viện: mẫu đơn giản cho từng loại bước + nhiều kiểu web app, chạy trên sân thử cục bộ / vài web thật – còn chốt giữ / xoá `examples/` cũ | [33](phase3/33-mau-thu.md) |
+| ⬜ | Chỉ chỗ cho người dùng | Node `guide`: khoanh chỗ cần bấm + lời nhắn, chờ người dùng tự bấm; hình không lọt vào ảnh chụp | [73](phase3/73-che-do-huong-dan.md) |
 
 ### Rẽ nhánh & luồng
 
@@ -91,6 +92,8 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Canvas khi chạy + nhật ký từng node | Đường đã đi, node xong / lỗi / ×n, bảng nhật ký (output, log, ảnh lúc lỗi), lời nhắn Kết thúc thành công | [20 F5](phase3/20-flow.md) |
 | 🧪 | Lịch sử chạy, debug | Lưu 50 lần chạy gần nhất / kịch bản, mở lại từ thư viện; điểm dừng, từng node (F10), chạy từ node, chạy riêng một node | [20 F5](phase3/20-flow.md), [20 F7](phase3/20-flow.md) |
 | 🧪 | Hẹn giờ, thông báo, CLI / API local | Chạy lúc HH:mm, báo Telegram / Discord / webhook, lệnh `ghosthand run`, API local cho chương trình khác (tắt mặc định). **Xong code 2026-10-20**, chưa thử tay | [22](phase3/22-hen-gio-cli-api.md) |
+| ⬜ | Kiểm tra cửa sổ đích ngay trước khi bấm / gõ | Cửa sổ khác chen lên thì không bấm; cửa sổ dời thì bấm theo; lượt AI luôn bật, lượt người dùng tuỳ chọn | [69](phase3/69-kiem-tra-dich.md) |
+| ⬜ | Dòng thời gian lượt chạy, tự khám, nhật ký | Xem lại từng thao tác của AI; `ghosthand doctor` / `self-check`; log xoay vòng đã che bí mật | [76](phase3/76-van-hanh.md) |
 
 ### AI
 
@@ -107,6 +110,14 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Hình minh hoạ động cho node | Bảng Thêm node: chọn / rê một loại node thì hiện hoạt hoạ ngắn (SVG / CSS theo theme) diễn tả node làm gì, chữ là phụ; mọi loại node | [47](phase3/47-hinh-minh-hoa-node.md) |
 | 🧪 | AI nhìn màn hình theo phần tử | Ảnh đánh số phần tử, cây giao diện rút gọn mọi app, so sánh trước / sau, gợi ý selector bền | [43 A](phase3/43-node-chuyen-sau.md) |
 | 🧪 | AI bên trong flow | Node Hỏi AI (nhiều nhà cung cấp, cả AI chạy trên máy); gọi tool MCP khác ở node của 55 | [31d](phase3/31-mcp-ai.md) |
+| ⬜ | Nhường quyền khi chạm phím / nút chuột | Cảm biến phần cứng, nhả nút đang giữ ngay, Esc tạm dừng, Esc đôi dừng hẳn | [67](phase3/67-nhuong-quyen-that.md) |
+| ⬜ | Không gõ vào ô mật khẩu | Nhận ra ô mật khẩu ở mỗi ký tự, nhờ người dùng tự nhập, tô đen trong ảnh | [68](phase3/68-o-mat-khau.md) |
+| ⬜ | Chính sách AI + thẻ duyệt | App / trang cấm, app AI không được nhìn, nút Gửi / Thanh toán / Xoá phải duyệt | [70](phase3/70-chinh-sach-ai.md) |
+| ⬜ | Kết quả có bằng chứng | Thao tác có làm màn hình đổi không, chặn lặp vô ích, không gửi lại ảnh y hệt | [71](phase3/71-ket-qua-co-bang-chung.md) |
+| ⬜ | AI chạy cụm thao tác | `run_step` nhận nhiều node, ghim cửa sổ, gọi lại không chạy hai lần | [72](phase3/72-ai-chay-cum-thao-tac.md) |
+| ⬜ | Trợ lý trong app | Ra lệnh bằng lời ngay trong Ghosthand, xong lưu thành kịch bản; trần chi phí, model trên máy | [74](phase3/74-tro-ly-trong-app.md) |
+| ⬜ | Giọng nói | Giữ phím để nói, nói "dừng" để dừng | [75](phase3/75-giong-noi.md) |
+| ⬜ | Nối / gỡ app AI một nút | Claude Code, Cursor, Codex, Gemini… giữ nguyên phần còn lại của file cấu hình | [76](phase3/76-van-hanh.md) |
 
 ### Giao diện & nền tảng
 
@@ -125,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**71 / 76 bước xong code** · 🧪 **[354 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**71 / 86 bước xong code** · 🧪 **[354 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -178,6 +189,16 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🟡 đang làm | [64. Chọn ngôn ngữ giao diện](phase3/64-ngon-ngu-vi-en.md) | 4 / 5 |  |
 | 🟡 đang làm | [65. Chọn element trên Wisp → thêm step vào kịch bản](phase3/65-chon-element-tu-wisp.md) | 5 / 6 |  |
 | ⬜ chưa làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 0 / 5 |  |
+| ⬜ chưa làm | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | 0 / 9 |  |
+| ⬜ chưa làm | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | 0 / 8 |  |
+| ⬜ chưa làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 0 / 8 |  |
+| ⬜ chưa làm | [70. Chính sách AI](phase3/70-chinh-sach-ai.md) | 0 / 8 |  |
+| ⬜ chưa làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 0 / 7 |  |
+| ⬜ chưa làm | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 0 / 8 |  |
+| ⬜ chưa làm | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 0 / 7 |  |
+| ⬜ chưa làm | [76. Vận hành](phase3/76-van-hanh.md) | 0 / 9 |  |
+| ⬜ chưa làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 0 / 11 |  |
+| ⬜ chưa làm | [75. Giọng nói](phase3/75-giong-noi.md) | 0 / 9 |  |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [43. Node chuyên sâu](phase3/43-node-chuyen-sau.md) | 43 / 43 | [22 việc](checks.md) |
 | ✅ xong | [40. Nhận dạng chữ / ảnh tốt hơn](phase3/40-nhan-dang.md) | 12 / 12 |  |
@@ -280,6 +301,16 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 16a1u | [64. Chọn ngôn ngữ vi / en](phase3/64-ngon-ngu-vi-en.md) | Người dùng yêu cầu (2026-11-16): L1 khung i18n tự viết + L2 nút chọn trước, rồi dịch theo đợt L3 → L5 |
 | 16a1v | [65. Chọn element trên Wisp → thêm step](phase3/65-chon-element-tu-wisp.md) | Người dùng yêu cầu (2026-11-17, bước 06 của plan Wisp `../flash-app`; phía Wisp xong): P1–P2 (nhận sự kiện `pick`, đổi thành step) trước, rồi P3–P4 (UI) |
 | 16a1w | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | Người dùng yêu cầu (2026-11-24, sau lần `run_step` click thiếu `points` bấm ở (0,0)): C1 tìm gốc, C2–C3 chặn sai / chặn vùng góc trước, rồi C4–C5 |
+| 16a1x | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | Người dùng yêu cầu (2026-12-27, lấy ưu điểm của DeskDive – [bảng đối chiếu](../hoc-tu-deskdive.md)): làm sau 66 C1–C3; nền an toàn cho 68–75 – chạm phím / nút chuột là AI nhường và nhả tay ngay |
+| 16a1y | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | Người dùng yêu cầu (2026-12-27): sau 67 (bàn giao cần phân biệt phím của người thật) |
+| 16a1z | [69. Kiểm tra đích trước khi bấm](phase3/69-kiem-tra-dich.md) | Người dùng yêu cầu (2026-12-27): làm C1 (`HitTarget`) rồi quay lại 66 C4–C5 dùng chung, sau đó phần còn lại |
+| 16a1za | [70. Chính sách AI](phase3/70-chinh-sach-ai.md) | Người dùng yêu cầu (2026-12-27): sau 67 + 69 (thẻ duyệt cần cú bấm thật + biết app đích); C6 sau 73 |
+| 16a1zb | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | Người dùng yêu cầu (2026-12-27): sau 69; cần cho 72 và 74 |
+| 16a1zc | [72. AI chạy cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | Người dùng yêu cầu (2026-12-27): sau 67, 69, 71 – không có ba bước đó thì chạy liền nhiều node là bấm mù |
+| 16a1zd | [73. Vẽ chỉ dẫn + chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | Người dùng yêu cầu (2026-12-27): độc lập, làm C1–C3 lúc nào cũng được; C4 cần 70 C2 |
+| 16a1ze | [76. Vận hành](phase3/76-van-hanh.md) | Người dùng yêu cầu (2026-12-27): bốn mục rời; phần nối / gỡ app AI (B) không phụ thuộc bước nào, làm sớm được |
+| 16a1zf | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | Người dùng yêu cầu (2026-12-27): bước lớn nhất, sau 67–72; làm đợt A rồi dùng thử |
+| 16a1zg | [75. Giọng nói](phase3/75-giong-noi.md) | Người dùng yêu cầu (2026-12-27): sau cùng, cần 74 |
 | 16a2 | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | Người dùng yêu cầu (2026-10-20): ngay sau 41 – chờ màn hình đứng yên thay Chờ cố định, lặp qua danh sách + tìm tất cả, tính toán / xử lý chữ; làm trên Mac được |
 | 16a3 | [43. Node chuyên sâu](phase3/43-node-chuyen-sau.md) | Người dùng yêu cầu (2026-10-20): sau 42, xen kẽ 40 O0–O3 (máy Windows) – trình duyệt Chromium thường không CDP, phần tử app không cần chuột, hệ điều hành, ảnh đánh số / cây giao diện cho AI trước 31c; mỗi việc một node |
 | 16b | [40. Nhận dạng chữ / ảnh tốt hơn](phase3/40-nhan-dang.md) | Người dùng yêu cầu (2026-10-20): làm sau 31b, trước 31c – Windows chưa đọc được tiếng Việt (`Windows.Media.Ocr`); 31c (AI soạn bằng cách thử, ảnh mẫu) cần đọc chữ / tìm ảnh đáng tin |
