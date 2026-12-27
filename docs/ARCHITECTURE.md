@@ -325,7 +325,7 @@ Dòng thời gian của AI (76 C6): `session/timeline.go` đổi kết quả nod
 
 `internal/batch` – chạy nhiều kịch bản một lượt (61 M2): `batch.go` (`Batch`, `Start` / `Status` / `Stop` / `Wait`, `Row`, `Status`), `targets.go` (`Request`, `Select`, `Resolve`), `table.go` (`RowLine`, `Summary`). App nối ở `app/batchrun.go`.
 
-`internal/schedule` – `schedule.go` (`Due`, `Loop`). `internal/notify` – `notify.go` (`Send`: Telegram / Discord / webhook, kèm PNG). Model hẹn giờ: `model/schedule.go` (`Schedule`, `Check`, `NextRun`); lưu: `store/schedules.go`; revision kịch bản `store/revision.go`; `store/apiinfo.go` (`api.json`, `NewToken`); cài đặt API trong `store/settings.go`.
+`internal/schedule` – `schedule.go` (`Due`, `Loop`), `watch.go` (`Watcher` – canh màn hình 76 C11: kích hoạt lúc vừa thấy; nhìn bằng `engine/sight.go`, nối ở `app/watchapi.go`, kiểu `model/watch.go`; giao diện `ScheduleTrigger.tsx`, chữ + node canh được ở `flow/schedule.ts`). `internal/notify` – `notify.go` (`Send`: Telegram / Discord / webhook, kèm PNG). Model hẹn giờ: `model/schedule.go` (`Schedule`, `Check`, `NextRun`); lưu: `store/schedules.go`; revision kịch bản `store/revision.go`; `store/apiinfo.go` (`api.json`, `NewToken`); cài đặt API trong `store/settings.go`.
 
 `internal/update` – bản mới + tự cập nhật: `update.go` (`Version`, `Commit`, `BuiltAt` – gắn lúc build, `Check` hỏi GitHub Releases, so số phiên bản), `running.go` (59: `Current` – bản đang chạy cho `/health` + MCP `app_info`), `install.go` (`PickAsset`, `Download` tải + kiểm sha256, `ExtractExe`), `install_darwin.go` (mở dmg, `MacSwapScript`), `install_windows.go` (`WinInstallScript` / `WinPortableScript`), `install_other.go` (hệ khác: báo không hỗ trợ).
 

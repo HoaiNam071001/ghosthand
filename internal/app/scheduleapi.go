@@ -30,6 +30,7 @@ type ScheduleError struct {
 
 func (a *App) startScheduler(ctx context.Context) {
 	go schedule.Loop(ctx, store.Schedules, a.fireSchedule)
+	a.startWatcher(ctx)
 }
 
 // ListSchedules – mọi hẹn giờ.
@@ -45,6 +46,9 @@ func (a *App) SetSchedule(s model.Schedule) error {
 		return fmt.Errorf("không thấy file %s", s.Path)
 	}
 	if err := s.Check(); err != nil {
+		return err
+	}
+	if err := watchReady(s); err != nil {
 		return err
 	}
 	if err := store.EditSchedules(func(m map[string]model.Schedule) { m[s.Path] = s }); err != nil {
@@ -66,7 +70,7 @@ func (a *App) RemoveSchedule(path string) error {
 // fireSchedule – tới giờ: chạy kịch bản; không chạy được (đang chạy kịch bản khác, file mất, chưa đồng ý thao tác
 // nguy hiểm…) thì báo lỗi + gửi thông báo lỗi.
 func (a *App) fireSchedule(s model.Schedule) {
-	if s.Repeat == model.RepeatOnce {
+	if s.Repeat == model.RepeatOnce && s.Watch == nil {
 		_ = a.RemoveSchedule(s.Path)
 	}
 	a.mu.Lock()
@@ -118,10 +122,18 @@ func (a *App) onRunEnd(st session.Status, err error) {
 // notifyRun gửi thông báo nếu hẹn giờ có bật và kết quả khớp "Gửi khi".
 func (a *App) notifyRun(s model.Schedule, st session.Status) {
 	ok := st.State == session.StateSuccess
-	if s.Notify == "" || s.Notify == model.NotifyNone || (s.NotifyOn == model.NotifyOnDone && !ok) || (s.NotifyOn == model.NotifyOnError && ok) {
+	if (s.NotifyOn == model.NotifyOnDone && !ok) || (s.NotifyOn == model.NotifyOnError && ok) {
 		return
 	}
 	msg := notify.Message{Text: runText(st), Fields: map[string]any{"runId": st.RunID, "script": st.Script, "path": s.Path, "state": st.State, "error": st.Error, "durationMs": st.DurationMs}}
+	a.sendNotify(s, msg)
+}
+
+// sendNotify gửi msg (kèm ảnh màn hình nếu hẹn giờ yêu cầu) tới đích của hẹn giờ; không đặt đích thì thôi.
+func (a *App) sendNotify(s model.Schedule, msg notify.Message) {
+	if s.Notify == "" || s.Notify == model.NotifyNone {
+		return
+	}
 	if s.Screenshot {
 		msg.Image = screenPNG()
 	}

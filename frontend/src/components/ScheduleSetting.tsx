@@ -7,11 +7,12 @@ import { GetInputMemory } from '../../wailsjs/go/app/App';
 import { useEditor } from '../store';
 import { errorText } from '../engineStore';
 import { removeSchedule, saveSchedule, scheduleOf, useSchedules } from '../scheduleStore';
+import { waitNodes } from '../flow/schedule';
 import ScheduleDialog, { Schedule, ScheduleRow } from './ScheduleDialog';
 
 export default function ScheduleSetting() {
   const t = useT();
-  const { path } = useEditor();
+  const { path, script } = useEditor();
   const value = scheduleOf(useSchedules(), path);
   const [open, setOpen] = useState(false);
   const [presets, setPresets] = useState<string[]>([]);
@@ -41,7 +42,7 @@ export default function ScheduleSetting() {
   return (
     <>
       <ScheduleRow value={value} onEdit={edit} disabledHint={path ? undefined : t('scx.needFile')} />
-      {open && <ScheduleDialog value={value} presets={presets} onSave={save} onRemove={remove} onClose={() => setOpen(false)} error={error} />}
+      {open && <ScheduleDialog value={value} presets={presets} waits={waitNodes(script)} onSave={save} onRemove={remove} onClose={() => setOpen(false)} error={error} />}
     </>
   );
 }

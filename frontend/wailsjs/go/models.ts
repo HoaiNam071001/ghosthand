@@ -1792,6 +1792,28 @@ export namespace model {
 		    return a;
 		}
 	}
+	export class Watch {
+	    kind: string;
+	    text: string;
+	    app: string;
+	    stepId: string;
+	    run: boolean;
+	    restS: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Watch(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.text = source["text"];
+	        this.app = source["app"];
+	        this.stepId = source["stepId"];
+	        this.run = source["run"];
+	        this.restS = source["restS"];
+	    }
+	}
 	export class Schedule {
 	    path: string;
 	    time: string;
@@ -1803,6 +1825,7 @@ export namespace model {
 	    notifyTarget: string;
 	    notifyOn: string;
 	    screenshot: boolean;
+	    watch?: Watch;
 	
 	    static createFrom(source: any = {}) {
 	        return new Schedule(source);
@@ -1820,7 +1843,26 @@ export namespace model {
 	        this.notifyTarget = source["notifyTarget"];
 	        this.notifyOn = source["notifyOn"];
 	        this.screenshot = source["screenshot"];
+	        this.watch = this.convertValues(source["watch"], Watch);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class ScriptMeta {
 	    createdBy?: string;
@@ -2369,6 +2411,7 @@ export namespace model {
 	        this.ports = source["ports"];
 	    }
 	}
+	
 	export class WindowInfo {
 	    id: number;
 	    title: string;

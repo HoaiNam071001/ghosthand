@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"ghosthand/internal/perm"
+	"ghosthand/internal/vision"
 )
 
 //go:embed sample.png
@@ -55,26 +56,11 @@ func Capture(granted bool, shoot func() (image.Image, error)) Probe {
 		if err != nil {
 			return Check{State: Fail, Msg: err.Error(), Fix: "tắt rồi bật lại quyền Ghi màn hình cho Ghosthand, sau đó mở lại app"}
 		}
-		if allBlack(img) {
+		if vision.AllBlack(img) {
 			return Check{State: Fail, Msg: "ảnh chụp đen hoàn toàn", Fix: "mở khoá màn hình; vẫn đen thì tắt rồi bật lại quyền Ghi màn hình cho Ghosthand, sau đó mở lại app"}
 		}
 		return Check{State: OK}
 	}}
-}
-
-// allBlack xem lưới điểm 32×32 là đủ: màn hình thật luôn có thanh menu, chữ, viền sáng hơn đen tuyệt đối.
-func allBlack(img image.Image) bool {
-	b := img.Bounds()
-	const n = 32
-	for y := range n {
-		for x := range n {
-			r, g, bl, _ := img.At(b.Min.X+(2*x+1)*b.Dx()/(2*n), b.Min.Y+(2*y+1)*b.Dy()/(2*n)).RGBA()
-			if r|g|bl > 0x0300 {
-				return false
-			}
-		}
-	}
-	return true
 }
 
 // OCR đọc thử một ảnh mẫu có sẵn chữ – không dùng màn hình thật.

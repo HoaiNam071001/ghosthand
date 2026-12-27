@@ -36,6 +36,7 @@ type Schedule struct {
 	NotifyTarget string `json:"notifyTarget"`
 	NotifyOn     string `json:"notifyOn"` // done | error | both
 	Screenshot   bool   `json:"screenshot"`
+	Watch        *Watch `json:"watch,omitempty"` // có = kích hoạt khi thấy trên màn hình, bỏ qua Time / Repeat / Days (watch.go)
 }
 
 // clock – giờ, phút của s.Time.
@@ -51,22 +52,12 @@ func (s Schedule) clock() (int, int, error) {
 
 // Check – lỗi cấu hình hẹn giờ (trước khi lưu).
 func (s Schedule) Check() error {
-	if _, _, err := s.clock(); err != nil {
-		return err
+	trigger := s.checkClock
+	if s.Watch != nil {
+		trigger = s.Watch.Check
 	}
-	switch s.Repeat {
-	case RepeatOnce, RepeatDaily:
-	case RepeatWeekdays:
-		if len(s.Days) == 0 {
-			return fmt.Errorf("chưa chọn ngày nào trong tuần")
-		}
-		for _, d := range s.Days {
-			if d < 1 || d > 7 {
-				return fmt.Errorf("ngày %d không hợp lệ (1 = T2 … 7 = CN)", d)
-			}
-		}
-	default:
-		return fmt.Errorf("lặp lại %q không hợp lệ", s.Repeat)
+	if err := trigger(); err != nil {
+		return err
 	}
 	switch s.Notify {
 	case "", NotifyNone:
@@ -84,11 +75,35 @@ func (s Schedule) Check() error {
 	return nil
 }
 
+func (s Schedule) checkClock() error {
+	if _, _, err := s.clock(); err != nil {
+		return err
+	}
+	switch s.Repeat {
+	case RepeatOnce, RepeatDaily:
+	case RepeatWeekdays:
+		if len(s.Days) == 0 {
+			return fmt.Errorf("chưa chọn ngày nào trong tuần")
+		}
+		for _, d := range s.Days {
+			if d < 1 || d > 7 {
+				return fmt.Errorf("ngày %d không hợp lệ (1 = T2 … 7 = CN)", d)
+			}
+		}
+	default:
+		return fmt.Errorf("lặp lại %q không hợp lệ", s.Repeat)
+	}
+	return nil
+}
+
 // isoDay – 1 = T2 … 7 = CN.
 func isoDay(t time.Time) int { return (int(t.Weekday())+6)%7 + 1 }
 
 // NextRun – lần chạy đầu tiên sau after (không tính đúng after) theo giờ địa phương của after; lỗi cấu hình → false.
 func NextRun(s Schedule, after time.Time) (time.Time, bool) {
+	if s.Watch != nil {
+		return time.Time{}, false
+	}
 	hh, mm, err := s.clock()
 	if err != nil {
 		return time.Time{}, false

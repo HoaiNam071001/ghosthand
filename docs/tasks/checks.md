@@ -4,6 +4,12 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C11 – Canh màn hình (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Cài đặt chạy → *Tự chạy* → *Khi thấy trên màn hình* → chữ "Có đơn mới" → *Báo cho tôi*; mở Ghi chú gõ đúng chữ đó → vài giây sau có thông báo, để yên không báo lại
+- [ ] Đổi sang *Chạy kịch bản*, xoá chữ rồi gõ lại sau 1 phút → kịch bản chạy đúng một lần
+- [ ] *Cửa sổ mở* với tên một app → mở cửa sổ app đó thì báo
+- [ ] Để canh cả ngày: máy không nóng, không tốn pin rõ rệt (xem Activity Monitor)
+
 ## 76 C6 – Dòng thời gian của AI (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Nhờ AI làm một việc khoảng 20 bước → Lịch sử chạy → *AI đã làm*: đủ các bước, ảnh trước / sau đúng chỗ, chấm đỏ đúng nút đã bấm
 - [ ] Trong lúc AI làm: chạm chuột, từ chối một lần xin phép, bấm dừng → mỗi việc có một dòng nói đúng lý do

@@ -5,6 +5,7 @@ import { ReactNode } from 'react';
 import { useLang } from '../../i18n';
 import { useEditor } from '../../store';
 import { fileName, forgetRecent, newScript, openRecent, openSample, useFile } from '../../scriptFile';
+import { scheduleChip, scheduleSummary } from '../../flow/schedule';
 import { scheduleOf, useSchedules } from '../../scheduleStore';
 import { openRun, useRunLog } from '../../runStore';
 import { inWails } from '../../windowMode';
@@ -52,7 +53,7 @@ export default function HomePage({ onDone }: { onDone: () => void }) {
             <span className="min-w-0 truncate font-semibold">{script.name}</span>
             {script.meta?.createdBy === 'ai' && <AIChip />}
             <span className="text-xs text-muted">{dirty ? tr('home.dirty') : tr('home.current')}</span>
-            {sched && <span className="ml-auto font-mono text-[11px] text-muted" title={tr('home.schedAt', { time: sched.time })}>⏱ {sched.time}</span>}
+            {sched && <span className="ml-auto font-mono text-[11px] text-muted" title={scheduleSummary(sched)}>{scheduleChip(sched)}</span>}
           </div>
           {recent.filter((r) => r !== path && !trialPaths.has(r)).map((r) => (
             <div key={r} className={rowCls}>

@@ -522,6 +522,7 @@
         "kind": "list",
         "items": [
           "**Schedule**: once, daily or on working days; results can be reported via Telegram / Discord. The app must be open – if it is closed the time is missed and not made up.",
+          "**When seen on screen** (same *Auto-run* dialog): watch for a text, a window opening, or whatever a wait node of the script looks for. When seen it *tells you* or *runs the script*. It counts only when it has just appeared: not if it was already there, and again only after it goes away and comes back.",
           "**Command line**: `ghosthand run script.json --set name=An --preset \"Set 1\"` sends it to the app (it starts the app if not open – see [[chapter:settings-api]]).",
           "**Batch testing**: `ghosthand test folder/ sample:typing --samples` runs several scripts in turn (a failing script does not stop the rest and is not saved in Run history), printing one line per script: passed / failed with the error code + failing node. `--samples` takes every sample that runs on the playground (`--all` adds real-web samples / ones needing manual preparation). The AI does the same with the `run_batch` tool – the app asks you once for the whole batch.",
           "**Local API** for other programs and **AI via MCP** – see [[chapter:ai-mcp]]."
