@@ -16,6 +16,7 @@ import (
 	"ghosthand/internal/annotate"
 	"ghosthand/internal/batch"
 	"ghosthand/internal/device/devicetest"
+	"ghosthand/internal/doctor"
 	"ghosthand/internal/element"
 	"ghosthand/internal/envcheck"
 	"ghosthand/internal/model"
@@ -37,6 +38,7 @@ type fakeBackend struct {
 	sess          *session.Manager // phiên chạy thật, thiết bị giả (runBackend trong run_test.go)
 	in            *devicetest.FakeInput
 	perms         []perm.Item
+	doctor        []doctor.Check
 	settings      store.MCPSettings // tool tắt (31b2)
 	limited       bool
 	page          web.PageCheck // probe_page trả (44)
@@ -80,6 +82,7 @@ func (f *fakeBackend) Recent() []string             { return f.recent }
 func (f *fakeBackend) Editor() Editor               { return f.editor }
 func (f *fakeBackend) ScriptsDir() (string, error)  { return f.dir, nil }
 func (f *fakeBackend) OpenInApp(path string) error  { f.opened = append(f.opened, path); return nil }
+func (f *fakeBackend) Doctor() []doctor.Check       { return f.doctor }
 func (f *fakeBackend) Permissions() []perm.Item     { return f.perms }
 func (f *fakeBackend) EnvWarnings(sc *model.Script) []envcheck.Warning {
 	return envcheck.Check(sc, f.env)

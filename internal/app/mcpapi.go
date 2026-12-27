@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"os"
 	"slices"
 	"time"
 
@@ -98,9 +97,7 @@ func (b mcpBackend) Permissions() []perm.Item { return perm.Check(perm.System{})
 
 // EnvWarnings – dò môi trường trước khi chạy (61 M3): trình duyệt hỏi nơi lưu, hộp thoại lạ, cửa sổ trình duyệt nhỏ.
 func (b mcpBackend) EnvWarnings(sc *model.Script) []envcheck.Warning {
-	app, _ := store.BrowserProfile()
-	ws, _ := device.SystemWindows{}.List() // không đọc được cửa sổ thì chỉ bỏ phần dò cửa sổ
-	return envcheck.Check(sc, envcheck.Env{Windows: ws, NoTouch: !device.HasPhysicalSensor(), Downloads: envcheck.DownloadPrompts(envcheck.Profiles(app), os.ReadFile)})
+	return envWarnings(sc, eyes.AsWindows())
 }
 
 func (b mcpBackend) SecretNames() []string { return store.Secrets().Names() }

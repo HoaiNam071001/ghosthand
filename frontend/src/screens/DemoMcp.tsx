@@ -1,11 +1,12 @@
 // Màn #demo-mcp (bước 55 M8): tab Cài đặt → MCP server + form đối số sinh từ schema, dữ liệu giả, không cần Go.
 import { useState } from 'react';
+import { DoctorList } from '../components/settings/DoctorPanel';
 import McpHostList from '../components/settings/McpHostList';
 import McpLibrary from '../components/settings/McpLibrary';
 import McpServerForm, { EMPTY_DRAFT, ServerDraft } from '../components/settings/McpServerForm';
 import McpServerList from '../components/settings/McpServerList';
 import MCPSchemaForm from '../components/stepform/MCPSchemaForm';
-import { DEMO_HOSTS, DEMO_LIBRARY, DEMO_SCHEMA, DEMO_SERVERS } from '../demo/mcpDemo';
+import { DEMO_CHECKS, DEMO_HOSTS, DEMO_LIBRARY, DEMO_SCHEMA, DEMO_SERVERS } from '../demo/mcpDemo';
 import { schemaFields } from '../flow/mcpSchema';
 
 const none = () => {};
@@ -26,6 +27,8 @@ export default function DemoMcp() {
       <section className="flex flex-col gap-2 rounded-panel border border-line bg-surface p-4">
         <span className="font-semibold">Cài đặt → AI → Kết nối</span>
         <McpHostList list={DEMO_HOSTS} busy="" done="claude-desktop" onConnect={none} onDisconnect={none} />
+        <span className="mt-4 font-semibold">Cài đặt → Quyền → Kiểm tra tất cả</span>
+        <DoctorList checks={DEMO_CHECKS} />
         <span className="mt-4 font-semibold">Node Gọi tool MCP – form đối số từ inputSchema</span>
         <div className="grid grid-cols-2 gap-2">
           <MCPSchemaForm fields={schemaFields(DEMO_SCHEMA)} args={args} onChange={setArgs} varProps={{ inputs: [], nodeVars: [] }} />

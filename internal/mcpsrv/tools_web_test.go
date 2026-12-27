@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"ghosthand/internal/doctor"
 	"ghosthand/internal/perm"
 	"ghosthand/internal/web"
 )
@@ -93,6 +94,13 @@ func TestCheckPermissions(t *testing.T) {
 	out, isErr := call(t, cs, "check_permissions", nil)
 	if isErr || len(out["permissions"].([]any)) != 2 {
 		t.Fatalf("check_permissions: %v", out)
+	}
+	if _, has := out["doctor"]; has {
+		t.Errorf("không có gì hỏng thì không gửi doctor: %v", out)
+	}
+	fb.doctor = []doctor.Check{{ID: "capture", State: doctor.Fail, Msg: "đen"}}
+	if out, _ = call(t, cs, "check_permissions", nil); len(out["doctor"].([]any)) != 1 {
+		t.Errorf("thiếu mục hỏng: %v", out)
 	}
 	pref, _ := call(t, cs, "get_preferences", nil)
 	if miss, _ := pref["missingPermissions"].([]any); len(miss) != 1 {

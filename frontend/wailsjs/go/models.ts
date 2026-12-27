@@ -294,6 +294,33 @@ export namespace app {
 
 }
 
+export namespace doctor {
+	
+	export class Check {
+	    id: string;
+	    name: string;
+	    state: string;
+	    msg?: string;
+	    fix?: string;
+	    ms: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Check(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.state = source["state"];
+	        this.msg = source["msg"];
+	        this.fix = source["fix"];
+	        this.ms = source["ms"];
+	    }
+	}
+
+}
+
 export namespace element {
 	
 	export class Suggestion {

@@ -26,6 +26,7 @@ const usage = `Cách dùng:
   ghosthand run <file.json> [--preset "Tên bộ"] [--set KEY=GIÁ_TRỊ]… [--countdown GIÂY] [--no-wait]
 %s
 %s
+%s
   ghosthand quit      thoát app đang mở (từ chối khi đang chạy kịch bản / kịch bản chưa lưu), chờ tới khi tắt hẳn
 
   --preset     bộ giá trị input đã lưu trong form Chạy của app
@@ -33,7 +34,7 @@ const usage = `Cách dùng:
   --countdown  đếm ngược trước khi chạy (mặc định 0)
   --no-wait    gửi lệnh rồi thoát ngay, in runId (mặc định: chờ xong, in tiến độ)
 
-Mã thoát: 0 xong (test: mọi kịch bản qua) · 1 lỗi / bị dừng · 2 sai lệnh · 3 không nối được app`
+Mã thoát: 0 xong (test: mọi kịch bản qua) · 1 lỗi / bị dừng (doctor: có mục hỏng) · 2 sai lệnh · 3 không nối được app`
 
 // Args – lệnh run đã đọc.
 type Args struct {
@@ -46,7 +47,7 @@ type Args struct {
 
 // IsCommand – args (không gồm tên chương trình) là lệnh CLI (không mở giao diện).
 func IsCommand(args []string) bool {
-	return len(args) > 0 && slices.Contains([]string{"run", "test", "connect", "disconnect", "quit", "help", "--help", "-h"}, args[0])
+	return len(args) > 0 && slices.Contains([]string{"run", "test", "connect", "disconnect", "doctor", "quit", "help", "--help", "-h"}, args[0])
 }
 
 var errHelp = errors.New("help")
@@ -114,7 +115,14 @@ func Main(args []string, c *Client, out, errOut io.Writer) int {
 	if len(args) == 1 && args[0] == "quit" {
 		return c.Quit(out, errOut)
 	}
-	help := fmt.Sprintf(usage, testUsage, connectUsage)
+	help := fmt.Sprintf(usage, testUsage, connectUsage, doctorUsage)
+	if args[0] == "doctor" {
+		asJSON, err := parseDoctor(args)
+		if code, done := parseResult(err, help, out, errOut); done {
+			return code
+		}
+		return c.Doctor(asJSON, out, errOut)
+	}
 	if args[0] == "connect" || args[0] == "disconnect" {
 		req, err := parseConnect(args)
 		if code, done := parseResult(err, help, out, errOut); done {

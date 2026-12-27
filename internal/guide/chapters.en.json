@@ -757,6 +757,10 @@
       {
         "kind": "p",
         "text": "Lists the permissions the app needs, with those required by the open script first. **Grant** triggers the macOS permission prompt; **Open System Settings** opens the right page. After granting, return to the app – the tab re-checks itself. Details: [[chapter:quyen]]."
+      },
+      {
+        "kind": "p",
+        "text": "**Check everything** goes through it all at once: permissions, whether screen capture returns a real picture, text reading, the AI port, connected AI apps, new version, disk space; each broken item comes with a fix. Command line: `ghosthand doctor` (add `--json` for other programs to read)."
       }
     ]
   },

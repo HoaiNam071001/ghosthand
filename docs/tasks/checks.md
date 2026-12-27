@@ -4,6 +4,12 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C1–C2 – Tự khám (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Cài đặt → Quyền → *Kiểm tra tất cả*: xong trong vài giây, máy bình thường thì báo *Máy đã sẵn sàng*
+- [ ] Tắt quyền Ghi màn hình → danh sách chỉ đúng chỗ bật, không hiện hộp thoại nào của macOS
+- [ ] Terminal: `ghosthand doctor` khi app đang mở và khi app đã thoát (lúc thoát phải nói rõ phần chưa kiểm tra được, không tự mở app)
+- [ ] Windows: `ghosthand doctor` có mục *Toạ độ theo pixel thật* báo ổn ở màn 125 %
+
 ## 76 C4–C5 – Nối / gỡ app AI (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Cài đặt → AI → *Kết nối*: đúng các app AI đang có trên máy, chấm trạng thái đúng
 - [ ] Chép file cấu hình ra chỗ khác, bấm *Nối* rồi *Gỡ* từng app → `diff` hai file không khác gì

@@ -6,6 +6,7 @@ import {app} from '../models';
 import {mcpmap} from '../models';
 import {update} from '../models';
 import {mcphost} from '../models';
+import {doctor} from '../models';
 import {script} from '../models';
 import {pack} from '../models';
 import {engine} from '../models';
@@ -68,6 +69,8 @@ export function DeleteSecret(arg1:string):Promise<void>;
 export function DisconnectMCPHost(arg1:string):Promise<mcphost.Info>;
 
 export function Displays():Promise<Array<app.DisplayInfo>>;
+
+export function Doctor():Promise<Array<doctor.Check>>;
 
 export function EmbedSample(arg1:model.Script,arg2:string):Promise<script.EmbedResult>;
 

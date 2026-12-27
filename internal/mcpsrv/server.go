@@ -13,6 +13,7 @@ import (
 
 	"ghosthand/internal/annotate"
 	"ghosthand/internal/batch"
+	"ghosthand/internal/doctor"
 	"ghosthand/internal/element"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/envcheck"
@@ -51,6 +52,7 @@ type Backend interface {
 	OpenInApp(path string) error
 	Displays() []Display
 	NoteCapture()                 // AI vừa chụp / đọc màn hình – app báo người dùng (chấm đỏ trên thanh mini, tắt được trong Cài đặt)
+	Doctor() []doctor.Check       // tự khám (76 C2): chỉ mục hỏng / cảnh báo, ngoài quyền và env
 	Permissions() []perm.Item     // quyền hệ điều hành + trạng thái (bước 48) – không bật hộp thoại
 	SecretNames() []string        // tên bí mật trong kho (bước 43 S10) – KHÔNG bao giờ có giá trị
 	MCPServers() []MCPServerEntry // MCP server ngoài + tool đã tải (bước 55 M7) – chỉ để đọc

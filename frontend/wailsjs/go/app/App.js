@@ -102,6 +102,10 @@ export function Displays() {
   return window['go']['app']['App']['Displays']();
 }
 
+export function Doctor() {
+  return window['go']['app']['App']['Doctor']();
+}
+
 export function EmbedSample(arg1, arg2) {
   return window['go']['app']['App']['EmbedSample'](arg1, arg2);
 }

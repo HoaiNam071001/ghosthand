@@ -1,6 +1,6 @@
 // Trang Cài đặt trong trang Tệp (bước 63; trước là hộp thoại mở bằng bánh răng): menu dọc ít mục (settings/SettingsNav), mục gom nhiều phần thì có tab ngang.
 // Các phần: Lưu trữ – thư mục kịch bản / ảnh (bước 41, settings/StorageSettings), Màn hình – cạnh đặt thanh overlay (bước 49) + viền lúc đang chạy (58 D5, settings/OverlaySettings), Trình duyệt – Chrome của app / Wisp cho node web (bước 62, settings/WebBrowserSettings),
-// Bí mật – kho mật khẩu / token (bước 43 S10, settings/SecretsSettings), Quyền – quyền hệ điều hành (bước 48, settings/PermSettings), API – dòng lệnh + API local (bước 22, settings/ApiSettings), AI qua MCP (bước 31, settings/McpSettings), Giới hạn AI – app / trang / việc AI không được làm (bước 70, settings/AiPolicySettings), MCP server – server ngoài node Gọi tool MCP dùng (bước 55, settings/McpServersSettings), Đồng bộ – Google Drive (bước 54, settings/SyncSettings), Giới thiệu – phiên bản + kiểm tra bản mới (settings/AboutSettings).
+// Bí mật – kho mật khẩu / token (bước 43 S10, settings/SecretsSettings), Quyền – quyền hệ điều hành (bước 48, settings/PermSettings) + tự khám (76, settings/DoctorPanel), API – dòng lệnh + API local (bước 22, settings/ApiSettings), AI qua MCP (bước 31, settings/McpSettings), Giới hạn AI – app / trang / việc AI không được làm (bước 70, settings/AiPolicySettings), MCP server – server ngoài node Gọi tool MCP dùng (bước 55, settings/McpServersSettings), Đồng bộ – Google Drive (bước 54, settings/SyncSettings), Giới thiệu – phiên bản + kiểm tra bản mới (settings/AboutSettings).
 // Mở ở tab nào / mục nào: shellStore (openSettings trong settingsNav.ts).
 import { tr } from '../i18n/lang';
 import { useEffect, useState } from 'react';
@@ -20,6 +20,7 @@ import AiPolicySettings from './settings/AiPolicySettings';
 import ApiSettings from './settings/ApiSettings';
 import AskAISettings from './settings/AskAISettings';
 import McpServersSettings from './settings/McpServersSettings';
+import DoctorPanel from './settings/DoctorPanel';
 import McpSettings from './settings/McpSettings';
 import OverlaySettings from './settings/OverlaySettings';
 import PermSettings from './settings/PermSettings';
@@ -109,8 +110,8 @@ export default function AppSettings() {
       case 'overlay': return <OverlaySettings overlay={settings!.overlay ?? {}} onChange={saveOverlay} />;
       case 'browser': return <WebBrowserSettings web={settings!.web ?? {}} status={wispState} onChange={saveWeb} onRefresh={refreshWisp} />;
       case 'secrets': return <SecretsSettings onError={setError} />;
-      case 'perms': return <PermSettings items={perms.items} needed={needs(script)} focus={focusId} busy={perms.busy} error={perms.error}
-        onRefresh={refreshPerms} onRequest={requestPerm} onOpen={openPermSettings} />;
+      case 'perms': return <><PermSettings items={perms.items} needed={needs(script)} focus={focusId} busy={perms.busy} error={perms.error}
+        onRefresh={refreshPerms} onRequest={requestPerm} onOpen={openPermSettings} /><DoctorPanel /></>;
       case 'api': return <ApiSettings api={settings!.api} onChange={saveApi} />;
       case 'mcp': return <McpSettings mcp={settings!.mcp} onChange={saveMcp} />;
       case 'policy': return <AiPolicySettings rules={settings!.aiPolicy ?? {}} onChange={savePolicy} onError={setError} />;

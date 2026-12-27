@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,6 +23,7 @@ import (
 func (a *App) startAPI() {
 	a.apiSrv = api.New(apiBackend{a}, a.hub)
 	a.startMCP()
+	a.apiSrv.Handle("GET /doctor", http.HandlerFunc(a.handleDoctor))
 	token := store.NewToken()
 	l, err := a.apiSrv.Listen(0, token)
 	if err != nil {

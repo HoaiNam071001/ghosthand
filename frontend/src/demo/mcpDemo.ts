@@ -1,5 +1,5 @@
 // Dữ liệu giả cho màn #demo-mcp (bước 55 M8) – không cần Go.
-import { app, mcphost, mcplib } from '../../wailsjs/go/models';
+import { app, doctor, mcphost, mcplib } from '../../wailsjs/go/models';
 
 export const DEMO_SERVERS = [
   { id: 's1', name: 'Filesystem', kind: 'stdio', command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', '/Users/ban/Documents'], enabled: true,
@@ -43,3 +43,12 @@ export const DEMO_HOSTS = [
   { id: 'opencode', name: 'OpenCode', path: '', state: 'absent' },
   { id: 'copilot', name: 'GitHub Copilot CLI', path: '', state: 'absent' },
 ].map((h) => mcphost.Info.createFrom(h));
+
+export const DEMO_CHECKS = [
+  { id: 'perm.accessibility', name: 'Trợ năng (Accessibility)', state: 'ok', ms: 1 },
+  { id: 'capture', name: 'Chụp màn hình', state: 'fail', msg: 'ảnh chụp đen hoàn toàn', ms: 120,
+    fix: 'mở khoá màn hình; vẫn đen thì tắt rồi bật lại quyền Ghi màn hình cho Ghosthand, sau đó mở lại app' },
+  { id: 'ocr', name: 'Đọc chữ (OCR)', state: 'ok', ms: 210 },
+  { id: 'mcp', name: 'MCP cho AI', state: 'skip', msg: 'đang tắt trong Cài đặt', ms: 0 },
+  { id: 'update', name: 'Phiên bản', state: 'warn', msg: 'có bản mới 1.4.0', fix: 'Cài đặt → Giới thiệu → Cập nhật', ms: 640 },
+].map((c) => doctor.Check.createFrom(c));

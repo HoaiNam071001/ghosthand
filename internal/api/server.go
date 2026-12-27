@@ -11,6 +11,7 @@
 //	PUT  /script {path, script, revision} → {revision} (revision cũ → 409 conflict)
 //	POST /batch  batch.Request   → {batchId, names} – chạy nhiều kịch bản một lượt (61 M2, batch.go)
 //	GET  /batch  ?id=            → batch.Status (trống = lượt mới nhất)
+//	GET  /doctor                 → [doctor.Check] – tự khám (76 C2, route do App gắn)
 //	POST /batch/stop {batchId}   → {stopped}
 package api
 

@@ -2,14 +2,16 @@
 
 - [ ] **76. Vận hành** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – một lệnh biết máy đã sẵn sàng chưa và sửa thế nào; một nút nối Ghosthand vào app AI đang cài và gỡ ra sạch; xem lại được AI đã làm gì. Sáu mục độc lập, làm lẻ được.
   - **A. Tự khám**
-  - [ ] C1. **Gói `internal/doctor`:** gom thứ đang nằm rải (`perm.Check`, `envcheck`, trạng thái API / MCP, OCR, đồng bộ) thành một danh sách:
+  - [x] C1. **Gói `internal/doctor`:** gom thứ đang nằm rải (`perm.Check`, `envcheck`, trạng thái API / MCP, OCR, đồng bộ) thành một danh sách:
     ```go
     type Check struct { ID, Name string; State State /* ok|warn|fail|skip */; Msg, Fix string; Ms int64 }
     func Run(ctx context.Context, d Deps) []Check // mỗi mục trần 3 s, chạy song song trừ nhóm đụng màn hình
     ```
     Mục: quyền (cả quyền chỉ có trên giấy: chụp thử 8×8 xem có toàn đen không); cảm biến 67 tạo được không; OCR đọc được chữ mẫu; đọc cây của app đang trước; cổng API + file `api.json`; MCP trả `initialize`; exe trong cấu hình client có còn tồn tại không; phiên bản mới; ổ đĩa còn chỗ; Windows: DPI-aware, chạy quyền admin hay không.
     - Mục chụp / đọc cây chạy **lần lượt**: ScreenCaptureKit gọi song song dễ lỗi (đã gặp khi thử DeskDive).
-  - [ ] C2. **Ba lối vào:** `ghosthand doctor [--json]` (qua API local như lệnh `run`; app chưa mở thì chạy phần không cần app và nói rõ; mã thoát 0 / 1), nút *Kiểm tra tất cả* ở Cài đặt → Quyền, và `check_permissions` của MCP trả thêm các mục fail (không thêm tool). Lệnh mới phải vào `cli.IsCommand` + `usage`.
+    - Làm khác plan: chụp thử **cả màn hình** rồi xem lưới 32×32 điểm, vì góc 8×8 đen thật trên nền tối là chuyện thường. Chưa có quyền thì không chụp (macOS sẽ bật hộp thoại). Cảm biến 67 nằm trong mục *Môi trường*. Lời báo không nêu tên app vì AI cũng đọc danh sách này. Mục đồng bộ bỏ: trạng thái đã có ở tab Đồng bộ và `sync_status`.
+    - Sửa kèm: cảnh báo *hộp thoại đang mở* gửi cho AI còn lộ tiêu đề cửa sổ của app bị ẩn (70 C3) → đọc cửa sổ qua `eyes`.
+  - [x] C2. **Ba lối vào:** `ghosthand doctor [--json]` (qua API local như lệnh `run`; app chưa mở thì chạy phần không cần app và nói rõ; mã thoát 0 / 1), nút *Kiểm tra tất cả* ở Cài đặt → Quyền, và `check_permissions` của MCP trả thêm các mục fail (không thêm tool). Lệnh mới phải vào `cli.IsCommand` + `usage`.
     - Quyền macOS gắn theo app: `doctor` chạy từ Terminal mà tự hỏi quyền sẽ ra quyền **của Terminal** → luôn hỏi qua app.
   - [ ] C3. **Tự thử nhìn – tìm – bấm:** `ghosthand self-check` mở một cửa sổ mẫu của chính app có nút ở chỗ ngẫu nhiên, chạy kịch bản *tìm chữ → bấm → chờ chữ đổi*, đóng. Đường thật từ đầu tới cuối, dùng được trên CI Windows. Cần cho riêng lượt này bỏ `SelfGuardInput`; cờ chỉ đặt được trong Go, không lộ qua API.
   - **B. Nối / gỡ app AI**
