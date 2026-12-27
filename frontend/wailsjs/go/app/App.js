@@ -18,6 +18,10 @@ export function AIScripts() {
   return window['go']['app']['App']['AIScripts']();
 }
 
+export function AIVideos(arg1) {
+  return window['go']['app']['App']['AIVideos'](arg1);
+}
+
 export function AckWispPick(arg1) {
   return window['go']['app']['App']['AckWispPick'](arg1);
 }
@@ -296,6 +300,10 @@ export function NewScript() {
 
 export function NewStep(arg1) {
   return window['go']['app']['App']['NewStep'](arg1);
+}
+
+export function OpenAIVideo(arg1) {
+  return window['go']['app']['App']['OpenAIVideo'](arg1);
 }
 
 export function OpenAppBrowser(arg1) {

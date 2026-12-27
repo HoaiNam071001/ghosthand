@@ -85,7 +85,7 @@ const lowDisk = 500 << 20
 // Disk – chỗ trống của ổ chứa dữ liệu app (ảnh lịch sử chạy, nhật ký).
 func Disk(dir string) Probe {
 	return Probe{ID: "disk", Name: "Ổ đĩa", Run: func(context.Context) Check {
-		free, err := freeSpace(dir)
+		free, err := FreeSpace(dir)
 		if err != nil {
 			return Check{State: Skip, Msg: err.Error()}
 		}

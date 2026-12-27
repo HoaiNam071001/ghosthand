@@ -4,6 +4,13 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C7 – Quay màn hình lượt AI (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Cài đặt → AI → bật *Quay lại màn hình lúc AI thao tác* → nhờ AI làm một việc → thanh mini có nhãn *Đang quay*; xong 2 phút sau vào Lịch sử chạy → AI đã làm → bấm video, mở được
+- [x] Tới ô mật khẩu → hình đen; app đặt *AI không được nhìn thấy* → không có trong hình
+- [ ] Giữa chừng chạm chuột → nhãn mất, AI làm tiếp → nhãn hiện lại
+- [ ] Hai màn hình: AI làm ở màn phụ → video quay đúng màn đó
+- [ ] Bấm biểu tượng quay trên thanh menu của macOS → ngừng quay → AI vẫn làm tiếp bình thường
+
 ## 75 – Giọng nói (2026-12-27) · [75](phase3/75-giong-noi.md)
 - [ ] Cài đặt → AI → Trợ lý → *Giọng nói*: chọn phím giữ → giữ phím, nói "mở Ghi chú" → macOS hỏi quyền Micro và Nhận giọng nói một lần; đồng ý rồi nói lại → chữ hiện, hơn 1 giây sau trợ lý làm
 - [ ] Đọc 30 câu lệnh có tên app tiếng Anh → đếm số câu ra đúng (cần ≥ 27); không đạt thì thử *API*
@@ -27,7 +34,7 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 
 ## 71 C6 – Ảnh vừa đủ cho AI (2026-12-27) · [71](phase3/71-ket-qua-co-bang-chung.md)
 - [x] Nhờ AI soạn từng bước trong một app cửa sổ vừa (Ghi chú) → ảnh sau mỗi bước chỉ có cửa sổ đó, chữ rõ hơn; bấm nút mở hộp thoại → ảnh cả màn hình
-- [ ] Nhân lượt này đếm số ảnh giống hệt nhau AI nhận được (quyết định C5)
+- [x] Nhân lượt này đếm số ảnh giống hệt nhau AI nhận được (quyết định C5) – 0 / 13, bỏ C5
 
 ## 74 đợt 0 – Trợ lý trong app (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
 - [ ] Ctrl / Cmd + J → khung Trợ lý hiện tên app AI đúng với máy; lần đầu hỏi đồng ý gửi màn hình, đồng ý một lần là thôi

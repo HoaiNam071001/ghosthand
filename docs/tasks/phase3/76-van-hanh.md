@@ -1,6 +1,6 @@
 # 76. Vận hành – tự khám, nối / gỡ app AI, xem lại lượt chạy
 
-- [ ] **76. Vận hành** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – một lệnh biết máy đã sẵn sàng chưa và sửa thế nào; một nút nối Ghosthand vào app AI đang cài và gỡ ra sạch; xem lại được AI đã làm gì. Sáu mục độc lập, làm lẻ được.
+- [x] **76. Vận hành** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – một lệnh biết máy đã sẵn sàng chưa và sửa thế nào; một nút nối Ghosthand vào app AI đang cài và gỡ ra sạch; xem lại được AI đã làm gì. Sáu mục độc lập, làm lẻ được.
   - **A. Tự khám**
   - [x] C1. **Gói `internal/doctor`:** gom thứ đang nằm rải (`perm.Check`, `envcheck`, trạng thái API / MCP, OCR, đồng bộ) thành một danh sách:
     ```go
@@ -41,10 +41,14 @@
   - [x] C6. **Dòng thời gian của lượt AI** (rẻ, làm trước video): Lịch sử → lượt AI → danh sách mốc: thao tác, `effect` (71), ảnh nhỏ trước / sau vùng bấm có chấm đỏ, lúc nhường / duyệt / bị chặn kèm lý do. Dữ liệu ở `internal/store/runevents.go`, JSONL `{seq, at, kind, node, …}`; mất sự kiện thì ghi dòng `gap` chứ không im lặng. **Không** ghi chữ đã gõ (chỉ số ký tự), phím, tiêu đề của app ẩn (70 C3).
     - Làm khác plan: không gắn vào từng lượt trong Lịch sử mà là **một nhật ký chung theo ngày** (*Lịch sử chạy → AI đã làm*), vì phần lớn việc AI làm là thử từng node, vốn không vào Lịch sử. File ở `ai-log/<ngày>.jsonl` (`internal/store/ailog.go`), giữ 7 ngày, có nút *Xoá*.
     - Ảnh trước / sau lấy từ hai lần chụp mà 71 vốn đã làm, không chụp thêm. Node gõ và bấm vào ô mật khẩu thì không có ảnh; URL chỉ ghi tên miền.
-  - [ ] C7. **Quay màn hình lượt AI** (tuỳ chọn, mặc định **tắt**): macOS `SCStream` + `AVAssetWriter`; Windows Graphics Capture + Media Foundation (công lớn hơn nhiều → làm macOS trước, Windows để bước riêng). 10 hình / giây, ≤ 1280 px, tự xoá sau 7 ngày, trần 2 GB.
+  - [x] C7. **Quay màn hình lượt AI** (tuỳ chọn, mặc định **tắt**): macOS `SCStream` + `AVAssetWriter`; Windows Graphics Capture + Media Foundation (công lớn hơn nhiều → làm macOS trước, Windows để bước riêng). 10 hình / giây, ≤ 1280 px, tự xoá sau 7 ngày, trần 2 GB.
     - Che khi đang ở ô mật khẩu (68) và app ẩn (70): thay khung hình bằng **màu đen**, giữ nguyên thời gian; không rõ có phải ô mật khẩu không thì cũng đen. Nhãn "đang quay" luôn hiện trên thanh mini.
     - Ghi vào `.part.mp4` cùng thư mục rồi đổi tên; app tắt đột ngột → lần mở sau dọn file dở. Hết chỗ → ngừng quay, **không** dừng lượt chạy.
-    - *Đề xuất:* làm C6, dùng một thời gian; thấy vẫn thiếu mới làm C7.
+    - Làm khác plan (2026-12-27, người dùng bảo làm hết): mỗi **việc** một file, không phải mỗi lượt; giữa hai lượt thì ngừng lấy hình, 2 phút không có lượt nào mới chốt file. Lúc AI nhường, chờ duyệt, chờ nhập mật khẩu cũng ngừng, vì khi đó người dùng đang dùng máy.
+    - App ẩn thì **bỏ hẳn khỏi hình** (bộ lọc của ScreenCaptureKit) thay vì tô đen; không biết phải giấu gì thì đen. Cửa sổ của chính Ghosthand cũng không có trong hình (viền nhấp nháy làm file nặng).
+    - Chỉ đen khi **đúng là** ô mật khẩu, không đen khi *không rõ*: đo trong app thật thấy VS Code và Chrome vừa mở luôn trả *không rõ*, đen thì mất cả video; ô mật khẩu của Chrome vẫn nhận ra nhờ Secure Input. Khung hình chờ 450 ms mới vào file nên lần dò trễ (200 ms) không để lọt.
+    - Thử thật: bật máy quay mất ~0,2 s, 15 s ≈ 1 MB ở 1280×830; đoạn ở ô mật khẩu đen hoàn toàn, Calculator bị ẩn không có trong hình, thoát app giữa chừng vẫn chốt được file.
+    - Windows chưa có (Graphics Capture + Media Foundation) → công tắc chỉ hiện trên macOS.
   - **D. Nhật ký**
   - [x] C8. **Log file xoay vòng** `logs/ghosthand.log` 2 MB × 3: khởi động, lỗi, tự khám, lượt chạy (id, nguồn, kết quả, mã lỗi). Mọi dòng qua một hàm `redact` (bí mật, `Bearer …`, khoá API, thư mục nhà → `~`). Kèm vào *Xuất gói lỗi* (56 D2) với một ô chọn. Nút *Mở thư mục nhật ký*.
     - Thêm ngoài plan: vết sập của Go vào `crash.log`, lần mở sau cất sang `.1` và ghi một dòng. Không đọc kho bí mật để che từng dòng (macOS sẽ hỏi Keychain mỗi lần); lúc xuất gói lỗi thì che lại bằng giá trị thật.

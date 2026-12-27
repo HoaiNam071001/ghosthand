@@ -49,7 +49,7 @@ var syncPolicy = map[string]bool{
 	"MCPSettings.Enabled": false, "MCPSettings.Run": false, "MCPSettings.MaxMinutes": false,
 	"MCPSettings.OffTools": false, "MCPSettings.Clients": false,
 	"MCPSettings.HideCaptureDot": true, "MCPSettings.TouchResumeS": true,
-	"MCPSettings.TrialDays": true, "MCPSettings.IgnoreKeys": true, "MCPSettings.NoImages": true,
+	"MCPSettings.TrialDays": true, "MCPSettings.IgnoreKeys": true, "MCPSettings.NoImages": true, "MCPSettings.RecordVideo": false,
 }
 
 // Portable – phần mang đi được của cài đặt.

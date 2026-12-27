@@ -14,6 +14,7 @@ import (
 	"ghosthand/internal/mcpclient"
 	"ghosthand/internal/mcpsrv"
 	"ghosthand/internal/model"
+	"ghosthand/internal/screenrec"
 	"ghosthand/internal/session"
 	"ghosthand/internal/store"
 	"ghosthand/internal/web"
@@ -66,7 +67,8 @@ type App struct {
 	talks  assistant.Talks
 	voice  voiceBox // giọng nói (voice.go)
 
-	aiLog *store.AILog // dòng thời gian của AI (ailogapi.go)
+	aiLog *store.AILog        // dòng thời gian của AI (ailogapi.go)
+	video *screenrec.Recorder // quay màn hình lượt AI (aivideoapi.go); nil = hệ này không quay được
 
 	upd updateState // bản mới đã hỏi được + đang cập nhật (updateapi.go)
 
@@ -111,6 +113,7 @@ func (a *App) startup(ctx context.Context) {
 	a.stopBg = stop
 	a.startScheduler(bg)
 	a.startAutoSync(bg)
+	a.startVideo(bg)
 	a.checkUpdateAtStart(bg)
 	go a.cleanTrials()
 	winfloat.OnReopen(a.userOpen) // macOS: bấm icon Dock khi app đang ẩn
@@ -123,7 +126,10 @@ func (a *App) shutdown(ctx context.Context) {
 	time.AfterFunc(3*time.Second, func() { os.Exit(0) })
 	log.Print("thoát")
 	a.StopScript()
-	a.helper.Close(1500 * time.Millisecond) // app AI là nhóm tiến trình riêng, không tự chết theo app
+	saved := make(chan struct{})
+	go func() { a.stopVideo(1500 * time.Millisecond); close(saved) }() // cùng lúc với việc dưới: cả hai phải kịp trước hẹn giờ thoát
+	a.helper.Close(1500 * time.Millisecond)                            // app AI là nhóm tiến trình riêng, không tự chết theo app
+	<-saved
 	if a.aiLog != nil {
 		a.aiLog.Flush()
 	}

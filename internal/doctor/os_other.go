@@ -4,7 +4,8 @@ package doctor
 
 import "syscall"
 
-func freeSpace(dir string) (uint64, error) {
+// FreeSpace – số byte còn trống của ổ chứa dir.
+func FreeSpace(dir string) (uint64, error) {
 	var st syscall.Statfs_t
 	if err := syscall.Statfs(dir, &st); err != nil {
 		return 0, err

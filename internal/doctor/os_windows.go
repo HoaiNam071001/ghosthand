@@ -7,7 +7,8 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func freeSpace(dir string) (uint64, error) {
+// FreeSpace – số byte còn trống của ổ chứa dir.
+func FreeSpace(dir string) (uint64, error) {
 	p, err := windows.UTF16PtrFromString(dir)
 	if err != nil {
 		return 0, err

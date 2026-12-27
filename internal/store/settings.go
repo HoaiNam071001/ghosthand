@@ -57,6 +57,7 @@ type MCPSettings struct {
 	TouchResumeS   int                 `json:"touchResumeS,omitempty"`   // đụng chuột lúc AI chạy: chuột đứng yên bao giây thì tự chạy tiếp; 0 = TouchResumeDefault, < 0 = tắt (chờ bấm Tiếp tục)
 	IgnoreKeys     bool                `json:"ignoreKeys,omitempty"`     // true = người dùng bấm phím giữa lượt AI không tính là chạm máy (67; Esc vẫn dừng)
 	TrialDays      int                 `json:"trialDays,omitempty"`      // kịch bản AI thử (61 M5) không mở bao ngày thì vào Thùng rác; 0 = TrialDaysDefault, < 0 = không dọn
+	RecordVideo    bool                `json:"recordVideo,omitempty"`    // quay lại màn hình lúc AI thao tác (76 C7, chỉ macOS); giữ trên máy 7 ngày
 	NoImages       bool                `json:"noImages,omitempty"`       // true = không gửi ảnh cho AI (client không xem ảnh – bỏ ảnh ở screenshot, ảnh lỗi…; 56 C3)
 }
 

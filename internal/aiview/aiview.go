@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/color"
 	"os"
+	"slices"
 	"strings"
 
 	"ghosthand/internal/device"
@@ -109,6 +110,25 @@ func cut(r, a model.Rect) []model.Rect {
 	add(model.Rect{X: r.X, Y: y1, W: x1 - r.X, H: y2 - y1})
 	add(model.Rect{X: x2, Y: y1, W: r.X + r.W - x2, H: y2 - y1})
 	return out
+}
+
+// HiddenPIDs – tiến trình của app bị ẩn đang có cửa sổ trên màn hình (bộ quay video loại chúng khỏi hình).
+func (v View) HiddenPIDs() ([]int, error) {
+	list := v.hidden()
+	if len(list) == 0 {
+		return nil, nil
+	}
+	wins, err := v.Windows.List()
+	if err != nil {
+		return nil, err
+	}
+	var pids []int
+	for _, w := range wins {
+		if !w.Minimized && isHidden(list, w) && !slices.Contains(pids, w.PID) {
+			pids = append(pids, w.PID)
+		}
+	}
+	return pids, nil
 }
 
 // Capture chụp vùng r; masked = có phần bị tô đen.

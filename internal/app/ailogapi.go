@@ -1,6 +1,8 @@
 package app
 
 import (
+	"errors"
+
 	"ghosthand/internal/model"
 	"ghosthand/internal/store"
 )
@@ -39,10 +41,11 @@ func (a *App) AILogImage(day, name string) (string, error) {
 	return a.aiLog.Image(day, name)
 }
 
-// ClearAILog xoá toàn bộ dòng thời gian của AI (người dùng bấm Xoá).
+// ClearAILog xoá toàn bộ dòng thời gian và video của AI (người dùng bấm Xoá).
 func (a *App) ClearAILog() error {
+	err := clearVideos()
 	if a.aiLog == nil {
-		return nil
+		return err
 	}
-	return a.aiLog.Clear()
+	return errors.Join(err, a.aiLog.Clear())
 }

@@ -99,7 +99,7 @@ func TestOtherProbes(t *testing.T) {
 			t.Errorf("%s: %+v", tc.name, got)
 		}
 	}
-	if _, err := freeSpace(t.TempDir()); err != nil {
+	if _, err := FreeSpace(t.TempDir()); err != nil {
 		t.Errorf("đọc chỗ trống: %v", err)
 	}
 	cs := PermChecks([]perm.Item{{ID: perm.Accessibility, State: perm.Denied, Hint: "bật ở đây"}, {ID: perm.Notifications, Manual: true}, {ID: perm.AutoChrome, State: perm.Unknown}})

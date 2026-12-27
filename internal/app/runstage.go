@@ -88,6 +88,7 @@ func (a *App) onActivity(act session.Activity) {
 	if changed && mini {
 		winfloat.Minibar(running)
 	}
+	a.videoFollow(act)
 	a.showBorder(act)
 	a.showBadge(act, running)
 	a.planAutoQuit(act, running)

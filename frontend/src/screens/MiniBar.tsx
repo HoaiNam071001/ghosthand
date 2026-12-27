@@ -8,7 +8,7 @@ import { Pause, Play, Stop, StepIcon, StepIconName, StepOver } from '../componen
 import { AiChip, AiLevelRow } from '../components/minibar/AiChip';
 import { useAssistant } from '../assistantStore';
 import { doingKey, lastWords } from '../flow/assistant';
-import { useAiLevel, useCaptureDot } from '../components/minibar/hooks';
+import { useAiLevel, useAiVideo, useCaptureDot } from '../components/minibar/hooks';
 import { elapsedNow, fmtElapsed, Progress, useEngine } from '../engineStore';
 import { RecordBarView } from '../components/minibar/RecordBar';
 import { stopRecording, useRecording, useScript } from '../store';
@@ -76,6 +76,7 @@ function RunBar() {
     : p.step / p.total;
   const cur = p?.nodeId ? steps.find((s) => s.id === p.nodeId) : undefined;
   const capturing = useCaptureDot();
+  const video = useAiVideo();
   const ai = useAiLevel(inWails && running && engine.source === 'ai');
 
   // Trợ lý (74): giữa hai thao tác không có lượt chạy nào nhưng việc chưa xong – thanh vẫn phải nói đang làm gì và cho dừng.
@@ -102,7 +103,7 @@ function RunBar() {
         t('mb.loop', { a: p?.loop ?? 0, b: p && p.loops > 0 ? p.loops : '∞', c: p?.clicks ?? 0, t: fmtElapsed(elapsed) }),
         ...(engine.preset ? [t('mb.preset', { p: engine.preset })] : [])]}
       canPause={running && !counting} onPause={() => (paused ? ResumeScript() : PauseScript())} onStop={stop}
-      onStep={paused && p?.break ? () => StepScript() : undefined} onHold={paused && p?.pausedBy === 'touch' && p.resumeAt ? () => HoldPause() : undefined} onClose={inWails ? Quit : undefined} ai={ai} capturing={capturing} idle={!running && !chat.busy} />
+      onStep={paused && p?.break ? () => StepScript() : undefined} onHold={paused && p?.pausedBy === 'touch' && p.resumeAt ? () => HoldPause() : undefined} onClose={inWails ? Quit : undefined} ai={ai} capturing={capturing} video={video} idle={!running && !chat.busy} />
   );
 }
 
@@ -112,12 +113,13 @@ function RunBar() {
 // onHold: đang nhường và sắp tự chạy tiếp – nút Giữ dừng. Muốn bấm Tạm dừng phải dời chuột, dời chuột đã làm app nhường nên nút kia
 // đã thành ▶: thiếu nút này thì bấm "dừng" lại hoá chạy tiếp.
 // capturing: AI vừa chụp / đọc màn hình – chấm đỏ cạnh tiêu đề.
+// video: app đang quay lại màn hình (76 C7) – nhãn phải luôn thấy trong lúc quay.
 // ai: lượt do AI chạy – chip mức AI cạnh tiêu đề, bấm thì hàng chọn mức thay cho các dòng chữ.
 // idle: không chạy (lần chạy từ ngoài đã xong, thanh mini giữ lại) – nút Dừng thành Mở app.
-export function MiniBarView({ title, lines, icon, progress, paused, countdown, canPause, onPause, onStop, onStep, onHold, onClose, ai, aiOpen = false, capturing = false, idle = false }: {
+export function MiniBarView({ title, lines, icon, progress, paused, countdown, canPause, onPause, onStop, onStep, onHold, onClose, ai, aiOpen = false, capturing = false, video = false, idle = false }: {
   title: string; lines: string[]; icon: StepIconName; progress: number; paused: boolean; countdown: number;
   canPause: boolean; onPause: () => void; onStop: () => void; onStep?: () => void; onHold?: () => void; onClose?: () => void;
-  ai?: { level: AiLevel; onLevel: (l: AiLevel) => void }; aiOpen?: boolean; capturing?: boolean; idle?: boolean;
+  ai?: { level: AiLevel; onLevel: (l: AiLevel) => void }; aiOpen?: boolean; capturing?: boolean; video?: boolean; idle?: boolean;
 }) {
   const t = useT();
   const counting = countdown > 0;
@@ -140,6 +142,7 @@ export function MiniBarView({ title, lines, icon, progress, paused, countdown, c
             : paused ? <Pause className="h-3.5 w-3.5" />
             : <StepIcon type={icon} className="h-[15px] w-[15px]" />}
         </span>
+        {video && <span title={t('mb.videoTip')} className="absolute top-full left-1/2 mt-0.5 flex -translate-x-1/2 items-center gap-1 text-[10px] leading-3 font-semibold whitespace-nowrap text-danger-text"><span className="h-1.5 w-1.5 rounded-full bg-danger" />{t('mb.video')}</span>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <div className="flex min-w-0 items-center gap-2">

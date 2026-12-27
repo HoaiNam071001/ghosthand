@@ -25,6 +25,13 @@ export function useAiLevel(active: boolean): { level: AiLevel; onLevel: (l: AiLe
   };
 }
 
+// useAiVideo – true khi app đang quay lại màn hình (event ai:video).
+export function useAiVideo(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => (inWails ? EventsOn('ai:video', setOn) : undefined), []);
+  return on;
+}
+
 // useCaptureDot – true vài giây sau khi AI chụp / đọc màn hình (event ai:capture – Go bỏ qua nếu người dùng đã tắt chấm).
 export function useCaptureDot(): boolean {
   const [on, setOn] = useState(false);

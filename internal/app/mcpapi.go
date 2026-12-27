@@ -32,6 +32,9 @@ func (a *App) SetMCPSettings(m store.MCPSettings) error {
 		return err
 	}
 	a.stopAIRun(m)
+	if !m.RecordVideo {
+		a.stopVideo(time.Second)
+	}
 	return nil
 }
 

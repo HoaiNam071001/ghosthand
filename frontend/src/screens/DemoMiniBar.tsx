@@ -23,6 +23,10 @@ const STATES: { note: string; mode?: 'acting' | 'waiting' | 'paused'; props: Par
     props: { title: 'Đang thao tác – đừng chạm chuột', lines: ['n3 · Click nút Gửi', 'vòng 1 / 1   3 click   00:12'], icon: 'click', progress: 0.5, paused: false, countdown: 0, canPause: true, onPause: noop, onStop: noop, ai: { level: 'auto', onLevel: noop }, capturing: true },
   },
   {
+    note: 'Đang quay lại màn hình lúc AI thao tác (76 C7)',
+    props: { title: 'Đang chờ chữ "Đã gửi thành công" · còn 12 s', lines: ['n3 · Click nút Gửi', 'vòng 1 / 1   3 click   00:12'], icon: 'click', progress: 0.5, paused: false, countdown: 0, canPause: true, onPause: noop, onStop: noop, ai: { level: 'auto', onLevel: noop }, capturing: true, video: true },
+  },
+  {
     note: 'AI đang chạy – chip mức AI (bước 31b)', mode: 'acting',
     props: { title: 'Đang thao tác – đừng chạm chuột', lines: ['n3 · Click nút Gửi', 'vòng 1 / 1   3 click   00:12'], icon: 'click', progress: 0.5, paused: false, countdown: 0, canPause: true, onPause: noop, onStop: noop, ai: { level: 'auto', onLevel: noop } },
   },

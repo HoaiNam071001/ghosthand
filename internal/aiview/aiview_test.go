@@ -128,3 +128,18 @@ func TestVisible(t *testing.T) {
 		}
 	}
 }
+
+func TestHiddenPIDs(t *testing.T) {
+	v, _ := fake(policy.App{ID: "com.apple.Notes"})
+	if got, err := v.HiddenPIDs(); err != nil || len(got) != 1 || got[0] != 11 {
+		t.Fatalf("%v %v", got, err)
+	}
+	v.Windows = broken{&devicetest.FakeWindows{}}
+	if _, err := v.HiddenPIDs(); err == nil {
+		t.Error("không đọc được cửa sổ thì phải báo để tô đen")
+	}
+	open, _ := fake()
+	if got, _ := open.HiddenPIDs(); got != nil {
+		t.Errorf("không ẩn app nào: %v", got)
+	}
+}

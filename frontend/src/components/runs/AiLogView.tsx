@@ -1,18 +1,21 @@
 // Lịch sử chạy → AI đã làm (76 C6): chọn ngày, nạp mốc từ Go, xoá nhật ký – phần nối của AiTimeline.
 import { useCallback, useEffect, useState } from 'react';
-import { AILogDays, AILogEvents, AILogImage, ClearAILog } from '../../../wailsjs/go/app/App';
+import { AILogDays, AILogEvents, AILogImage, AIVideos, ClearAILog, OpenAIVideo } from '../../../wailsjs/go/app/App';
+import type { screenrec } from '../../../wailsjs/go/models';
 import { errorText } from '../../engineStore';
 import type { AiEvent } from '../../flow/aiLog';
 import { useT } from '../../i18n';
 import Select from '../Select';
 import { selectBox } from '../stepform/shared';
 import AiTimeline from './AiTimeline';
+import AiVideos from './AiVideos';
 
 export default function AiLogView() {
   const t = useT();
   const [days, setDays] = useState<string[]>([]);
   const [day, setDay] = useState('');
   const [events, setEvents] = useState<AiEvent[]>([]);
+  const [videos, setVideos] = useState<screenrec.Video[]>([]);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
   const fail = (e: unknown) => setError(errorText(e));
@@ -20,7 +23,9 @@ export default function AiLogView() {
   useEffect(() => {
     let live = true;
     setEvents([]);
+    setVideos([]);
     if (day) AILogEvents(day).then((e) => live && setEvents(e as unknown as AiEvent[])).catch(fail);
+    if (day) AIVideos(day).then((v) => live && setVideos(v)).catch(fail);
     return () => { live = false; };
   }, [day]);
   const loadImage = useCallback((name: string) => AILogImage(day, name), [day]);
@@ -41,6 +46,7 @@ export default function AiLogView() {
             <button onClick={() => setAsking(false)} className={btn}>{t('mcp.cancel')}</button></span>
         ) : <button onClick={() => setAsking(true)} className={btn}>{t('ait.clear')}</button>)}
       </div>
+      <AiVideos videos={videos} onOpen={(name) => OpenAIVideo(name).catch(fail)} />
       <div className="min-h-0 flex-1"><AiTimeline key={day} events={events} loadImage={loadImage} /></div>
     </div>
   );

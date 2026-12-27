@@ -1,10 +1,10 @@
 # 68. Ô mật khẩu – AI không gõ, người tự nhập
 
-- [ ] **68. Ô mật khẩu** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – trước khi gõ, app biết ô đang nhận phím có phải ô mật khẩu không; phải thì lượt AI dừng lại và **nhờ người dùng tự nhập**, ảnh gửi cho AI không có phần đó.
+- [x] **68. Ô mật khẩu** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – trước khi gõ, app biết ô đang nhận phím có phải ô mật khẩu không; phải thì lượt AI dừng lại và **nhờ người dùng tự nhập**, ảnh gửi cho AI không có phần đó.
   - **Vì sao:** hiện chỉ có câu nhắc trong `debugTips` ("KHÔNG cho node tự điền mật khẩu"). AI quên, hoặc con trỏ nhảy sang ô mật khẩu giữa lúc gõ, thì chữ vẫn vào ô đó. `element.subroleRoles["AXSecureTextField"]` còn đổi vai trò thành `textbox`, nên cây phần tử không cho AI biết đó là ô mật khẩu.
   - **DeskDive làm:** hỏi hệ điều hành ở **mỗi lần gõ**, ba kết quả rõ / được bảo vệ / không biết; đã biết là ô mật khẩu thì nhớ tới khi có lần đọc mới nói khác (hết giờ đọc không được coi là "an toàn"); nhả phím không bao giờ bị chặn.
   - **Thứ tự:** C1 → C2 → C3 → C4 (chặn được) → C5 (bàn giao) → C6–C7 (ảnh, cây phần tử).
-  - [ ] C1. **Đo trước:** thời gian một lần dò trên 5 app (Safari, Chrome, app Electron, Cài đặt hệ thống, Terminal) – ghi p50 / p95 vào đây. p95 < 3 ms → dò mỗi ký tự; chậm hơn → dò tối đa mỗi 100 ms và ngay khi cửa sổ trước đổi.
+  - [x] C1. **Đo trước:** thời gian một lần dò trên 5 app (Safari, Chrome, app Electron, Cài đặt hệ thống, Terminal) – ghi p50 / p95 vào đây. p95 < 3 ms → dò mỗi ký tự; chậm hơn → dò tối đa mỗi 100 ms và ngay khi cửa sổ trước đổi.
     - Đã đo (2026-12-27, macOS, hộp mật khẩu hệ thống đang focus): p50 0,13 ms, p95 0,24 ms → dò mỗi ký tự. Còn đo Safari, Chrome, Electron, Cài đặt hệ thống, Terminal: đưa app ra trước rồi `GHOSTHAND_REAL=1 go test ./internal/device -run TestRealEntryProbe -v`.
   - [x] C2. **Kiểu chung** `internal/device/entry.go`:
     ```go
@@ -47,7 +47,21 @@
     - Lượt không có người (hẹn giờ) không vào nhánh này vì bảng C4 cho qua.
   - [x] C6. **Cây phần tử:** thêm `Secret bool` vào `element.Node` (giống `web/outline.go` đã có). macOS đọc subrole có sẵn trong `ax_walk_el`; Windows thêm 30019 vào cache request ở `uiaInit`. `Secret` thì `Value` = "" ngay ở tầng `device`, dòng in ra có đuôi `(mật khẩu)`; `elementRead` trên ô đó → `protected_entry`. Trên macOS hệ thống vốn trả dấu chấm thay vì mật khẩu, nên phần này chủ yếu để AI **biết** đó là ô mật khẩu.
   - [x] C7. **Ảnh:** `Capture` của `mcpBackend` và ảnh lúc node (`engine/shots.go`): đang Protected → tô đen khung ô (`Box` của phần tử focus, nới 4 px); không biết khung → tô cả cửa sổ. Làm ở một hàm chung `device.Redact(img, area, boxes)`; `describe_screen` OCR trên ảnh đã tô. Kết quả tool có `hidden: ["ô mật khẩu"]` để AI không tưởng là lỗi.
-  - [ ] C8. *(phần giả lập xong; còn đọc thật trên Chrome)* **Test:** engine với probe giả: ô đổi sang mật khẩu ở ký tự thứ 4 của 10 → đúng 3 ký tự ra bàn phím, lỗi `typed: 3`; dán → không có Cmd+V; Tab / Enter vẫn đi; nhả Shift vẫn đi; bảng nguồn chạy ở C4; bàn giao Xong / Bỏ qua / hết giờ. Test đọc thật: trang `internal/samples` có `<input type=password>` mở bằng Chrome, chạy với `GHOSTHAND_REAL=1`.
+    - Kết quả C1 (2026-12-27, đo trong chính app; tiến trình test không có quyền Accessibility nên đo ở đó là sai):
+
+      | App | p50 | p95 | Đọc ra |
+      |---|---|---|---|
+      | Finder | 1,8 ms | 8 ms | ô thường |
+      | Cài đặt hệ thống | 1,5 ms | 8,7 ms | ô thường |
+      | Terminal | 1,6 ms | 5–8 ms | ô thường |
+      | Safari | 2,9 ms | 11 ms | ô thường |
+      | VS Code (Electron) | 1,4 ms | 7–8 ms | không rõ |
+      | Chrome, ô mật khẩu | 1,4 ms | 6–10 ms | ô mật khẩu |
+      | Chrome vừa mở, ô thường | 0,9 ms | 4–9 ms | không rõ |
+
+      p95 quá 3 ms nhưng **vẫn dò mỗi ký tự**: trung bình dưới 3 ms một ký tự, còn dò thưa 100 ms có thể để lọt vài ký tự vào ô mật khẩu.
+    - Kết quả C8 trên Chrome thật: AI gõ "abc123" lúc đang đứng ở ô mật khẩu → trang nhận 0 ký tự, thẻ *AI đang nhờ bạn* hiện ra; bấm *Xong* → `handedOff: true`.
+  - [x] C8. **Test:** engine với probe giả: ô đổi sang mật khẩu ở ký tự thứ 4 của 10 → đúng 3 ký tự ra bàn phím, lỗi `typed: 3`; dán → không có Cmd+V; Tab / Enter vẫn đi; nhả Shift vẫn đi; bảng nguồn chạy ở C4; bàn giao Xong / Bỏ qua / hết giờ. Test đọc thật: trang `internal/samples` có `<input type=password>` mở bằng Chrome, chạy với `GHOSTHAND_REAL=1`.
   - **Đã làm khác bản thiết kế:** (1) `detail` chỉ có `{app, typed}`, bỏ tên cửa sổ (tiêu đề có thể chứa thông tin riêng, AI không cần). (2) Mức *Tự chạy* không hỏi ai nên không tính là "đã đồng ý": `{{secret.x}}` vào ô mật khẩu vẫn bàn giao – xem lại cùng 70 C4. (3) Chặn thêm ba đường không qua gõ phím: phím tắt dán (Cmd / Ctrl+V), `elementAction setValue`, `webType` chạy nền; `webKey` chạy nền chưa chặn. (4) `Redact` nằm ở `internal/vision` cạnh `DrawMarks`. (5) Thẻ nhờ nhập không lấy focus ngay từ đầu; bấm xong mới đưa cửa sổ cũ lên lại. (6) Windows: không cần `CheckNotSupported`, giá trị không phải bool là không biết.
   - **Đã chốt 2026-12-27 (theo đề xuất):** (a) AI chạy kịch bản đã lưu được gõ `{{secret.x}}` vào ô mật khẩu sau khi bạn đồng ý – *đề xuất có*, vì AI không thấy giá trị và nếu cấm hẳn thì kịch bản đăng nhập app desktop không chạy qua AI được. (b) `Unknown` cho qua – *đề xuất có*.
   - Chuẩn bị cho MCP: không tool mới. `debugTips` thay câu dài về mật khẩu bằng một câu ngắn "gặp `protected_entry` = app đang nhờ người dùng nhập; gọi `wait_run`". Thêm một đoạn vào Hướng dẫn (chương về biến / bí mật): AI làm gì khi gặp ô mật khẩu.
