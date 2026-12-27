@@ -7,6 +7,9 @@ func PrepareLaunch() {}
 
 func FollowActiveSpace() {}
 
+// OnReopen – sự kiện mở lại từ Dock chỉ có trên macOS.
+func OnReopen(f func()) {}
+
 func Set(on, focus bool) {}
 
 // Minibar – Windows: chưa nổi lúc chạy (WindowSetAlwaysOnTop của Wails có thể giành focus – 58 D6, thử trên máy Windows).

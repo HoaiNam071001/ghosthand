@@ -95,6 +95,7 @@ func (a *App) startup(ctx context.Context) {
 	a.startAutoSync(bg)
 	a.checkUpdateAtStart(bg)
 	go a.cleanTrials()
+	winfloat.OnReopen(a.userOpen) // macOS: bấm icon Dock khi app đang ẩn
 	winfloat.FollowActiveSpace() // macOS: màn chính hiện ở Space đang đứng
 }
 

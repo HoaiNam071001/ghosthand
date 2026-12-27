@@ -135,5 +135,22 @@ func (a *App) planAutoQuit(act session.Activity, running bool) {
 	a.quitTimer = time.AfterFunc(taskbadge.DoneFor+200*time.Millisecond, a.autoQuit)
 }
 
+// userOpen – người dùng tự mở app đang ẩn (bấm icon Dock): hiện cửa sổ, từ đây là app của họ.
+func (a *App) userOpen() {
+	a.keepOpen()
+	a.showMain()
+}
+
+// keepOpen – app mở nền thôi tự đóng sau lượt AI (kể cả lần đóng đang hẹn).
+func (a *App) keepOpen() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.background = false
+	if a.quitTimer != nil {
+		a.quitTimer.Stop()
+		a.quitTimer = nil
+	}
+}
+
 // autoQuit – đóng app nền sau lượt AI, không kiểm gì thêm (người dùng đã chốt: AI mở thì AI xong là đóng).
 func (a *App) autoQuit() { a.quitSoon() }

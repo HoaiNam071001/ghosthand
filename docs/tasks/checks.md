@@ -4,6 +4,9 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## Bấm icon Dock khi app mở nền (macOS, 2026-12-27)
+- [ ] App do AI / `make dev-install` mở nền (có icon Dock, không thấy cửa sổ): bấm icon Dock → màn chính hiện; sau đó AI chạy xong một lượt → app **không** tự đóng nữa. Thu nhỏ cửa sổ rồi bấm icon Dock → hiện lại
+
 ## 63 – Layout ribbon kiểu Word (2026-11-16) · [63](phase3/63-layout-ribbon.md)
 - [ ] Viền resize (Windows): rê vào 4 cạnh + 4 góc cửa sổ → con trỏ ↔ ↕ ⤡, kéo đổi được kích thước; cả khi mép đè lên canvas / inspector nổi / ribbon; phóng to rồi thì không còn viền (kéo mép không làm gì)
 - [ ] Viền resize (macOS): kéo mép cửa sổ vẫn đổi được kích thước như trước (không vẽ viền riêng ở macOS)

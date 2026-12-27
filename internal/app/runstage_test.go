@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"ghosthand/internal/model"
+	"ghosthand/internal/session"
 )
 
 func TestStageTarget(t *testing.T) {
@@ -31,5 +32,22 @@ func TestStageTarget(t *testing.T) {
 	}
 	if _, err := stageTarget(wins, &model.WindowInfo{App: "Zalo"}, 7); err == nil {
 		t.Error("cửa sổ lúc lỗi đã đóng mà không báo lỗi")
+	}
+}
+
+func TestKeepOpenCancelsAutoQuit(t *testing.T) {
+	done := session.Activity{Doing: session.DoingDone, Source: session.SourceAI}
+	a := &App{background: true}
+	a.planAutoQuit(done, false)
+	if a.quitTimer == nil {
+		t.Fatal("app mở nền xong lượt AI phải hẹn tự đóng")
+	}
+	a.keepOpen()
+	if a.quitTimer != nil {
+		t.Error("người dùng đã mở cửa sổ mà lần đóng đang hẹn chưa huỷ")
+	}
+	if a.planAutoQuit(done, false); a.quitTimer != nil {
+		a.quitTimer.Stop()
+		t.Error("người dùng đã mở cửa sổ mà lượt AI sau vẫn tự đóng app")
 	}
 }

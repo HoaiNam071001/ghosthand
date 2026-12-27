@@ -99,7 +99,12 @@ static void cover_screen(void) {
 import "C"
 
 // PrepareLaunch – gọi đầu main(), trước wails.Run (đang ở luồng chính).
-func PrepareLaunch() { C.prepare_launch() }
+func PrepareLaunch() {
+	C.prepare_launch()
+	if !installReopen() {
+		println("winfloat: không gắn được xử lý bấm icon Dock (Wails đổi AppDelegate?)")
+	}
+}
 
 // FollowActiveSpace – gọi lúc khởi động (OnStartup): màn chính hiện ở Space đang đứng.
 func FollowActiveSpace() { C.follow_active_space() }
