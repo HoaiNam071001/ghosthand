@@ -1,6 +1,6 @@
 # Học từ DeskDive – bảng đối chiếu
 
-Nguồn: repo `../deskdive` (Rust, bản 0.5.2, commit 14618ab), đọc code 2026-12-27. Ghi ở đây để biết **ưu điểm nào của DeskDive vào bước nào**, cái nào cố ý không lấy. Chi tiết hiện thực nằm trong từng file bước. DeskDive phát hành theo MIT / Apache-2.0: học cách làm thì thoải mái, **chép nguyên đoạn code / danh sách từ** thì phải ghi nguồn + giữ dòng bản quyền MIT.
+Nguồn: repo `../deskdive` (Rust, bản 0.5.2, commit 14618ab), đọc 2026-12-27: đọc kỹ các module thao tác, an toàn, chính sách, kiểm chứng, giao thức; lướt phần còn lại (TUI, daemon, overlay, realtime, Linux, test) qua chú thích đầu file và tài liệu. Ghi ở đây để biết **ưu điểm nào của DeskDive vào bước nào**, cái nào cố ý không lấy. Chi tiết hiện thực nằm trong từng file bước. DeskDive phát hành theo MIT / Apache-2.0: học cách làm thì thoải mái, **chép nguyên đoạn code / danh sách từ** thì phải ghi nguồn + giữ dòng bản quyền MIT.
 
 ## Khác nhau gốc
 
@@ -26,6 +26,11 @@ Nguồn: repo `../deskdive` (Rust, bản 0.5.2, commit 14618ab), đọc code 202
 | Gọi một lần nhiều thao tác, vẫn có rào | `src/control/block.rs`, `docs/host-protocol.md` | `run_step` một node / lần; `run_script` cả kịch bản | [72](tasks/phase3/72-ai-chay-cum-thao-tac.md) |
 | Vẽ chỉ dẫn lên màn hình; chế độ Hướng dẫn chỉ chỉ chỗ, không bấm | `docs/host-protocol.md` (annotations), `src/control/gate.rs` (Guide) | Viền màn hình (`internal/runborder`) | [73](tasks/phase3/73-che-do-huong-dan.md) |
 | Ra lệnh bằng lời ngay trong app, vai trò model, trần chi phí, trí nhớ | `src/models/brain/*`, `src/context/*`, `src/config` | Node Hỏi AI (một câu hỏi – một câu trả lời) | [74](tasks/phase3/74-tro-ly-trong-app.md) |
+| Mượn Claude / Codex đã cài làm bộ não, gõ lệnh ngay trong app | `src/shell/*`, `docs/configuration.md` (Foreground destination) | Chỉ chiều ngược lại (app AI gọi vào Ghosthand) | [74 C0](tasks/phase3/74-tro-ly-trong-app.md) |
+| Câu lệnh quen làm ngay, không hỏi AI; tên tắt tự đặt | `src/control/instant.rs`, `src/config/aliases.rs` | Phím tắt, thư viện kịch bản | [74 C12](tasks/phase3/74-tro-ly-trong-app.md) |
+| Canh màn hình, thấy điều kiện thì báo | `src/daemon/watch.rs` | Node chờ trong kịch bản, hẹn giờ theo đồng hồ | [76 F](tasks/phase3/76-van-hanh.md) |
+| App khác treo thì chỉ lần đọc đó hỏng | `src/subprocess/windows.rs`, `docs/windows.md` | Một luồng COM chung, không có hạn | [76 E](tasks/phase3/76-van-hanh.md) |
+| Xuống dòng đúng cách theo loại ô, không lỡ gửi tin | `docs/windows.md` (Text entry) | Gõ từng ký tự như nhau | [69 C5](tasks/phase3/69-kiem-tra-dich.md) |
 | Giọng nói, từ gọi, nói "dừng" là dừng | `src/models/speech/*`, `docs/realtime.md` | Không | [75](tasks/phase3/75-giong-noi.md) |
 | `doctor`, `self-check`, nối / gỡ nhiều app AI, quay lại lượt chạy, nhật ký sự kiện che dữ liệu | `src/cli/*`, `src/recording/*`, `docs/configuration.md` | Kiểm tra quyền, `AddToClaudeDesktop`, gói báo lỗi | [76](tasks/phase3/76-van-hanh.md) |
 
@@ -35,6 +40,7 @@ Nguồn: repo `../deskdive` (Rust, bản 0.5.2, commit 14618ab), đọc code 202
 - **Từ chối bấm Dock / thanh menu:** DeskDive coi đó là đích không kiểm được. Ghosthand cho phép, ghi rõ `system: dock | menubar` (69 C2).
 - **Ép duyệt mọi lượt của người dùng:** kịch bản người dùng tự soạn, tự bấm Chạy không bị thêm hỏi han; rào mới chỉ áp cho lượt AI, trừ khi người dùng bật.
 - **Linux, realtime âm thanh hai chiều độ trễ thấp:** ngoài phạm vi (decisions.md: macOS + Windows). Giọng nói làm kiểu bấm để nói trước.
+- **Model điều khiển chuột 30 lần / giây và model chấm kết quả chạy trên máy** (`engine/dexter`, `engine/vlx`): họ kiểm trên card NVIDIA RTX 4090, không hợp máy Mac / laptop thường. Muốn thử model định vị chạy trên máy thì trỏ `BaseURL` ở 74 C9 tới một server kiểu OpenAI như `engine/grounder`.
 - **Bộ đánh giá chính sách bên ngoài (lệnh ngoài ≤ 250 ms):** chưa ai cần; luật khai báo ở 70 đủ dùng.
 
 ## Chỗ Ghosthand đang hơn, đừng làm mất

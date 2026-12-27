@@ -196,8 +196,8 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | ⬜ chưa làm | [71. Kết quả có bằng chứng](phase3/71-ket-qua-co-bang-chung.md) | 0 / 7 |  |
 | ⬜ chưa làm | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 0 / 8 |  |
 | ⬜ chưa làm | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 0 / 7 |  |
-| ⬜ chưa làm | [76. Vận hành](phase3/76-van-hanh.md) | 0 / 9 |  |
-| ⬜ chưa làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 0 / 11 |  |
+| ⬜ chưa làm | [76. Vận hành](phase3/76-van-hanh.md) | 0 / 11 |  |
+| ⬜ chưa làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 0 / 13 |  |
 | ⬜ chưa làm | [75. Giọng nói](phase3/75-giong-noi.md) | 0 / 9 |  |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [43. Node chuyên sâu](phase3/43-node-chuyen-sau.md) | 43 / 43 | [22 việc](checks.md) |

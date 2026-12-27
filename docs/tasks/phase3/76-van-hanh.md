@@ -1,6 +1,6 @@
 # 76. Vận hành – tự khám, nối / gỡ app AI, xem lại lượt chạy
 
-- [ ] **76. Vận hành** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – một lệnh biết máy đã sẵn sàng chưa và sửa thế nào; một nút nối Ghosthand vào app AI đang cài và gỡ ra sạch; xem lại được AI đã làm gì. Bốn mục độc lập, làm lẻ được.
+- [ ] **76. Vận hành** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – một lệnh biết máy đã sẵn sàng chưa và sửa thế nào; một nút nối Ghosthand vào app AI đang cài và gỡ ra sạch; xem lại được AI đã làm gì. Sáu mục độc lập, làm lẻ được.
   - **A. Tự khám**
   - [ ] C1. **Gói `internal/doctor`:** gom thứ đang nằm rải (`perm.Check`, `envcheck`, trạng thái API / MCP, OCR, đồng bộ) thành một danh sách:
     ```go
@@ -39,6 +39,13 @@
     - *Đề xuất:* làm C6, dùng một thời gian; thấy vẫn thiếu mới làm C7.
   - **D. Nhật ký**
   - [ ] C8. **Log file xoay vòng** `logs/ghosthand.log` 2 MB × 3: khởi động, lỗi, tự khám, lượt chạy (id, nguồn, kết quả, mã lỗi). Mọi dòng qua một hàm `redact` (bí mật, `Bearer …`, khoá API, thư mục nhà → `~`). Kèm vào *Xuất gói lỗi* (56 D2) với một ô chọn. Nút *Mở thư mục nhật ký*.
+  - **E. App khác treo không kéo Ghosthand treo theo**
+  - [ ] C10. **Đọc cây phần tử có trần thời gian cứng.** Windows: mọi lệnh UIA đi qua **một** luồng COM (`onCOM`), một app treo là mọi lần đọc sau đứng theo. DeskDive đọc trong tiến trình phụ rồi giết khi quá giờ (`docs/windows.md`, `src/subprocess/windows.rs`; họ đo lần đọc 89 phần tử mất 250–300 ms, nên trần 250 ms quá thấp và phải nâng lên 1,5 s). Làm hai nấc: (1) `onCOM` có hạn 3 s, quá thì bỏ luồng đó, dựng luồng COM mới, lỗi `timeout` nêu tên app; (2) chỉ khi (1) vẫn hỏng: `ghosthand --uia-helper` + Job Object `KILL_ON_JOB_CLOSE`. macOS: mỗi lời gọi AX đã có trần 1 s nhưng **cả cây** thì chưa → thêm trần tổng 3 s, trả phần đã đọc + `truncated`.
+    - Test: app mẫu cố ý treo luồng UI 30 s → đọc app đó lỗi sau ≤ 3 s, đọc app khác ngay sau đó vẫn được.
+  - **F. Canh màn hình**
+  - [ ] C11. **Khi thấy X thì chạy / báo** (`src/daemon/watch.rs`): hẹn giờ của 22 chỉ theo đồng hồ; thêm nguồn kích hoạt theo màn hình: ảnh / chữ / phần tử hiện ra, cửa sổ mở (ý này đã ghi ở 26, chưa làm). Dùng lại điều kiện của `waitImage`, thêm kiểu vào `internal/schedule`; kịch bản kích hoạt chạy với nguồn `schedule`.
+    - Nhẹ máy: nhịp 2 s, so ảnh nhỏ trước, **không đổi thì không tìm**. Kích hoạt khi chuyển từ *không thấy* → *thấy*; sau đó phải mất đi rồi hiện lại mới tính lần nữa, cộng khoảng nghỉ tối thiểu. Đang có lượt khác chạy → bỏ qua, ghi nhật ký. Mặc định chỉ *báo*; *chạy* là lựa chọn riêng.
+    - Test: đồng hồ + màn hình giả: hiện liên tục 1 phút → đúng một lần; nhấp nháy trong khoảng nghỉ → một lần.
   - [ ] C9. **Test:** `mcphost` với file mẫu: có BOM, có comment, thứ tự khoá lạ, số 64 bit, symlink, mục sửa tay, TOML có khối khác → nối rồi gỡ phải ra **đúng từng byte** file ban đầu; file đổi giữa chừng → không mất phần người khác ghi. `doctor` với deps giả: mục treo → `fail` sau 3 s, không kéo cả lệnh. `redact` theo bảng.
   - Chuẩn bị cho MCP: `check_permissions` thêm trường `doctor` (chỉ mục không ok). Method mới vào `ARCHITECTURE.md`.
   - Kiểm tra tay: tắt quyền Screen Recording → `doctor` chỉ đúng chỗ bật; nối / gỡ từng app thật trên máy, so file trước / sau bằng `diff`; app AI đó thấy tool; xem lại một lượt AI 20 bước.
