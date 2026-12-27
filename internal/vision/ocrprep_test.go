@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"slices"
 	"testing"
 
 	"ghosthand/internal/model"
@@ -99,5 +100,22 @@ func TestMergeWideLines(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("%q", got)
 		}
+	}
+}
+
+func TestMergeAgreed(t *testing.T) {
+	ln := func(s string, x, y, w, h int) TextLine {
+		return TextLine{Text: s, Box: model.Rect{X: x, Y: y, W: w, H: h}}
+	}
+	base := []TextLine{ln("Bạn", 10, 10, 40, 14)}
+	wide := []TextLine{ln("GO 1234", 200, 300, 90, 18), ln("Bản", 10, 10, 40, 14), ln("Lưu", 400, 10, 40, 14), ln("—", 500, 10, 9, 3), ln("Mới", 10, 500, 40, 14)}
+	plain := []TextLine{ln("GO1234", 201, 300, 90, 18), ln("Bản", 10, 10, 40, 14), ln("Lựu", 400, 10, 40, 14), ln("—", 500, 10, 9, 3), ln("Mới", 600, 500, 40, 14)}
+	got := TextLines(MergeAgreed(base, nil, wide, plain), 0)
+	// bỏ: chồng lên base, hai lượt đọc khác dấu, không có chữ cái / số, cùng chữ nhưng khác chỗ
+	if want := []string{"Bạn", "GO 1234"}; !slices.Equal(got, want) {
+		t.Fatalf("%q, muốn %q", got, want)
+	}
+	if len(base) != 1 {
+		t.Error("đã sửa danh sách gốc")
 	}
 }

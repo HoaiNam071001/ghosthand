@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"ghosthand/internal/device"
@@ -16,6 +17,13 @@ func TestCaptureAreaDisplays(t *testing.T) {
 	}
 	if err := device.CaptureArea(model.Rect{X: 1800, Y: 500, W: 300, H: 200}, ds); err == nil {
 		t.Error("vắt qua 2 màn phải báo lỗi")
+	}
+	out := model.Rect{X: 100, Y: 900, W: 300, H: 400}
+	if err := device.CaptureArea(out, ds); err == nil || strings.Contains(err.Error(), "2 màn") {
+		t.Errorf("lòi ra ngoài một màn không được nói là vắt 2 màn: %v", err)
+	}
+	if got, want := device.OnDisplay(out, ds), (model.Rect{X: 100, Y: 900, W: 300, H: 180}); got != want || device.CaptureArea(got, ds) != nil {
+		t.Errorf("phần trên màn: %v, muốn %v", got, want)
 	}
 	if err := device.CaptureArea(model.Rect{X: 100, Y: 2000, W: 50, H: 50}, ds); err == nil {
 		t.Error("ngoài màn phải báo lỗi")

@@ -75,7 +75,8 @@ func tessRead(src image.Image) ([]vision.TextLine, error) {
 	// chữ to trước: lượt xám cỡ gốc hay đọc “ĐANG CHỜ” thành “ĐANG CHè” – đủ chữ để chặn dòng đúng của lượt chữ to nếu gộp trước
 	lines := vision.MergeBigLines(main, big)
 	lines = vision.MergeWideLines(lines, wide)
-	return vision.MergeWideLines(lines, plain), nil
+	lines = vision.MergeWideLines(lines, plain)
+	return vision.MergeAgreed(lines, big, wide, plain), nil
 }
 
 type tessAPI struct {

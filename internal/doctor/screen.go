@@ -5,6 +5,7 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+	"fmt"
 	"image"
 	_ "image/png" // ảnh mẫu
 	"strings"
@@ -76,7 +77,7 @@ func OCR(read func(image.Image) ([]string, error)) Probe {
 			return Check{State: Fail, Msg: err.Error(), Fix: "Windows: cài gói ngôn ngữ OCR trong Settings → Time & language; macOS: mở lại app"}
 		}
 		if got := strings.ToLower(strings.Join(strings.Fields(strings.Join(lines, " ")), " ")); !strings.Contains(got, sampleText) {
-			return Check{State: Warn, Msg: "đọc chữ mẫu không đúng – tìm theo chữ có thể trượt"}
+			return Check{State: Warn, Msg: fmt.Sprintf("đọc chữ mẫu ra %q, đúng là %q – tìm theo chữ có thể trượt", got, sampleText)}
 		}
 		return Check{State: OK}
 	}}

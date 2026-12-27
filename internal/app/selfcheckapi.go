@@ -112,6 +112,7 @@ func (a *App) showSelfCheck(ctx context.Context, t selfcheck.Target) (model.Rect
 			time.Sleep(300 * time.Millisecond) // hiệu ứng hiện cửa sổ
 			r, err := ownWindow(ctx)
 			if err == nil {
+				r = device.OnDisplay(r, device.Displays()) // màn nhỏ hơn cửa sổ thì có phần lòi ra ngoài
 				wakeOwnWindow(r)
 			}
 			return r, err

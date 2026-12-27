@@ -77,3 +77,29 @@ func TestStart(t *testing.T) {
 		t.Error("vết sập lần trước phải được giữ")
 	}
 }
+
+// exe Windows mở từ Explorer không có stderr – dòng nhật ký vẫn phải tới file.
+func TestStartWithoutStderr(t *testing.T) {
+	dir := t.TempDir()
+	old, oldFlags := os.Stderr, log.Flags()
+	r, broken, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Close()
+	broken.Close()
+	os.Stderr = broken
+	t.Cleanup(func() {
+		os.Stderr = old
+		log.SetOutput(old)
+		log.SetFlags(oldFlags)
+	})
+	if err := Start(dir); err != nil {
+		t.Fatal(err)
+	}
+	log.Print("vẫn phải có")
+	b, _ := os.ReadFile(filepath.Join(dir, FileName))
+	if !strings.Contains(string(b), "vẫn phải có") {
+		t.Errorf("file nhật ký thiếu dòng: %q", b)
+	}
+}

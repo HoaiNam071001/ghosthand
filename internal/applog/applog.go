@@ -27,7 +27,8 @@ func Start(dir string) error {
 		return err
 	}
 	log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
-	log.SetOutput(redacting{io.MultiWriter(os.Stderr, w)})
+	// file trước: exe Windows không có console, ghi stderr lỗi là MultiWriter dừng luôn ở đó
+	log.SetOutput(redacting{io.MultiWriter(w, os.Stderr)})
 	if keepCrash(dir) {
 		log.Printf("lần chạy trước bị sập – vết ở %s.1", crashName)
 	}

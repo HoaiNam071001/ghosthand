@@ -82,12 +82,43 @@ func CaptureArea(r model.Rect, ds []model.Rect) error {
 	if len(ds) == 0 || displayOf(r, ds) >= 0 {
 		return nil
 	}
+	touched := 0
 	for _, d := range ds {
-		if r.X < d.X+d.W && d.X < r.X+r.W && r.Y < d.Y+d.H && d.Y < r.Y+r.H {
-			return errors.New("vùng tìm nằm vắt qua 2 màn hình – chọn lại vùng trong một màn")
+		if c := intersect(r, d); c.W > 0 {
+			touched++
 		}
 	}
-	return errors.New("vùng tìm nằm ngoài màn hình")
+	switch touched {
+	case 0:
+		return errors.New("vùng tìm nằm ngoài màn hình")
+	case 1:
+		return errors.New("vùng tìm có phần lòi ra ngoài màn hình – kéo cửa sổ vào trong màn hoặc chọn lại vùng")
+	}
+	return errors.New("vùng tìm nằm vắt qua 2 màn hình – chọn lại vùng trong một màn")
+}
+
+// OnDisplay – phần của r nằm trên màn chứa nó nhiều nhất; không chạm màn nào (hoặc ds rỗng) thì giữ nguyên r.
+func OnDisplay(r model.Rect, ds []model.Rect) model.Rect {
+	var best model.Rect
+	for _, d := range ds {
+		if c := intersect(r, d); c.W*c.H > best.W*best.H {
+			best = c
+		}
+	}
+	if best.W == 0 {
+		return r
+	}
+	return best
+}
+
+// intersect – phần chung, rỗng nếu không chạm.
+func intersect(a, b model.Rect) model.Rect {
+	x, y := max(a.X, b.X), max(a.Y, b.Y)
+	w, h := min(a.X+a.W, b.X+b.W)-x, min(a.Y+a.H, b.Y+b.H)-y
+	if w <= 0 || h <= 0 {
+		return model.Rect{}
+	}
+	return model.Rect{X: x, Y: y, W: w, H: h}
 }
 
 func inside(r, d model.Rect) bool {

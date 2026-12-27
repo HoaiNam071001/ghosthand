@@ -2,6 +2,7 @@ package vision
 
 import (
 	"image"
+	"slices"
 	"unicode"
 	"unicode/utf8"
 
@@ -192,4 +193,29 @@ func MergeWideLines(base, wide []TextLine) []TextLine {
 		}
 	}
 	return out
+}
+
+// MergeAgreed thêm dòng mà ít nhất hai lượt phụ cùng đọc ra một chữ ở cùng chỗ trong khi base không có gì ở đó: chữ đậm cỡ vừa
+// đứng một mình (nút “GO 1234” 24 px) lượt chính khoét rỗng hết, không để lại mảnh nào cho MergeWideLines chồng lên. Đòi hai lượt
+// giống hệt và từ ba ký tự trở lên vì lượt phụ hay đọc sai dấu chữ nhỏ (“Bỏ” → “Bò” ở cả hai lượt).
+func MergeAgreed(base []TextLine, passes ...[]TextLine) []TextLine {
+	out := base
+	for i, pass := range passes {
+		for _, l := range pass {
+			if alnumCount(l.Text) >= 3 && !anyOverlap(out, l) && anyAgrees(passes[i+1:], l) {
+				out = append(out[:len(out):len(out)], l)
+			}
+		}
+	}
+	return out
+}
+
+func anyOverlap(lines []TextLine, l TextLine) bool {
+	return slices.ContainsFunc(lines, func(o TextLine) bool { return rectsOverlap(o.Box, l.Box) })
+}
+
+func anyAgrees(passes [][]TextLine, l TextLine) bool {
+	return slices.ContainsFunc(passes, func(p []TextLine) bool {
+		return slices.ContainsFunc(p, func(o TextLine) bool { return rectsOverlap(o.Box, l.Box) && MatchText(o.Text, l.Text, true, false) })
+	})
 }
