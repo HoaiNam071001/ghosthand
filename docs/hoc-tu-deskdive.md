@@ -39,7 +39,8 @@ Nguồn: repo `../deskdive` (Rust, bản 0.5.2, commit 14618ab), đọc 2026-12-
 - **Tiến trình nền (Owner / daemon) tách riêng:** Ghosthand là một app Wails có sẵn API local + MCP HTTP; thêm tiến trình thứ hai chỉ thêm chỗ hỏng.
 - **Từ chối bấm Dock / thanh menu:** DeskDive coi đó là đích không kiểm được. Ghosthand cho phép, ghi rõ `system: dock | menubar` (69 C2).
 - **Ép duyệt mọi lượt của người dùng:** kịch bản người dùng tự soạn, tự bấm Chạy không bị thêm hỏi han; rào mới chỉ áp cho lượt AI, trừ khi người dùng bật.
-- **Linux, realtime âm thanh hai chiều độ trễ thấp:** ngoài phạm vi (decisions.md: macOS + Windows). Giọng nói làm kiểu bấm để nói trước.
+- **Linux:** chưa làm, xem lại khi có người cần ([decisions.md](tasks/decisions.md), 2026-12-27).
+- **Realtime âm thanh hai chiều độ trễ thấp:** giọng nói làm kiểu bấm để nói trước (75).
 - **Model điều khiển chuột 30 lần / giây và model chấm kết quả chạy trên máy** (`engine/dexter`, `engine/vlx`): họ kiểm trên card NVIDIA RTX 4090, không hợp máy Mac / laptop thường. Muốn thử model định vị chạy trên máy thì trỏ `BaseURL` ở 74 C9 tới một server kiểu OpenAI như `engine/grounder`.
 - **Bộ đánh giá chính sách bên ngoài (lệnh ngoài ≤ 250 ms):** chưa ai cần; luật khai báo ở 70 đủ dùng.
 

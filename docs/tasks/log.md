@@ -378,3 +378,4 @@
 - 2026-12-27: Đã cài bản a915648 vào /Applications (thoát app cũ bình thường, nháp giữ nguyên); gửi sự kiện bấm icon Dock vào app thật đang mở nền: trước không có cửa sổ, sau hiện 1024×768.
 - 2026-12-27: Kế hoạch (người dùng yêu cầu): đọc code DeskDive 0.5.2, thêm bước 67–76 (nhường quyền thật, ô mật khẩu, kiểm tra đích, chính sách AI, kết quả có bằng chứng, cụm thao tác, chế độ Hướng dẫn, trợ lý trong app, giọng nói, vận hành) + bảng đối chiếu `docs/hoc-tu-deskdive.md`. Chưa code; đề xuất làm 66 C1–C3 rồi 67 trước.
 - 2026-12-27: Rà lại DeskDive (người dùng hỏi đã lấy hết chưa): bổ sung 74 C0 (dùng Claude / Codex đã cài làm bộ não) + C12 (lệnh tức thì), 76 E (đọc cây phần tử có hạn) + F (canh màn hình), 69 C5 (xuống dòng trong ô chat). Chưa code.
+- 2026-12-27: Người dùng chốt chưa làm bản Linux – ghi vào `decisions.md`, sửa câu dẫn nguồn sai trong `docs/hoc-tu-deskdive.md`.
