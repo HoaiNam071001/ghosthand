@@ -29,6 +29,9 @@ func (e *Engine) drawPath(ctx context.Context, s model.Step) (map[string]any, er
 	if err := e.move(ctx, pts[0].X, pts[0].Y, 0); err != nil {
 		return nil, err
 	}
+	if err := e.ready(ctx); err != nil {
+		return nil, err
+	}
 	if err := in.Toggle(s.Button, true); err != nil {
 		return nil, err
 	}
@@ -48,14 +51,14 @@ func (e *Engine) drawPath(ctx context.Context, s model.Step) (map[string]any, er
 		if e.human != nil {
 			p := *e.human
 			p.Curve *= drawCurve
-			if err := e.follow(ctx, humanize.Path(e.rng, p, a, b, humanize.Target{DurMs: seg}, e.moveBounds()), drag, drag); err != nil {
+			if err := e.follow(ctx, humanize.Path(e.rng, p, a, b, humanize.Target{DurMs: seg}, e.moveBounds()), true, drag, drag); err != nil {
 				return nil, err
 			}
 			continue
 		}
 		n := max(seg/dragStepMs, 1)
 		for j := 1; j <= n; j++ {
-			if err := Sleep(ctx, seg/n); err != nil {
+			if err := e.heldSleep(ctx, seg/n); err != nil {
 				return nil, err
 			}
 			if err := e.gate.wait(ctx); err != nil {

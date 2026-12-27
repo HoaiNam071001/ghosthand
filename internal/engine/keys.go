@@ -31,6 +31,11 @@ func (e *Engine) pressKeys(ctx context.Context, s model.Step) error {
 		return nil
 	}
 
+	if e.gate.paused() { // tạm dừng ngay trước khi bấm: chờ rồi mới nhấn phím đầu
+		if err := e.gate.wait(ctx); err != nil {
+			return err
+		}
+	}
 	for _, m := range s.Modifiers {
 		if err := press(m, nil); err != nil {
 			return err
@@ -38,6 +43,14 @@ func (e *Engine) pressKeys(ctx context.Context, s model.Step) error {
 	}
 	if s.KeyMode == model.KeySequence {
 		for i, k := range s.Keys {
+			if len(s.Modifiers) > 0 && e.touched.Load() {
+				return errInterrupted // phím kèm đã nhả khi nhường – bấm tiếp sẽ thành phím khác
+			}
+			if e.gate.paused() {
+				if err := e.gate.wait(ctx); err != nil {
+					return err
+				}
+			}
 			if err := press(k, s.Modifiers); err != nil {
 				return err
 			}

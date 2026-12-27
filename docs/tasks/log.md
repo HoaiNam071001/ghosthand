@@ -380,3 +380,4 @@
 - 2026-12-27: Rà lại DeskDive (người dùng hỏi đã lấy hết chưa): bổ sung 74 C0 (dùng Claude / Codex đã cài làm bộ não) + C12 (lệnh tức thì), 76 E (đọc cây phần tử có hạn) + F (canh màn hình), 69 C5 (xuống dòng trong ô chat). Chưa code.
 - 2026-12-27: Người dùng chốt chưa làm bản Linux – ghi vào `decisions.md`, sửa câu dẫn nguồn sai trong `docs/hoc-tu-deskdive.md`.
 - 2026-12-27: 66 C1–C3 – AI viết sai trường / thiếu điểm thì lỗi thay vì bấm (0,0) (gốc: `NewStep` điền sẵn điểm); lượt AI không đưa chuột vào góc dừng khẩn cấp (`failsafe_zone`). go vet + go test, npm build + vitest OK; chưa thử trên app thật.
+- 2026-12-27: 67 – cảm biến chuột / phím vật lý (macOS event tap, Windows hook), nhả nút ngay khi nhường, Esc / Esc đôi, nút Giữ dừng, `interrupted`. go vet + go test (cả -race phần session / device / engine liên quan), npm build + vitest OK; cảm biến thật trên macOS lọc đúng thao tác engine; tay người thật + Windows chưa thử.

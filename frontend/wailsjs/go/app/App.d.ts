@@ -99,6 +99,8 @@ export function GetSettings():Promise<store.Settings>;
 
 export function GetSyncSettings():Promise<store.SyncSettings>;
 
+export function HoldPause():Promise<boolean>;
+
 export function ImportPack():Promise<app.ScriptFile>;
 
 export function InstallUpdate():Promise<void>;

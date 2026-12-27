@@ -24,6 +24,9 @@ func (e *Engine) click(ctx context.Context, button string, double bool) error {
 	if err := e.focusUnderCursor(ctx); err != nil {
 		return err
 	}
+	if err := e.ready(ctx); err != nil {
+		return err
+	}
 	var err error
 	if e.human != nil && !double {
 		err = e.humanClick(ctx, button)
@@ -168,7 +171,6 @@ func (e *Engine) runStep(ctx context.Context, s model.Step, wait int) (map[strin
 
 // doStep – hành động của các node không tìm ảnh (chuột, phím, cuộn, mở).
 func (e *Engine) doStep(ctx context.Context, s model.Step) error {
-	in := e.in
 	// pt: toạ độ màn hình của điểm i (theo neo / biến), mỗi lần gọi lệch ngẫu nhiên ± JitterPx.
 	pt := func(i int) (int, int, error) {
 		p, err := e.pointAt(s, s.Points[i])
@@ -215,11 +217,7 @@ func (e *Engine) doStep(ctx context.Context, s model.Step) error {
 		if err := e.move(ctx, x, y, 0); err != nil {
 			return err
 		}
-		if err := in.Toggle(s.Button, true); err != nil {
-			return err
-		}
-		defer in.Toggle(s.Button, false) // luôn nhả chuột, kể cả khi bị huỷ giữa chừng
-		return Sleep(ctx, s.HoldMs)
+		return e.hold(ctx, s.Button, s.HoldMs)
 	case model.StepDrag:
 		return e.drag(ctx, s, pt)
 	case model.StepWait:
@@ -311,6 +309,9 @@ func (e *Engine) drag(ctx context.Context, s model.Step, pt func(int) (int, int,
 	if err := e.move(ctx, ax, ay, 0); err != nil {
 		return err
 	}
+	if err := e.ready(ctx); err != nil {
+		return err
+	}
 	if err := in.Toggle(s.Button, true); err != nil {
 		return err
 	}
@@ -320,14 +321,14 @@ func (e *Engine) drag(ctx context.Context, s model.Step, pt func(int) (int, int,
 		drag := func(x, y int) error { return in.Drag(x, y, s.Button) }
 		path := humanize.Path(e.rng, *e.human, model.Point{X: ax, Y: ay}, model.Point{X: bx, Y: by},
 			humanize.Target{DurMs: max(s.DragMs, 100)}, e.moveBounds())
-		if err := e.follow(ctx, path, drag, drag); err != nil {
+		if err := e.follow(ctx, path, true, drag, drag); err != nil {
 			return err
 		}
-		return Sleep(ctx, humanize.Between(e.rng, e.human.ClickHold))
+		return e.heldSleep(ctx, humanize.Between(e.rng, e.human.ClickHold))
 	}
 	n := max(s.DragMs/dragStepMs, 1)
 	for i := 1; i <= n; i++ {
-		if err := Sleep(ctx, s.DragMs/n); err != nil {
+		if err := e.heldSleep(ctx, s.DragMs/n); err != nil {
 			return err
 		}
 		x := ax + (bx-ax)*i/n

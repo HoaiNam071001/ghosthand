@@ -3,6 +3,7 @@
 import { tr } from '../../i18n/lang';
 import { store } from '../../../wailsjs/go/models';
 import Segmented from '../Segmented';
+import { Switch } from '../Switch';
 import { BarSide, toBarSide } from '../../overlay/toolbarLayout';
 
 const SIDES = (): { id: BarSide; label: string }[] => [{ id: 'top', label: tr('ovl.top') }, { id: 'bottom', label: tr('ovl.bottom') }, { id: 'left', label: tr('ovl.left') }, { id: 'right', label: tr('ovl.right') }];
@@ -18,6 +19,10 @@ export default function OverlaySettings({ overlay, onChange }: { overlay: Partia
       <span className="text-xs text-muted">{tr('ovl.bottomNote')}</span>
       <span className="mt-3 flex flex-col">{tr('ovl.border')}<span className="text-xs text-muted">{tr('ovl.border.hint')}</span></span>
       <Segmented value={(overlay.border || 'thin') as Border} options={BORDERS()} onChange={(border) => onChange({ border })} label={tr('ovl.border')} />
+      <label className="mt-3 flex items-center justify-between gap-3">
+        <span className="flex flex-col">{tr('ovl.yield')}<span className="text-xs text-muted">{tr('ovl.yield.hint')}</span></span>
+        <Switch on={!!overlay.yieldUser} onChange={(yieldUser) => onChange({ yieldUser })} label={tr('ovl.yield')} />
+      </label>
     </div>
   );
 }

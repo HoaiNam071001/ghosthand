@@ -139,13 +139,13 @@ func TestWaitStill(t *testing.T) {
 		mouse.set(600, 500)
 	}()
 	start := time.Now()
-	if !WaitStill(context.Background(), mouse.loc, 6*failsafeEvery, func() bool { return false }, func(time.Time) { ats.Add(1) }) {
+	if !WaitStill(context.Background(), mouse.loc, 6*failsafeEvery, nil, func() bool { return false }, func(time.Time) { ats.Add(1) }) {
 		t.Fatal("chuột đứng yên mà không xong")
 	}
 	if d := time.Since(start); d < 9*failsafeEvery || ats.Load() != 2 {
 		t.Errorf("chuột động giữa chừng phải đếm lại: xong sau %v, at %d lần", d, ats.Load())
 	}
-	if WaitStill(context.Background(), mouse.loc, time.Hour, func() bool { return true }, func(time.Time) {}) {
+	if WaitStill(context.Background(), mouse.loc, time.Hour, nil, func() bool { return true }, func(time.Time) {}) {
 		t.Error("đã bấm Tiếp tục mà vẫn báo xong")
 	}
 }

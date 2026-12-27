@@ -47,6 +47,9 @@ func (a *App) StopScript() { a.sess.Stop("", session.StopByButton) }
 // PauseScript tạm dừng trước bước / lần click kế tiếp. Trả false nếu không có gì để tạm dừng.
 func (a *App) PauseScript() bool { return a.sess.Pause() }
 
+// HoldPause – app đang nhường vì người dùng chạm máy: giữ dừng, không tự chạy tiếp (nút trên thanh mini, 67).
+func (a *App) HoldPause() bool { return a.sess.HoldPause() }
+
 // StepScript – debug: chạy node kế rồi dừng lại (F10). Trả false nếu không có gì đang chạy.
 func (a *App) StepScript() bool { return a.sess.StepNext() }
 

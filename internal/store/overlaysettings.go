@@ -18,7 +18,8 @@ type OverlaySettings struct {
 	Toolbar string `json:"toolbar,omitempty"`
 	// Border – viền quanh màn hình lúc đang chạy (58 D5): "" / thin = mảnh (mặc định) | medium = vừa | off = tắt
 	// (runborder.Thin / Medium / Off).
-	Border string `json:"border,omitempty"`
+	Border    string `json:"border,omitempty"`
+	YieldUser bool   `json:"yieldUser,omitempty"` // kịch bản người dùng tự chạy cũng nhường khi chạm chuột / phím (67; mặc định chỉ lượt AI)
 }
 
 // BarSide trả cạnh đặt thanh; giá trị trống / lạ → trên.

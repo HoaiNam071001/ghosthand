@@ -6,10 +6,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** 67 (nhường quyền thật); 66 xong C1–C3, còn C4–C5 làm cùng 69.
-- **Xong code, chờ kiểm tra tay:** 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** 67 → 68 → 69 (+ 66 C4–C5) → 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-12-27 (66 C1–C3).
+- **Đang làm:** 68 (ô mật khẩu); 66 xong C1–C3, còn C4–C5 làm cùng 69.
+- **Xong code, chờ kiểm tra tay:** 67, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
+- **Tiếp theo:** 68 → 69 (+ 66 C4–C5) → 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (67, 66 C1–C3).
 
 ## Tính năng của hệ thống
 
@@ -110,7 +110,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 | Hình minh hoạ động cho node | Bảng Thêm node: chọn / rê một loại node thì hiện hoạt hoạ ngắn (SVG / CSS theo theme) diễn tả node làm gì, chữ là phụ; mọi loại node | [47](phase3/47-hinh-minh-hoa-node.md) |
 | 🧪 | AI nhìn màn hình theo phần tử | Ảnh đánh số phần tử, cây giao diện rút gọn mọi app, so sánh trước / sau, gợi ý selector bền | [43 A](phase3/43-node-chuyen-sau.md) |
 | 🧪 | AI bên trong flow | Node Hỏi AI (nhiều nhà cung cấp, cả AI chạy trên máy); gọi tool MCP khác ở node của 55 | [31d](phase3/31-mcp-ai.md) |
-| ⬜ | Nhường quyền khi chạm phím / nút chuột | Cảm biến phần cứng, nhả nút đang giữ ngay, Esc tạm dừng, Esc đôi dừng hẳn | [67](phase3/67-nhuong-quyen-that.md) |
+| 🧪 | Nhường quyền khi chạm phím / nút chuột | Cảm biến phần cứng, nhả nút đang giữ ngay, Esc tạm dừng, Esc đôi dừng hẳn | [67](phase3/67-nhuong-quyen-that.md) |
 | ⬜ | Không gõ vào ô mật khẩu | Nhận ra ô mật khẩu ở mỗi ký tự, nhờ người dùng tự nhập, tô đen trong ảnh | [68](phase3/68-o-mat-khau.md) |
 | ⬜ | Chính sách AI + thẻ duyệt | App / trang cấm, app AI không được nhìn, nút Gửi / Thanh toán / Xoá phải duyệt | [70](phase3/70-chinh-sach-ai.md) |
 | ⬜ | Kết quả có bằng chứng | Thao tác có làm màn hình đổi không, chặn lặp vô ích, không gửi lại ảnh y hệt | [71](phase3/71-ket-qua-co-bang-chung.md) |
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**71 / 86 bước xong code** · 🧪 **[355 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**72 / 86 bước xong code** · 🧪 **[362 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -189,7 +189,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🟡 đang làm | [64. Chọn ngôn ngữ giao diện](phase3/64-ngon-ngu-vi-en.md) | 4 / 5 |  |
 | 🟡 đang làm | [65. Chọn element trên Wisp → thêm step vào kịch bản](phase3/65-chon-element-tu-wisp.md) | 5 / 6 |  |
 | 🟡 đang làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 3 / 5 | [1 việc](checks.md) |
-| ⬜ chưa làm | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | 0 / 9 |  |
+| 🧪 chờ kiểm tra tay | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | 9 / 9 | [7 việc](checks.md) |
 | ⬜ chưa làm | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | 0 / 8 |  |
 | ⬜ chưa làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 0 / 8 |  |
 | ⬜ chưa làm | [70. Chính sách AI](phase3/70-chinh-sach-ai.md) | 0 / 8 |  |

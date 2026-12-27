@@ -20,6 +20,7 @@ describe('runTitle', () => {
   it('đụng chuột: đếm ngược tự chạy tiếp / tắt tự chạy', () => {
     expect(runTitle({ ...base, paused: true, pausedBy: 'touch', resumeAt: 10_000 }, 0, 6_100)).toBe('Bạn vừa đụng chuột · tự chạy tiếp sau 4 s');
     expect(runTitle({ ...base, paused: true, pausedBy: 'touch' }, 0, 0)).toBe('Bạn vừa đụng chuột – bấm ▶ để chạy tiếp');
+    expect(runTitle({ ...base, paused: true, pausedBy: 'touch', touchBy: 'key', resumeAt: 4_000 }, 0, 0)).toBe('Bạn đang gõ phím · tự chạy tiếp sau 4 s');
   });
   it('debug / nút Tạm dừng', () => {
     expect(runTitle({ ...base, paused: true, break: 'step' }, 0, 0)).toBe('Dừng trước node kế');

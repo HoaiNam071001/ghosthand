@@ -2,6 +2,7 @@ package device
 
 import (
 	"context"
+	"slices"
 	"sync"
 	"time"
 
@@ -88,6 +89,13 @@ func (t *TrackingInput) Drag(x, y int, button string) error {
 	return t.Input.Drag(x, y, button)
 }
 
+// EngineAt – engine vừa đưa chuột tới đúng điểm (x, y).
+func (t *TrackingInput) EngineAt(x, y int) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return slices.Contains(t.recent[:min(t.n, trackKeep)], model.Point{X: x, Y: y})
+}
+
 // movedByEngine – (x, y) có phải một trong các điểm engine vừa đưa chuột tới không.
 func (t *TrackingInput) movedByEngine(x, y int) bool {
 	t.mu.Lock()
@@ -148,8 +156,9 @@ func WatchTouch(ctx context.Context, location func() (int, int), t *TrackingInpu
 }
 
 // WaitStill – chờ chuột đứng yên liền d (57 B4: đụng chuột → tự chạy tiếp): mỗi lần chuột đổi chỗ đếm lại, at(lúc sẽ
-// xong) báo mỗi lần đếm lại. Trả false khi ctx huỷ hoặc cancel() true (người dùng đã bấm Tiếp tục / Dừng).
-func WaitStill(ctx context.Context, location func() (int, int), d time.Duration, cancel func() bool, at func(time.Time)) bool {
+// xong) báo mỗi lần đếm lại. last: lần chạm vật lý gần nhất (đang gõ mà chuột đứng yên vẫn là đang dùng máy; nil = không có
+// cảm biến). Trả false khi ctx huỷ hoặc cancel() true (người dùng đã bấm Tiếp tục / Dừng).
+func WaitStill(ctx context.Context, location func() (int, int), d time.Duration, last func() time.Time, cancel func() bool, at func(time.Time)) bool {
 	tick := time.NewTicker(failsafeEvery)
 	defer tick.Stop()
 	px, py := location()
@@ -163,6 +172,12 @@ func WaitStill(ctx context.Context, location func() (int, int), d time.Duration,
 		}
 		if cancel() {
 			return false
+		}
+		if last != nil {
+			if e := last().Add(d); e.Sub(end) > failsafeEvery {
+				end = e
+				at(end)
+			}
 		}
 		if x, y := location(); abs(x-px) > engineMoveTol || abs(y-py) > engineMoveTol {
 			px, py = x, y

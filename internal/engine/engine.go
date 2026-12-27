@@ -43,6 +43,7 @@ type Progress struct {
 	ElapsedMs int64         `json:"elapsedMs"` // không tính thời gian tạm dừng
 	Paused    bool          `json:"paused"`
 	PausedBy  string        `json:"pausedBy,omitempty"` // tạm dừng không do nút Tạm dừng: PausedTouch
+	TouchBy   string        `json:"touchBy,omitempty"`  // PausedTouch: loại chạm (device.Touch* – mouse | button | scroll | key | esc | lost)
 	ResumeAt  int64         `json:"resumeAt,omitempty"` // đụng chuột: tự chạy tiếp lúc này (Unix ms) nếu chuột đứng yên tới đó; 0 = chờ bấm Tiếp tục
 	Wait      *WaitProgress `json:"wait,omitempty"`     // đang chờ ảnh / pixel
 	Retry     int           `json:"retry,omitempty"`    // đang thử lại lần thứ mấy (0 = lần đầu)
@@ -118,6 +119,9 @@ type Engine struct {
 	eachKeep     []string                     // tên ảnh sau mỗi node còn giữ, cũ trước
 	eachN        int                          // số ảnh sau node đã chụp (đặt tên)
 	debug        bool                         // dừng ở node có Breakpoint (chạy từ app); không thì bỏ qua breakpoint
+	touched      atomic.Bool                  // đang nhường vì người dùng chạm máy (yield.go)
+	stay         atomic.Bool                  // đang nhường nhưng không tự chạy tiếp (HoldPause)
+	yield        func(by string)              // Options.Yield
 	step         atomic.Bool                  // chạy từng node: dừng trước mỗi node (StepScript bật, ResumeScript tắt)
 	failed       string                       // id node làm lần chạy dừng vì lỗi (runner gửi engine:failed)
 	miss         *FindResult                  // node chờ ảnh hết giờ: chỗ giống nhất (để xem lại vì sao không thấy)

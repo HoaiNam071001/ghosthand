@@ -634,6 +634,7 @@ export namespace engine {
 	    elapsedMs: number;
 	    paused: boolean;
 	    pausedBy?: string;
+	    touchBy?: string;
 	    resumeAt?: number;
 	    wait?: WaitProgress;
 	    retry?: number;
@@ -661,6 +662,7 @@ export namespace engine {
 	        this.elapsedMs = source["elapsedMs"];
 	        this.paused = source["paused"];
 	        this.pausedBy = source["pausedBy"];
+	        this.touchBy = source["touchBy"];
 	        this.resumeAt = source["resumeAt"];
 	        this.wait = this.convertValues(source["wait"], WaitProgress);
 	        this.retry = source["retry"];
@@ -2691,6 +2693,7 @@ export namespace store {
 	    clients?: Record<string, Array<string>>;
 	    hideCaptureDot?: boolean;
 	    touchResumeS?: number;
+	    ignoreKeys?: boolean;
 	    trialDays?: number;
 	    noImages?: boolean;
 	
@@ -2707,6 +2710,7 @@ export namespace store {
 	        this.clients = source["clients"];
 	        this.hideCaptureDot = source["hideCaptureDot"];
 	        this.touchResumeS = source["touchResumeS"];
+	        this.ignoreKeys = source["ignoreKeys"];
 	        this.trialDays = source["trialDays"];
 	        this.noImages = source["noImages"];
 	    }
@@ -2714,6 +2718,7 @@ export namespace store {
 	export class OverlaySettings {
 	    toolbar?: string;
 	    border?: string;
+	    yieldUser?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new OverlaySettings(source);
@@ -2723,6 +2728,7 @@ export namespace store {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.toolbar = source["toolbar"];
 	        this.border = source["border"];
+	        this.yieldUser = source["yieldUser"];
 	    }
 	}
 	export class WebSettings {

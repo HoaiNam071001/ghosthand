@@ -12,7 +12,7 @@ import (
 
 // Warning – một cảnh báo môi trường.
 type Warning struct {
-	Kind string `json:"kind"` // KindDownloadPrompt | KindDialog | KindSmallWindow
+	Kind string `json:"kind"` // KindDownloadPrompt | KindDialog | KindSmallWindow | KindNoTouch
 	Msg  string `json:"msg"`
 	Fix  string `json:"fix"`
 }
@@ -21,6 +21,7 @@ const (
 	KindDownloadPrompt = "downloadPrompt"
 	KindDialog         = "dialog"
 	KindSmallWindow    = "smallWindow"
+	KindNoTouch        = "noTouchSensor"
 )
 
 // Cỡ cửa sổ trình duyệt dưới mức này thì nhiều trang đổi sang bố cục hẹp (menu thu vào nút ☰, cột ẩn).
@@ -29,6 +30,7 @@ const minBrowserW, minBrowserH = 1000, 600
 // Env – trạng thái máy lúc dò. Downloads: trình duyệt đang bật hỏi nơi lưu (DownloadPrompts đọc).
 type Env struct {
 	Windows   []model.WindowInfo // thứ tự chồng, trên cùng trước
+	NoTouch   bool               // không nghe được phím / nút chuột vật lý (device.HasPhysicalSensor)
 	Downloads []string           // tên trình duyệt đang bật "hỏi nơi lưu mỗi tệp"
 }
 
@@ -40,6 +42,10 @@ func Check(sc *model.Script, env Env) []Warning {
 			out = append(out, Warning{Kind: KindDownloadPrompt, Msg: b + " đang bật hỏi nơi lưu mỗi tệp – tải xuống sẽ dừng ở hộp thoại Lưu",
 				Fix: b + " → Cài đặt → Tệp đã tải xuống: tắt \"Hỏi vị trí lưu từng tệp trước khi tải xuống\""})
 		}
+	}
+	if env.NoTouch {
+		out = append(out, Warning{Kind: KindNoTouch, Msg: "không nghe được bàn phím / nút chuột – người dùng gõ phím giữa lượt chạy app không biết để nhường, chỉ nhận ra khi chuột dời chỗ",
+			Fix: "macOS: System Settings → Privacy & Security → Accessibility (và Input Monitoring): bật Ghosthand rồi mở lại app"})
 	}
 	for _, w := range dialogs(env.Windows) {
 		out = append(out, Warning{Kind: KindDialog, Msg: "hộp thoại đang mở: " + label(w) + " – có thể chặn phím / click của kịch bản",

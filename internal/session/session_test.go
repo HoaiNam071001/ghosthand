@@ -50,6 +50,10 @@ func testManager(t *testing.T) (*Manager, *events, *[]model.RunRecord) {
 		Browser:     func(func(x, y int) error) (web.Browser, func(), error) { return nil, func() {}, nil },
 		Corners:     func(context.Context, *device.TrackingInput, func()) {},
 		Touch:       func(context.Context, *device.TrackingInput, func() bool, func()) {},
+		Physical:    func(context.Context, func(device.PhysEvent)) error { return device.ErrPhysUnsupported },
+		YieldUser:   func() bool { return false },
+		YieldKeys:   func() bool { return true },
+		OwnAt:       func(int, int) (bool, error) { return false, nil },
 		SelfGuard:   func(in device.Input) device.Input { return in },
 		TouchResume: func() time.Duration { return 0 },
 		SaveRun: func(rec model.RunRecord, _ string, _ map[string]image.Image) error {
@@ -238,7 +242,7 @@ func TestAITouchAutoResume(t *testing.T) {
 	}
 	m.deps.TouchResume = func() time.Duration { return 5 * time.Second }
 	gotAt := make(chan struct{})
-	m.deps.Still = func(_ context.Context, d time.Duration, _ func() bool, at func(time.Time)) bool {
+	m.deps.Still = func(_ context.Context, d time.Duration, _ func() time.Time, _ func() bool, at func(time.Time)) bool {
 		at(time.Now().Add(d))
 		close(gotAt)
 		time.Sleep(100 * time.Millisecond)

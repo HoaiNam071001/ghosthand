@@ -337,6 +337,8 @@ func errCode(err error) string {
 		return model.ErrMCP
 	case errors.As(err, &mismatch):
 		return model.ErrWindowMismatch
+	case errors.Is(err, errInterrupted):
+		return model.ErrInterrupted
 	case errors.As(err, &corner):
 		return model.ErrFailsafeZone
 	case errors.As(err, &dialog):

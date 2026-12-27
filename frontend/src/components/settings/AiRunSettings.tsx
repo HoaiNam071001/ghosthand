@@ -43,6 +43,9 @@ export default function AiRunSettings({ mcp, onChange }: { mcp: store.MCPSetting
           <label className="flex items-center justify-between gap-3 text-muted">{tr('ai.touch')}
             <Switch on={(mcp.touchResumeS ?? 0) >= 0} onChange={(on) => onChange({ touchResumeS: on ? 0 : -1 })} label={tr('ai.touchAria')} />
           </label>
+          <label className="flex items-center justify-between gap-3 text-muted">{tr('ai.touchKeys')}
+            <Switch on={!mcp.ignoreKeys} onChange={(on) => onChange({ ignoreKeys: !on })} label={tr('ai.touchKeysAria')} />
+          </label>
           {(mcp.touchResumeS ?? 0) >= 0 && (
             <label className="flex items-center justify-between gap-3 text-muted">{tr('ai.touchIdle')}
               <NumInput value={mcp.touchResumeS || TOUCH_RESUME_S} min={1} unit={tr('ai.sec')} className="w-24" onChange={(touchResumeS) => onChange({ touchResumeS })} />

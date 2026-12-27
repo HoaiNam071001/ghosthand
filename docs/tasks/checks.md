@@ -4,6 +4,15 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 67 – Nhường quyền thật (2026-12-27) · [67](phase3/67-nhuong-quyen-that.md)
+- [ ] AI đang gõ một đoạn dài → bạn bấm một phím: dừng ngay, chữ không chen; thanh mini ghi "Bạn đang gõ phím · tự chạy tiếp sau … s"; gõ liên tục 10 giây thì không chạy tiếp
+- [ ] AI đang giữ chuột 5 giây (thử trên thanh trượt) → chạm phím: nút nhả thật; chạy tiếp thì giữ nốt phần còn lại. Đang kéo → thả ngay, node lỗi `interrupted`
+- [ ] Esc một lần: tạm dừng, không tự chạy tiếp; Esc hai lần liền: dừng hẳn, màn chính ghi "bạn bấm Esc hai lần"
+- [ ] Nút *Giữ dừng* (cạnh ▶ trên thanh mini) lúc đang đếm ngược → hết đếm ngược, chờ bấm ▶; bấm nút trên thanh mini không bị tính là chạm thêm
+- [ ] Rung bàn / chạm nhẹ chuột không làm AI dừng; AI chạy 10 phút không có lần nhường nhầm; điều khiển từ xa dời chuột vẫn nhường; dùng Karabiner / Logi Options vẫn nhận ra tay bạn
+- [ ] Cài đặt → AI: tắt *Nhường cả khi tôi bấm phím* thì gõ phím không làm AI dừng (Esc vẫn dừng); Cài đặt → Khi chạy → Màn hình: bật *Nhường khi tôi tự chạy kịch bản* thì kịch bản bạn tự chạy cũng nhường
+- [ ] Windows (màn 125 %): AI chạy bình thường không tự nhường; bấm phím / nút chuột thật thì nhường; F8 vẫn dừng
+
 ## 66 – Click an toàn, C1–C3 (2026-12-27) · [66](phase3/66-click-an-toan-theo-cua-so.md)
 - [ ] Nhờ AI gọi `run_step` với `click` thiếu `points` (hoặc viết `x`, `y`) → báo lỗi có gợi ý, chuột đứng yên; `points` ở góc màn hình → lỗi `failsafe_zone`, chuột đứng yên
 

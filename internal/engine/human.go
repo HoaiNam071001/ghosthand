@@ -35,13 +35,18 @@ func (e *Engine) moveBounds() model.Rect {
 func (e *Engine) glide(ctx context.Context, x, y, size int) error {
 	fx, fy := e.in.Location()
 	path := humanize.Path(e.rng, *e.human, model.Point{X: fx, Y: fy}, model.Point{X: x, Y: y}, humanize.Target{Size: size}, e.moveBounds())
-	return e.follow(ctx, path, e.in.MoveStep, e.in.Move)
+	return e.follow(ctx, path, false, e.in.MoveStep, e.in.Move)
 }
 
 // follow đi hết path: chờ từng bước (dừng / tạm dừng được giữa chừng), bước giữa bằng step, bước cuối bằng last.
-func (e *Engine) follow(ctx context.Context, path []humanize.Move, step, last func(x, y int) error) error {
+// held: đang giữ nút (kéo / vẽ) – người dùng chạm máy thì bỏ dở, không chờ.
+func (e *Engine) follow(ctx context.Context, path []humanize.Move, held bool, step, last func(x, y int) error) error {
 	for i, m := range path {
-		if err := Sleep(ctx, m.WaitMs); err != nil {
+		sleep := Sleep
+		if held {
+			sleep = e.heldSleep
+		}
+		if err := sleep(ctx, m.WaitMs); err != nil {
 			return err
 		}
 		if err := e.gate.wait(ctx); err != nil {

@@ -29,7 +29,13 @@ func batchApp() *App {
 		Browser:     func(func(x, y int) error) (web.Browser, func(), error) { return nil, func() {}, nil },
 		Corners:     func(context.Context, *device.TrackingInput, func()) {},
 		Touch:       func(context.Context, *device.TrackingInput, func() bool, func()) {},
-		SaveRun:     func(model.RunRecord, string, map[string]image.Image) error { panic("lượt test không được ghi lịch sử") },
+		Physical:    func(context.Context, func(device.PhysEvent)) error { return device.ErrPhysUnsupported },
+		YieldUser:   func() bool { return false },
+		YieldKeys:   func() bool { return true },
+		OwnAt:       func(int, int) (bool, error) { return false, nil },
+		SaveRun: func(model.RunRecord, string, map[string]image.Image) error {
+			panic("lượt test không được ghi lịch sử")
+		},
 	})}
 }
 

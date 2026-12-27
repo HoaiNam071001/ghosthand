@@ -19,7 +19,8 @@ const secs = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 export function runTitle(p: Progress, waitedMs: number, now: number): string {
   if (p.break) return tr('rst.stopBefore', { what: tr(BREAK_LABEL[p.break]) });
   if (p.paused && p.pausedBy === 'touch') {
-    return p.resumeAt ? tr('rst.touchResume', { s: secs(p.resumeAt - now) }) : tr('rst.touch');
+    const who = tr(`rst.by.${p.touchBy ?? 'mouse'}`);
+    return p.resumeAt ? tr('rst.touchResume', { who, s: secs(p.resumeAt - now) }) : tr('rst.touch', { who });
   }
   if (p.paused) return tr('rst.paused');
   const w = p.wait;

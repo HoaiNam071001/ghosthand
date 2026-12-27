@@ -3,7 +3,6 @@ package session
 import (
 	"context"
 	"errors"
-	"sync/atomic"
 
 	"ghosthand/internal/device"
 	"ghosthand/internal/engine"
@@ -32,11 +31,16 @@ type FailedStep struct {
 // exec chạy phiên r: đếm ngược, chạy engine, ghi lịch sử, emit event; luôn đóng r.done.
 func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	st := m.status(r) // Stop có thể ghi StoppedBy ngay khi vừa Start
-	base := m.deps.Input()
+	raw := m.deps.Input()
+	base := raw
 	if st.Source == SourceAI {
 		base = m.deps.SelfGuard(base)
 	}
-	in := &device.TrackingInput{Input: base}
+	held := &device.HeldInput{Input: base, Raw: raw}
+	defer held.ReleaseAll() // kể cả khi engine panic – không để nút / phím kẹt lại
+	in := &device.TrackingInput{Input: held}
+	hand := &handover{m: m, in: in, held: held, ai: st.Source == SourceAI}
+	watch := st.Source == SourceAI || m.deps.YieldUser()
 	rec := model.RunRecord{RunSummary: model.RunSummary{ID: st.RunID, Script: r.sc.Name, Source: st.Source}, Inputs: r.values, Results: []model.StepResult{}}
 	types := map[string]string{}
 	for _, s := range r.sc.Steps {
@@ -50,7 +54,12 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 		return
 	}
 	defer closeBr()
+	var yield func(string)
+	if watch {
+		yield = hand.touch
+	}
 	eng := engine.New(in, r.sc, engine.Options{
+		Yield:  yield,
 		Screen: m.deps.Screen(), Displays: m.deps.Displays(), Debug: st.Source == SourceUser, StepMode: r.opt.Step, FocusClick: true, KeepShots: true, ShotEach: r.opt.ShotEach, WatchClicks: st.Source == SourceAI, AvoidCorners: st.Source == SourceAI, Ask: m.askerFor(st.Source),
 		Browser: br, AllowDanger: canDanger, StopAt: r.opt.StopAt, Seed: r.seed, Pins: r.opt.Pins, ShotsDir: m.deps.ShotsDir(), Secrets: r.secrets, MCP: m.deps.MCP, AIDefault: m.deps.AIDefault().Config(),
 		OnProgress: func(p engine.Progress) {
@@ -66,9 +75,11 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 			m.emit("engine:node", res)
 		},
 	})
+	hand.ctx, hand.eng = ctx, eng
 	m.mu.Lock()
 	r.eng = eng
 	m.mu.Unlock()
+	context.AfterFunc(ctx, func() { held.ReleaseAll() }) // dừng (F8, góc, AI): nhả ngay, không đợi engine về tới chỗ nhả
 
 	m.emit("run:started", Started{RunID: st.RunID, Source: st.Source, Script: st.Script, Path: st.Path, Preset: st.Preset})
 	m.emit("engine:state", true)
@@ -92,9 +103,8 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 	m.noteActivity(r)
 
 	go m.deps.Corners(ctx, in, func() { m.StopWith(StopByCorner) })
-	if st.Source == SourceAI { // người dùng cầm chuột lúc AI đang điều khiển → nhường: tạm dừng, wait_run báo AI
-		var touches atomic.Int64
-		go m.deps.Touch(ctx, in, eng.Paused, func() { m.touched(ctx, eng, &touches) })
+	if watch { // người dùng chạm máy giữa lượt → nhường: tạm dừng, wait_run báo AI
+		hand.watch()
 	}
 
 	if r.sc.KeepAwake { // giữ máy thức tới khi chạy xong; lỗi chỉ cảnh báo – kịch bản vẫn chạy
@@ -129,26 +139,6 @@ func (m *Manager) exec(ctx context.Context, r *run, canDanger bool) {
 		// frontend chọn bước lỗi; chờ ảnh hết giờ thì kèm chỗ giống nhất để xem lại
 		m.emit("engine:failed", FailedStep{StepID: id, Miss: miss})
 	}
-}
-
-// touched – người dùng đụng chuột giữa lượt AI: tạm dừng; bật tự chạy tiếp (57 B4) thì chuột đứng yên đủ lâu là chạy
-// tiếp – trừ khi người dùng đã tự bấm Tiếp tục / Dừng. touches đếm lần đụng: lần chờ cũ (đã Tiếp tục rồi lại đụng)
-// tự thôi, không chạy tiếp sớm theo hạn cũ.
-func (m *Manager) touched(ctx context.Context, eng *engine.Engine, touches *atomic.Int64) {
-	if !eng.PauseTouched() {
-		return
-	}
-	d := m.deps.TouchResume()
-	if d <= 0 {
-		return
-	}
-	n := touches.Add(1)
-	stale := func() bool { return touches.Load() != n || !eng.TouchPaused() }
-	go func() {
-		if m.deps.Still(ctx, d, stale, eng.SetResumeAt) && !stale() {
-			eng.Resume()
-		}
-	}()
 }
 
 func outcome(err error) (state, msg string) {

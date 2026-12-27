@@ -31,6 +31,7 @@ type PortableMCP struct {
 	HideCaptureDot bool `json:"hideCaptureDot,omitempty"`
 	TouchResumeS   int  `json:"touchResumeS,omitempty"`
 	TrialDays      int  `json:"trialDays,omitempty"`
+	IgnoreKeys     bool `json:"ignoreKeys,omitempty"`
 	NoImages       bool `json:"noImages,omitempty"`
 }
 
@@ -42,20 +43,20 @@ var syncPolicy = map[string]bool{
 	"SyncSettings.Scripts": false, "SyncSettings.Settings": false, "SyncSettings.Secrets": false,
 	"SyncSettings.Backend": false, "SyncSettings.MCP": false, "SyncSettings.OnOpen": false, "SyncSettings.OnSave": false, "SyncSettings.IntervalMin": false, "SyncSettings.Device": false,
 
-	"OverlaySettings.Toolbar": true, "OverlaySettings.Border": true, "WebSettings.Browser": false,
+	"OverlaySettings.Toolbar": true, "OverlaySettings.Border": true, "OverlaySettings.YieldUser": true, "WebSettings.Browser": false,
 	"AISettings.Kind": true, "AISettings.BaseURL": false, "AISettings.Model": true, "AISettings.Key": true,
 
 	"MCPSettings.Enabled": false, "MCPSettings.Run": false, "MCPSettings.MaxMinutes": false,
 	"MCPSettings.OffTools": false, "MCPSettings.Clients": false,
 	"MCPSettings.HideCaptureDot": true, "MCPSettings.TouchResumeS": true,
-	"MCPSettings.TrialDays": true, "MCPSettings.NoImages": true,
+	"MCPSettings.TrialDays": true, "MCPSettings.IgnoreKeys": true, "MCPSettings.NoImages": true,
 }
 
 // Portable – phần mang đi được của cài đặt.
 func (s Settings) Portable() PortableSettings {
 	return PortableSettings{
 		Theme: s.Theme, Overlay: s.Overlay, AI: PortableAI{s.AI.Kind, s.AI.Model, s.AI.Key},
-		MCP: PortableMCP{s.MCP.HideCaptureDot, s.MCP.TouchResumeS, s.MCP.TrialDays, s.MCP.NoImages},
+		MCP: PortableMCP{s.MCP.HideCaptureDot, s.MCP.TouchResumeS, s.MCP.TrialDays, s.MCP.IgnoreKeys, s.MCP.NoImages},
 	}
 }
 
@@ -80,6 +81,6 @@ func (s Settings) ApplyPortable(data []byte) (Settings, error) {
 	}
 	s.Theme, s.Overlay, s.AI = p.Theme, p.Overlay, newAI
 	s.MCP.HideCaptureDot, s.MCP.TouchResumeS = p.MCP.HideCaptureDot, p.MCP.TouchResumeS
-	s.MCP.TrialDays, s.MCP.NoImages = p.MCP.TrialDays, p.MCP.NoImages
+	s.MCP.TrialDays, s.MCP.IgnoreKeys, s.MCP.NoImages = p.MCP.TrialDays, p.MCP.IgnoreKeys, p.MCP.NoImages
 	return s, nil
 }

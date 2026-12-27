@@ -166,6 +166,10 @@ export function GetSyncSettings() {
   return window['go']['app']['App']['GetSyncSettings']();
 }
 
+export function HoldPause() {
+  return window['go']['app']['App']['HoldPause']();
+}
+
 export function ImportPack() {
   return window['go']['app']['App']['ImportPack']();
 }

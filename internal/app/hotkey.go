@@ -19,6 +19,7 @@ func (a *App) startHotkeys() {
 	f6 := hook.KeycharToRawcode("f6")
 	f8 := hook.KeycharToRawcode("f8")
 	f10 := hook.KeycharToRawcode("f10")
+	device.IgnorePhysKeys(f6, f8, f10) // bấm phím tắt app không phải chen tay vào lượt chạy
 	evs := hook.Start()
 	go func() {
 		for ev := range evs {

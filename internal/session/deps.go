@@ -28,6 +28,13 @@ type Deps struct {
 	Corners func(ctx context.Context, in *device.TrackingInput, onHit func())
 	// Touch – lượt AI: người dùng đụng chuột (chuột tới chỗ engine không đưa tới) → onTouch (chạy tới khi ctx huỷ).
 	Touch func(ctx context.Context, in *device.TrackingInput, paused func() bool, onTouch func())
+	// Physical – cảm biến chuột / phím vật lý (67); nil = device.WatchPhysical.
+	Physical func(ctx context.Context, on func(device.PhysEvent)) error
+	// YieldUser – lượt không do AI chạy cũng nhường khi người dùng chạm máy (Cài đặt → Màn hình & khi chạy); YieldKeys – chạm phím
+	// có tính không (Cài đặt → AI). nil = theo Cài đặt.
+	YieldUser, YieldKeys func() bool
+	// OwnAt – cửa sổ trên cùng tại (x, y) là của app: bấm nút trên thanh mini không phải chen tay. nil = thật.
+	OwnAt func(x, y int) (bool, error)
 	// Stage – lần chạy không do người dùng bấm trong app (AI / hẹn giờ / CLI / API – 57 B1, B2): thu cửa sổ chính về thanh
 	// mini rồi đưa cửa sổ đích lên trước – focus (chạy tiếp từ node lỗi: cửa sổ đang ở trước lúc lỗi), nil = cửa sổ đang ở
 	// trước lúc thu. Lỗi (cửa sổ đích đã đóng) = lần chạy lỗi, chưa thao tác gì. nil = không làm gì (test).
@@ -36,7 +43,7 @@ type Deps struct {
 	// Tiếp tục. nil = Cài đặt → MCP.
 	TouchResume func() time.Duration
 	// Still – chờ chuột đứng yên liền d (device.WaitStill); nil = chuột thật.
-	Still func(ctx context.Context, d time.Duration, cancel func() bool, at func(time.Time)) bool
+	Still func(ctx context.Context, d time.Duration, last func() time.Time, cancel func() bool, at func(time.Time)) bool
 	// SelfGuard – lượt AI: bọc Input để không bấm / gõ vào cửa sổ của chính app (hộp hỏi quyền, Cài đặt).
 	SelfGuard func(in device.Input) device.Input
 	SaveRun   func(rec model.RunRecord, path string, shots map[string]image.Image) error
@@ -110,12 +117,24 @@ func (d Deps) withDefaults() Deps {
 			device.WatchTouch(ctx, device.Location, in, paused, onTouch)
 		}
 	}
+	if d.Physical == nil {
+		d.Physical = device.WatchPhysical
+	}
+	if d.YieldUser == nil {
+		d.YieldUser = func() bool { return store.CurrentSettings().Overlay.YieldUser }
+	}
+	if d.YieldKeys == nil {
+		d.YieldKeys = func() bool { return !store.CurrentSettings().MCP.IgnoreKeys }
+	}
+	if d.OwnAt == nil {
+		d.OwnAt = device.OwnWindowAt
+	}
 	if d.TouchResume == nil {
 		d.TouchResume = func() time.Duration { return store.CurrentSettings().MCP.TouchResume() }
 	}
 	if d.Still == nil {
-		d.Still = func(ctx context.Context, dur time.Duration, cancel func() bool, at func(time.Time)) bool {
-			return device.WaitStill(ctx, device.Location, dur, cancel, at)
+		d.Still = func(ctx context.Context, dur time.Duration, last func() time.Time, cancel func() bool, at func(time.Time)) bool {
+			return device.WaitStill(ctx, device.Location, dur, last, cancel, at)
 		}
 	}
 	if d.SelfGuard == nil {

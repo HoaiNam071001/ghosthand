@@ -628,7 +628,7 @@
       },
       {
         "kind": "p",
-        "text": "When the AI runs, the main window shrinks to the **mini bar** and the target app's window is brought to the front; after the run the mini bar stays – click *Open app* to return to the main screen. If you touch the mouse midway the app pauses, and once the mouse has been still for 5 seconds it continues automatically (the mini bar counts down; press Stop to cancel) – change the seconds or turn it off in Settings, and when off you must press Resume."
+        "text": "When the AI runs, the main window shrinks to the **mini bar** and the target app's window is brought to the front; after the run the mini bar stays – click *Open app* to return to the main screen. If you touch the mouse or press a key midway the app pauses and immediately releases any held button; once the machine has been idle for 5 seconds it continues automatically (the mini bar counts down; press *Stay paused* to wait until you press Resume) – change the seconds or turn it off in Settings. **Esc** = pause without auto-resume; **Esc twice** = stop. To make scripts you run yourself yield too: Settings → While running → Screen → *Yield when I run scripts myself*."
       },
       {
         "kind": "p",

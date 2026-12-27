@@ -20,39 +20,22 @@ func (e *Engine) Pause() bool {
 }
 func (e *Engine) Resume() bool {
 	e.step.Store(false)
+	e.touched.Store(false)
 	if !e.gate.resume() {
 		return false
 	}
-	e.update(true, func(p *Progress) { p.Break, p.PausedBy, p.ResumeAt = "", "", 0 })
+	e.update(true, func(p *Progress) { p.Break, p.PausedBy, p.TouchBy, p.ResumeAt = "", "", "", 0 })
 	return true
 }
 
-// PausedTouch – Progress.PausedBy: người dùng đụng chuột lúc AI đang chạy (31b – device.WatchTouch).
+// PausedTouch – Progress.PausedBy: người dùng chạm chuột / phím giữa lượt chạy (yield.go).
 const PausedTouch = "touch"
-
-// PauseTouched tạm dừng vì người dùng đụng chuột; thanh mini / wait_run báo lý do, người dùng bấm Tiếp tục để chạy tiếp.
-// Đang chờ node Hỏi người dùng thì bỏ qua – người dùng đụng chuột chính là để trả lời (56 D1).
-func (e *Engine) PauseTouched() bool {
-	e.mu.Lock()
-	asking := e.prog.Ask != nil
-	e.mu.Unlock()
-	if asking || !e.gate.pause() {
-		return false
-	}
-	e.update(true, func(p *Progress) { p.PausedBy = PausedTouch })
-	return true
-}
-
-// TouchPaused – đang tạm dừng vì đụng chuột (chưa ai bấm Tiếp tục).
-func (e *Engine) TouchPaused() bool {
-	e.mu.Lock()
-	by := e.prog.PausedBy
-	e.mu.Unlock()
-	return by == PausedTouch && e.gate.paused()
-}
 
 // SetResumeAt – lúc sẽ tự chạy tiếp sau khi đụng chuột (57 B4; chuột lại động thì lùi); thanh mini / wait_run đếm ngược.
 func (e *Engine) SetResumeAt(t time.Time) {
+	if !e.WillResume() {
+		return
+	}
 	e.update(true, func(p *Progress) { p.ResumeAt = t.UnixMilli() })
 }
 
@@ -62,8 +45,9 @@ func (e *Engine) Paused() bool { return e.gate.paused() }
 // Step chạy node kế rồi dừng lại (debug, F10); đang chạy thì dừng trước node sau.
 func (e *Engine) Step() bool {
 	e.step.Store(true)
+	e.touched.Store(false)
 	e.gate.resume()
-	e.update(true, func(p *Progress) { p.Break = "" })
+	e.update(true, func(p *Progress) { p.Break, p.PausedBy, p.TouchBy, p.ResumeAt = "", "", "", 0 })
 	return true
 }
 
@@ -105,6 +89,7 @@ type pauseGate struct {
 	mu        sync.Mutex
 	ch        chan struct{} // khác nil khi đang tạm dừng; đóng khi resume
 	since     time.Time     // lúc bắt đầu lần tạm dừng hiện tại
+	n         int           // số lần đã tạm dừng – biết có lần dừng vừa qua dù đã chạy tiếp
 	pausedFor time.Duration // tổng thời gian đã tạm dừng (không tính lần đang dừng)
 }
 
@@ -115,6 +100,7 @@ func (g *pauseGate) pause() bool {
 		return false
 	}
 	g.ch = make(chan struct{})
+	g.n++
 	g.since = time.Now()
 	return true
 }
@@ -133,6 +119,13 @@ func (g *pauseGate) paused() bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return g.ch != nil
+}
+
+// count – số lần đã tạm dừng.
+func (g *pauseGate) count() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.n
 }
 func (g *pauseGate) wait(ctx context.Context) error {
 	g.mu.Lock()

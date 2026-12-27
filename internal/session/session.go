@@ -36,6 +36,7 @@ const (
 	StopByCorner   = "corner"
 	StopByButton   = "button"   // nút Dừng trên app / thanh mini
 	StopByAI       = "ai"       // AI gọi stop_run
+	StopByEsc      = "esc"      // Esc hai lần liền giữa lượt AI (handover.go)
 	StopByAPI      = "api"      // chương trình khác gọi /stop
 	StopBySettings = "settings" // công tắc AI về Tắt / Chỉ soạn giữa lượt AI
 )
@@ -331,7 +332,12 @@ func (m *Manager) StopWith(reason string) {
 }
 
 // Pause / StepNext / Resume điều khiển phiên đang chạy; false nếu không có gì đang chạy.
-func (m *Manager) Pause() bool    { return m.withEngine((*engine.Engine).Pause) }
+func (m *Manager) Pause() bool { return m.withEngine((*engine.Engine).Pause) }
+
+// HoldPause – đang nhường vì người dùng chạm máy: giữ dừng tới khi bấm Tiếp tục (bỏ hẹn tự chạy tiếp).
+func (m *Manager) HoldPause() bool {
+	return m.withEngine(func(e *engine.Engine) bool { return e.HoldPause("") })
+}
 func (m *Manager) StepNext() bool { return m.withEngine((*engine.Engine).Step) }
 func (m *Manager) Resume() bool   { return m.withEngine((*engine.Engine).Resume) }
 

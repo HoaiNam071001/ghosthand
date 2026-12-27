@@ -1,7 +1,7 @@
 // Thanh mini khi đang chạy (design v2, artboard MiniBar) – cửa sổ nhỏ always-on-top, 540×96 (window.go)
 import { tr, useT } from '../i18n';
 import { useEffect, useReducer, useState } from 'react';
-import { PauseScript, ResumeScript, StepScript, StopScript } from '../../wailsjs/go/app/App';
+import { HoldPause, PauseScript, ResumeScript, StepScript, StopScript } from '../../wailsjs/go/app/App';
 import { Quit } from '../../wailsjs/runtime/runtime';
 import { AiLevel } from '../aiLevel';
 import { Pause, Play, Stop, StepIcon, StepIconName, StepOver } from '../components/icons';
@@ -87,19 +87,21 @@ function RunBar() {
         t('mb.loop', { a: p?.loop ?? 0, b: p && p.loops > 0 ? p.loops : '∞', c: p?.clicks ?? 0, t: fmtElapsed(elapsed) }),
         ...(engine.preset ? [t('mb.preset', { p: engine.preset })] : [])]}
       canPause={running && !counting} onPause={() => (paused ? ResumeScript() : PauseScript())} onStop={stop}
-      onStep={paused && p?.break ? () => StepScript() : undefined} onClose={inWails ? Quit : undefined} ai={ai} capturing={capturing} idle={!running} />
+      onStep={paused && p?.break ? () => StepScript() : undefined} onHold={paused && p?.pausedBy === 'touch' && p.resumeAt ? () => HoldPause() : undefined} onClose={inWails ? Quit : undefined} ai={ai} capturing={capturing} idle={!running} />
   );
 }
 
 // Phần hiển thị (dùng chung với #demo-minibar). progress: 0..1 – vòng tiến độ (đang chờ ảnh: theo thời gian chờ);
 // title: việc đang làm (flow/runState.ts); lines: 1–3 dòng mono (node đang chạy, lượt / thử lại / khớp nhất, vòng / click / thời gian).
 // onStep: đang dừng vì debug – hiện nút chạy node kế (F10); nút Tiếp tục chạy tới điểm dừng sau.
+// onHold: đang nhường và sắp tự chạy tiếp – nút Giữ dừng. Muốn bấm Tạm dừng phải dời chuột, dời chuột đã làm app nhường nên nút kia
+// đã thành ▶: thiếu nút này thì bấm "dừng" lại hoá chạy tiếp.
 // capturing: AI vừa chụp / đọc màn hình – chấm đỏ cạnh tiêu đề.
 // ai: lượt do AI chạy – chip mức AI cạnh tiêu đề, bấm thì hàng chọn mức thay cho các dòng chữ.
 // idle: không chạy (lần chạy từ ngoài đã xong, thanh mini giữ lại) – nút Dừng thành Mở app.
-export function MiniBarView({ title, lines, icon, progress, paused, countdown, canPause, onPause, onStop, onStep, onClose, ai, aiOpen = false, capturing = false, idle = false }: {
+export function MiniBarView({ title, lines, icon, progress, paused, countdown, canPause, onPause, onStop, onStep, onHold, onClose, ai, aiOpen = false, capturing = false, idle = false }: {
   title: string; lines: string[]; icon: StepIconName; progress: number; paused: boolean; countdown: number;
-  canPause: boolean; onPause: () => void; onStop: () => void; onStep?: () => void; onClose?: () => void;
+  canPause: boolean; onPause: () => void; onStop: () => void; onStep?: () => void; onHold?: () => void; onClose?: () => void;
   ai?: { level: AiLevel; onLevel: (l: AiLevel) => void }; aiOpen?: boolean; capturing?: boolean; idle?: boolean;
 }) {
   const t = useT();
@@ -136,6 +138,10 @@ export function MiniBarView({ title, lines, icon, progress, paused, countdown, c
       {onStep && (
         <button aria-label={t('mb.stepL')} title={t('mb.stepTip')} onClick={onStep}
           className="grid h-11 w-11 place-items-center rounded-[9px] border border-line bg-surface hover:bg-hover"><StepOver /></button>
+      )}
+      {onHold && (
+        <button aria-label={t('mb.hold')} title={t('mb.holdTip')} onClick={onHold}
+          className="grid h-11 w-11 place-items-center rounded-[9px] border border-line bg-surface hover:bg-hover"><Pause className="h-3.5 w-3.5" /></button>
       )}
       <button aria-label={paused ? t('mb.resume') : t('mb.pause')} title={onStep ? t('mb.toBp') : undefined} disabled={!canPause} onClick={onPause}
         className="grid h-11 w-11 place-items-center rounded-[9px] border border-line bg-surface hover:bg-hover disabled:opacity-40">

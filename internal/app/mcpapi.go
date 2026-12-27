@@ -128,7 +128,7 @@ func (b mcpBackend) Permissions() []perm.Item { return perm.Check(perm.System{})
 func (b mcpBackend) EnvWarnings(sc *model.Script) []envcheck.Warning {
 	app, _ := store.BrowserProfile()
 	ws, _ := device.SystemWindows{}.List() // không đọc được cửa sổ thì chỉ bỏ phần dò cửa sổ
-	return envcheck.Check(sc, envcheck.Env{Windows: ws, Downloads: envcheck.DownloadPrompts(envcheck.Profiles(app), os.ReadFile)})
+	return envcheck.Check(sc, envcheck.Env{Windows: ws, NoTouch: !device.HasPhysicalSensor(), Downloads: envcheck.DownloadPrompts(envcheck.Profiles(app), os.ReadFile)})
 }
 
 func (b mcpBackend) SecretNames() []string { return store.Secrets().Names() }

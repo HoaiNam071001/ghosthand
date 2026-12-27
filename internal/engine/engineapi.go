@@ -39,6 +39,7 @@ type Options struct {
 	MCP          MCPCaller                   // node Gọi tool MCP (mcptool.go): app đặt hàm đi qua cổng quyền; nil = không gọi được
 	ShotsDir     string                      // thư mục ảnh trong Cài đặt cho node Chụp màn hình để trống saveDir ("" = Pictures/Ghosthand)
 	Ask          Asker                       // node Hỏi người dùng: hỏi người ngồi máy (app – thanh mini); nil = hẹn giờ / CLI / API, đi cổng timeout
+	Yield        func(by string)             // khác nil: ngay trước khi bấm mà chuột bị dời khỏi chỗ vừa đặt thì gọi (phiên tạm dừng nhường người dùng) thay vì bấm nhầm chỗ (yield.go)
 	AvoidCorners bool                        // lượt AI: điểm nằm ở góc dừng khẩn cấp → lỗi failsafe_zone, không đưa chuột tới (cornerguard.go)
 	WatchClicks  bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
 }
@@ -73,7 +74,7 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.screen, e.displays, e.onNode, e.debug, e.browser, e.allowDanger = o.Screen, o.Displays, o.OnNode, o.Debug, o.Browser, o.AllowDanger
 	e.stopAt, e.seed, e.shotsDir, e.pins, e.sim = o.StopAt, o.Seed, o.ShotsDir, o.Pins, o.Simulate
 	e.rv.secrets, e.mask = o.Secrets, newMasker(o.Secrets)
-	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners
+	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners, e.yield = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners, o.Yield
 	e.ask = o.Ask
 	e.pasteAuto, e.imeCheck = goruntime.GOOS == "windows", true
 	e.step.Store(o.StepMode)

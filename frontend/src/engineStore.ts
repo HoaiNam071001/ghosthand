@@ -26,6 +26,7 @@ export type Progress = {
   elapsedMs: number; // không tính thời gian tạm dừng
   paused: boolean;
   pausedBy?: 'touch'; // tạm dừng vì người dùng đụng chuột lúc AI chạy (engine.PausedTouch)
+  touchBy?: 'mouse' | 'button' | 'scroll' | 'key' | 'esc' | 'lost'; // chạm bằng gì (device.Touch*)
   resumeAt?: number; // đụng chuột: tự chạy tiếp lúc này (Unix ms) nếu chuột đứng yên; không có = chờ bấm Tiếp tục (57 B4)
   retry?: number; // đang thử lại lần thứ mấy (0 / trống = lần đầu)
   retries?: number; // số lần thử lại tối đa của bước hiện tại
@@ -37,7 +38,7 @@ export type Progress = {
 };
 
 // lastError: lỗi của lần chạy gần nhất – giữ ở store vì màn gọi RunScript bị gỡ khi chuyển sang mini bar.
-// stopReason: lý do lần dừng gần nhất ('f8' | 'corner'), '' nếu chạy hết / dừng bằng nút.
+// stopReason: lý do lần dừng gần nhất ('f8' | 'corner' | 'esc'), '' nếu chạy hết / dừng bằng nút.
 type EngineState = {
   running: boolean;
   progress: Progress | null;
@@ -153,4 +154,5 @@ export const fmtElapsed = (ms: number) => {
 export const STOP_REASON: Record<string, string> = {
   get f8() { return tr('mn.stopF8'); },
   get corner() { return tr('mn.stopCorner'); },
+  get esc() { return tr('mn.stopEsc'); },
 };

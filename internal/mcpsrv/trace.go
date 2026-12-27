@@ -96,7 +96,7 @@ func traceView(tr session.Trace, sc model.Script, shotW map[string]int) map[stri
 	return v
 }
 
-// pausedInfo – current.paused: by (touch | button | debug), resumeInS = giây nữa tự chạy tiếp (đụng chuột, 57 B4;
+// pausedInfo – current.paused: by (touch | button | debug), touchBy = loại chạm (device.Touch*), resumeInS = giây nữa tự chạy tiếp (chạm máy, 57 B4;
 // không có = chờ người dùng bấm Tiếp tục).
 func pausedInfo(p engine.Progress, now time.Time) map[string]any {
 	by := "button"
@@ -107,6 +107,9 @@ func pausedInfo(p engine.Progress, now time.Time) map[string]any {
 		by = "debug"
 	}
 	out := map[string]any{"by": by}
+	if p.TouchBy != "" {
+		out["touchBy"] = p.TouchBy
+	}
 	if p.PausedBy == engine.PausedTouch && p.ResumeAt > 0 {
 		out["resumeInS"] = max(0, int(math.Ceil(float64(p.ResumeAt-now.UnixMilli())/1000)))
 	}
@@ -117,6 +120,7 @@ func pausedInfo(p engine.Progress, now time.Time) map[string]any {
 var stoppedByText = map[string]string{
 	session.StopByF8:       "người dùng bấm F8 – đừng chạy lại, hỏi người dùng",
 	session.StopByCorner:   "người dùng rê chuột vào góc màn hình (dừng khẩn cấp) – đừng chạy lại, hỏi người dùng",
+	session.StopByEsc:      "người dùng bấm Esc hai lần – đừng chạy lại, hỏi người dùng",
 	session.StopByButton:   "người dùng bấm Dừng – đừng chạy lại, hỏi người dùng",
 	session.StopByAI:       "do stop_run",
 	session.StopByAPI:      "chương trình khác gọi API dừng",
@@ -128,9 +132,9 @@ var stoppedByText = map[string]string{
 func nextHint(tr session.Trace) string {
 	switch {
 	case !tr.Done() && tr.Progress != nil && tr.Progress.Paused && tr.Progress.PausedBy == engine.PausedTouch && tr.Progress.ResumeAt > 0:
-		return "người dùng vừa đụng chuột nên app đã tạm dừng – chuột đứng yên thì tự chạy tiếp sau resumeInS giây; đừng chạy lại, gọi wait_run"
+		return "người dùng vừa chạm chuột / phím nên app đã tạm dừng – máy yên thì tự chạy tiếp sau resumeInS giây; đừng chạy lại, gọi wait_run"
 	case !tr.Done() && tr.Progress != nil && tr.Progress.Paused && tr.Progress.PausedBy == engine.PausedTouch:
-		return "người dùng vừa đụng chuột nên app đã tạm dừng (nhường người dùng) – đừng chạy lại; chờ người dùng bấm Tiếp tục trên thanh mini (wait_run) hoặc hỏi người dùng / stop_run"
+		return "người dùng vừa chạm chuột / phím nên app đã tạm dừng (nhường người dùng) – đừng chạy lại; chờ người dùng bấm Tiếp tục trên thanh mini (wait_run) hoặc hỏi người dùng / stop_run"
 	case !tr.Done() && tr.Progress != nil && tr.Progress.Ask != nil:
 		return "kịch bản đang hỏi người dùng (needsInput) trên thanh mini – báo người dùng trả lời trên máy (AI không trả lời thay), rồi wait_run"
 	case !tr.Done():

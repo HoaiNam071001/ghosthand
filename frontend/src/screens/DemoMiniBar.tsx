@@ -35,6 +35,10 @@ const STATES: { note: string; mode?: 'acting' | 'waiting' | 'paused'; props: Par
     props: { title: 'Bạn vừa đụng chuột · tự chạy tiếp sau 4 s', lines: ['n3 · Click nút Gửi', 'vòng 1 / 1   3 click   00:12'], icon: 'click', progress: 0.5, paused: true, countdown: 0, canPause: true, onPause: noop, onStop: noop, ai: { level: 'auto', onLevel: noop } },
   },
   {
+    note: 'Người dùng đang gõ phím → nhường; nút Giữ dừng bỏ hẹn tự chạy tiếp (67)', mode: 'paused',
+    props: { title: 'Bạn đang gõ phím · tự chạy tiếp sau 4 s', lines: ['n3 · Click nút Gửi', 'vòng 1 / 1   3 click   00:12'], icon: 'click', progress: 0.5, paused: true, countdown: 0, canPause: true, onPause: noop, onStop: noop, onHold: noop, ai: { level: 'auto', onLevel: noop } },
+  },
+  {
     note: 'Đang chạy', mode: 'acting',
     props: { title: 'Đang thao tác – đừng chạm chuột', lines: ['n5 · Gõ chữ', 'vòng 4 / 10   142 click   02:05'], icon: 'type', progress: 0.36, paused: false, countdown: 0, canPause: true, onPause: noop, onStop: noop },
   },
