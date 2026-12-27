@@ -88,7 +88,7 @@ func compareTarget(pinned, now device.Target) targetVerdict {
 			return targetMoved
 		}
 		return targetSame
-	case now.Popup:
+	case now.Popup, pinned.Title == "" && now.Title == "": // không tên cả hai: các dải của cùng một cửa sổ toàn màn hình (Chrome macOS)
 		return targetSame
 	}
 	return targetChanged

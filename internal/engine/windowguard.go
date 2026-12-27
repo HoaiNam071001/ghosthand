@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"ghosthand/internal/model"
 	"ghosthand/internal/script"
@@ -55,17 +56,16 @@ func (e *Engine) useWindowFrame(ctx context.Context, s model.Step) error {
 	if s.CoordSpace != script.CoordWindow || len(s.Points) == 0 {
 		return nil
 	}
-	w, ok, err := e.findWindow(s)
+	wins, err := e.wins.List()
+	if err != nil {
+		return err
+	}
+	w, ok, err := frameWindow(wins, s)
 	if err != nil {
 		return err
 	}
 	if !ok {
-		wins, _ := e.wins.List()
 		return &notFoundErr{msg: fmt.Sprintf("không thấy cửa sổ %s để tính điểm – chưa thao tác gì", windowLabel(s)), detail: windowMiss(s, wins)}
-	}
-	wins, err := e.wins.List()
-	if err != nil {
-		return err
 	}
 	if front, has := foreground(wins); !has || front.ID != w.ID {
 		if err := e.wins.Focus(w.ID); err != nil {
@@ -79,6 +79,22 @@ func (e *Engine) useWindowFrame(ctx context.Context, s model.Step) error {
 	e.winFrame = w.Box
 	e.aimWindow(w, false)
 	return nil
+}
+
+// frameWindow – cửa sổ khớp node, ưu tiên cái có tiêu đề: Chrome toàn màn hình (macOS) tách dải tab / thanh địa chỉ thành
+// các cửa sổ không tên nằm trên cửa sổ chính, tính điểm theo chúng là sai chỗ.
+func frameWindow(wins []model.WindowInfo, s model.Step) (model.WindowInfo, bool, error) {
+	titled := slices.DeleteFunc(slices.Clone(wins), func(w model.WindowInfo) bool { return w.Title == "" })
+	for _, ws := range [][]model.WindowInfo{titled, wins} {
+		i, err := model.MatchWindow(ws, s.WinApp, s.WinTitle, s.WinMatch)
+		if err != nil {
+			return model.WindowInfo{}, false, &invalidErr{err.Error()}
+		}
+		if i >= 0 {
+			return ws[i], true, nil
+		}
+	}
+	return model.WindowInfo{}, false, nil
 }
 
 func windowLabel(s model.Step) string {

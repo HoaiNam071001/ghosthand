@@ -27,19 +27,20 @@ func TestCompareTarget(t *testing.T) {
 		pin, now device.Target
 		want     targetVerdict
 	}{
-		"cùng cửa sổ":           {shop, shop, targetSame},
-		"cửa sổ dời":            {shop, with(shop, func(t *device.Target) { t.Box.X += 50 }), targetMoved},
-		"chỉ đổi cỡ":            {shop, with(shop, func(t *device.Target) { t.Box.W += 50 }), targetSame},
-		"đổi tiêu đề":           {shop, with(shop, func(t *device.Target) { t.Title = "Giỏ" }), targetSame},
-		"app khác":              {shop, popup, targetChanged},
-		"PID dùng lại":          {shop, with(shop, func(t *device.Target) { t.Start = 900 }), targetChanged},
-		"không rõ lúc bắt đầu":  {with(shop, func(t *device.Target) { t.Start = 0 }), shop, targetSame},
-		"menu xổ cùng app":      {shop, with(shop, func(t *device.Target) { t.WindowID, t.Popup = 11, true }), targetSame},
-		"hộp thoại cùng app":    {shop, with(shop, func(t *device.Target) { t.WindowID = 11 }), targetChanged},
-		"nhắm cả app":           {with(shop, func(t *device.Target) { t.WindowID = 0 }), with(shop, func(t *device.Target) { t.WindowID = 11 }), targetSame},
-		"nhắm cả app, app khác": {with(shop, func(t *device.Target) { t.WindowID = 0 }), popup, targetChanged},
-		"Dock":                  {dock, dock, targetSame},
-		"Dock đè lên cửa sổ":    {shop, dock, targetChanged},
+		"cùng cửa sổ":            {shop, shop, targetSame},
+		"cửa sổ dời":             {shop, with(shop, func(t *device.Target) { t.Box.X += 50 }), targetMoved},
+		"chỉ đổi cỡ":             {shop, with(shop, func(t *device.Target) { t.Box.W += 50 }), targetSame},
+		"đổi tiêu đề":            {shop, with(shop, func(t *device.Target) { t.Title = "Giỏ" }), targetSame},
+		"app khác":               {shop, popup, targetChanged},
+		"PID dùng lại":           {shop, with(shop, func(t *device.Target) { t.Start = 900 }), targetChanged},
+		"không rõ lúc bắt đầu":   {with(shop, func(t *device.Target) { t.Start = 0 }), shop, targetSame},
+		"menu xổ cùng app":       {shop, with(shop, func(t *device.Target) { t.WindowID, t.Popup = 11, true }), targetSame},
+		"dải không tên cùng app": {with(shop, func(t *device.Target) { t.Title = "" }), with(shop, func(t *device.Target) { t.WindowID, t.Title = 11, "" }), targetSame},
+		"hộp thoại cùng app":     {shop, with(shop, func(t *device.Target) { t.WindowID = 11 }), targetChanged},
+		"nhắm cả app":            {with(shop, func(t *device.Target) { t.WindowID = 0 }), with(shop, func(t *device.Target) { t.WindowID = 11 }), targetSame},
+		"nhắm cả app, app khác":  {with(shop, func(t *device.Target) { t.WindowID = 0 }), popup, targetChanged},
+		"Dock":                   {dock, dock, targetSame},
+		"Dock đè lên cửa sổ":     {shop, dock, targetChanged},
 	} {
 		if got := compareTarget(c.pin, c.now); got != c.want {
 			t.Errorf("%s: %v, cần %v", name, got, c.want)
@@ -214,6 +215,7 @@ func TestElevatedTarget(t *testing.T) {
 func TestCoordSpaceWindow(t *testing.T) {
 	wins := &devicetest.FakeWindows{Wins: []model.WindowInfo{
 		{ID: 1, App: "Notes", Title: "Ghi chú", PID: 2, Box: model.Rect{W: 500, H: 500}, Front: true},
+		{ID: 9, App: "Safari", PID: 5, Box: model.Rect{X: 100, Y: 100, W: 800, H: 40}}, // dải tab lúc toàn màn hình: không tên
 		{ID: 10, App: "Safari", Title: "Cửa hàng", PID: 5, Box: shop.Box},
 	}}
 	step := func(app string) model.Step {
