@@ -78,7 +78,7 @@ export function EmbedScriptFile(arg1:model.Script):Promise<script.EmbedResult>;
 
 export function ExportPack(arg1:model.Script):Promise<pack.Result>;
 
-export function ExportRunBundle(arg1:model.Script,arg2:string,arg3:string):Promise<string>;
+export function ExportRunBundle(arg1:model.Script,arg2:string,arg3:string,arg4:boolean):Promise<string>;
 
 export function FindElement(arg1:model.Script,arg2:string):Promise<engine.WebFindResult>;
 
@@ -151,6 +151,8 @@ export function NewStep(arg1:string):Promise<model.Step>;
 export function OpenAppBrowser(arg1:string):Promise<void>;
 
 export function OpenFolder(arg1:string):Promise<void>;
+
+export function OpenLogFolder():Promise<void>;
 
 export function OpenPermissionSettings(arg1:string):Promise<void>;
 

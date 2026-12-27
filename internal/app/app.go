@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"log"
 	"os"
 	"runtime"
 	"sync"
@@ -88,6 +89,7 @@ func Background(a *App) bool { return a.background }
 // so we can call the runtime methods
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	a.startLog()
 	a.startHotkeys()
 	a.startAPI()
 	bg, stop := context.WithCancel(ctx)
@@ -104,6 +106,7 @@ func (a *App) startup(ctx context.Context) {
 func (a *App) shutdown(ctx context.Context) {
 	// Dọn nào treo (hook phím, server API, MCP con, WebView2) cũng không để tiến trình ghosthand.exe nằm lại trong Task Manager.
 	time.AfterFunc(3*time.Second, func() { os.Exit(0) })
+	log.Print("thoát")
 	a.StopScript()
 	a.CancelPick()
 	a.stopHotkeys()

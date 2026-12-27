@@ -4,6 +4,10 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 76 C8 – Nhật ký app (2026-12-27) · [76](phase3/76-van-hanh.md)
+- [ ] Cài đặt → Giới thiệu → *Mở thư mục nhật ký*: có `ghosthand.log`, mở ra thấy dòng khởi động và kết quả vài lượt chạy, không thấy chữ đã gõ hay tên kịch bản
+- [ ] Lịch sử chạy → *Xuất gói lỗi* khi bật / tắt *Kèm nhật ký app* → trong `.zip` có / không có thư mục `logs`
+
 ## 76 C1–C2 – Tự khám (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [ ] Cài đặt → Quyền → *Kiểm tra tất cả*: xong trong vài giây, máy bình thường thì báo *Máy đã sẵn sàng*
 - [ ] Tắt quyền Ghi màn hình → danh sách chỉ đúng chỗ bật, không hiện hộp thoại nào của macOS

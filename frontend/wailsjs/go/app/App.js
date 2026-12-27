@@ -118,8 +118,8 @@ export function ExportPack(arg1) {
   return window['go']['app']['App']['ExportPack'](arg1);
 }
 
-export function ExportRunBundle(arg1, arg2, arg3) {
-  return window['go']['app']['App']['ExportRunBundle'](arg1, arg2, arg3);
+export function ExportRunBundle(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['ExportRunBundle'](arg1, arg2, arg3, arg4);
 }
 
 export function FindElement(arg1, arg2) {
@@ -264,6 +264,10 @@ export function OpenAppBrowser(arg1) {
 
 export function OpenFolder(arg1) {
   return window['go']['app']['App']['OpenFolder'](arg1);
+}
+
+export function OpenLogFolder() {
+  return window['go']['app']['App']['OpenLogFolder']();
 }
 
 export function OpenPermissionSettings(arg1) {

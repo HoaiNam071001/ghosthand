@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	"ghosthand/internal/applog"
 	"ghosthand/internal/model"
 	"ghosthand/internal/secrets"
 )
@@ -39,16 +40,16 @@ func BundleName(script, id string) string {
 }
 
 // WriteRunBundle ghi gói lỗi của lần chạy id (kịch bản name / path như lịch sử) vào w: info.json, run.json,
-// script.json (bản người dùng đang mở) và shots/<ảnh lúc lỗi>. vals: giá trị bí mật cần che (tên → giá trị).
-func WriteRunBundle(w io.Writer, name, path, id string, script model.Script, info BundleInfo, vals map[string]string) error {
+// script.json (bản người dùng đang mở), shots/<ảnh lúc lỗi> và logs/ (logDir khác rỗng). vals: giá trị bí mật cần che (tên → giá trị).
+func WriteRunBundle(w io.Writer, name, path, id string, script model.Script, info BundleInfo, vals map[string]string, logDir string) error {
 	base, err := ConfigDir()
 	if err != nil {
 		return err
 	}
-	return writeBundle(w, RunsDir(base, name, path), id, script, info, secretRedactor(vals))
+	return writeBundle(w, RunsDir(base, name, path), id, script, info, logDir, secretRedactor(vals))
 }
 
-func writeBundle(w io.Writer, dir, id string, script model.Script, info BundleInfo, redact func(string) string) error {
+func writeBundle(w io.Writer, dir, id string, script model.Script, info BundleInfo, logDir string, redact func(string) string) error {
 	rec, err := loadRun(dir, id)
 	if err != nil {
 		return err
@@ -73,7 +74,28 @@ func writeBundle(w io.Writer, dir, id string, script model.Script, info BundleIn
 			return err
 		}
 	}
+	if logDir != "" {
+		for _, n := range applog.Files(logDir) {
+			if err := addLog(zw, "logs/"+n, filepath.Join(logDir, n), redact); err != nil {
+				return err
+			}
+		}
+	}
 	return zw.Close()
+}
+
+// addLog – che lại cả hai lớp: vết sập do Go ghi thẳng, chưa qua applog.Redact.
+func addLog(zw *zip.Writer, name, src string, redact func(string) string) error {
+	b, err := os.ReadFile(src)
+	if err != nil {
+		return fmt.Errorf("không đọc được nhật ký: %w", err)
+	}
+	f, err := zw.Create(name)
+	if err != nil {
+		return err
+	}
+	_, err = io.WriteString(f, applog.Redact(redact(string(b))))
+	return err
 }
 
 func addJSON(zw *zip.Writer, name string, v any, redact func(string) string) error {

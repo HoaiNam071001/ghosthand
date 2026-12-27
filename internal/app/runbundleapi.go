@@ -20,8 +20,8 @@ import (
 var bundleFilters = []runtime.FileFilter{{DisplayName: "Gói lỗi Ghosthand (*.zip)", Pattern: "*.zip"}}
 
 // ExportRunBundle hỏi chỗ lưu rồi ghi gói lỗi của lần chạy id; sc = kịch bản đang mở (chủ của lịch sử: name + path).
-// Trả đường dẫn file đã ghi, "" = người dùng huỷ hộp thoại.
-func (a *App) ExportRunBundle(sc model.Script, path, id string) (string, error) {
+// withLog: kèm nhật ký app. Trả đường dẫn file đã ghi, "" = người dùng huỷ hộp thoại.
+func (a *App) ExportRunBundle(sc model.Script, path, id string, withLog bool) (string, error) {
 	dst, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{Title: "Xuất gói lỗi",
 		DefaultFilename: store.BundleName(sc.Name, id), Filters: bundleFilters, CanCreateDirectories: true})
 	if err != nil || dst == "" {
@@ -34,11 +34,15 @@ func (a *App) ExportRunBundle(sc model.Script, path, id string) (string, error) 
 	vals, _, _ := store.Secrets().Resolve(context.Background(), store.Secrets().Names())
 	info := store.BundleInfo{App: a.AppVersion(), OS: goruntime.GOOS, OSVer: osVersion(), Arch: goruntime.GOARCH,
 		Created: time.Now().Format(time.RFC3339), RunID: id, Script: sc.Name}
+	logs := ""
+	if withLog {
+		logs, _ = logDir()
+	}
 	f, err := os.Create(dst)
 	if err != nil {
 		return "", err
 	}
-	if err := store.WriteRunBundle(f, sc.Name, path, id, sc, info, vals); err != nil {
+	if err := store.WriteRunBundle(f, sc.Name, path, id, sc, info, vals, logs); err != nil {
 		f.Close()
 		os.Remove(dst) // không để lại gói dở
 		return "", err

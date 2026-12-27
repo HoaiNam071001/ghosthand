@@ -26,7 +26,9 @@ import (
 // Doctor khám mọi mục (vài giây).
 func (a *App) Doctor() []doctor.Check {
 	perms := perm.Check(perm.System{})
-	return append(doctor.PermChecks(perms), doctor.Run(context.Background(), a.probes(perms, true))...)
+	cs := append(doctor.PermChecks(perms), doctor.Run(context.Background(), a.probes(perms, true))...)
+	logChecks(cs)
+	return cs
 }
 
 // Doctor cho AI: chỉ mục có vấn đề. Quyền và môi trường check_permissions đã trả riêng; bản mới không liên quan việc soạn.
@@ -35,7 +37,9 @@ func (b mcpBackend) Doctor() []doctor.Check {
 }
 
 func (a *App) probes(perms []perm.Item, full bool) []doctor.Probe {
-	granted := func(id perm.ID) bool { return doctor.PermState(perms, id) != perm.Denied && doctor.PermState(perms, id) != perm.Unknown }
+	granted := func(id perm.ID) bool {
+		return doctor.PermState(perms, id) != perm.Denied && doctor.PermState(perms, id) != perm.Unknown
+	}
 	dir, _ := store.ConfigDir()
 	ps := []doctor.Probe{
 		doctor.Capture(granted(perm.ScreenRecording), func() (image.Image, error) { return device.RobotgoScreen{}.Capture(device.MainScreen()) }),

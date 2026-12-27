@@ -600,7 +600,7 @@
       },
       {
         "kind": "tip",
-        "text": "Need someone else to look at an error? Select the run and click **Export bug bundle…**: a .zip with the open script, each node's result, the screenshot at failure and the app / OS version. Secret values (Secrets tab) and password-like input names are replaced by ••••, but the screenshot is still a real image – review it before sending."
+        "text": "Need someone else to look at an error? Select the run and click **Export bug bundle…**: a .zip with the open script, each node's result, the screenshot at failure, the app / OS version and the app log (untick *Include app log* if you do not want to send it). Secret values (Secrets tab) and password-like input names are replaced by ••••, but the screenshot is still a real image – review it before sending."
       },
       {
         "kind": "tip",
@@ -938,7 +938,8 @@
           "The app asks about a new version about 5 seconds after opening; click **Check for update** to ask again.",
           "**Update now**: downloads, verifies the sha256, installs over the old copy and reopens. macOS keeps the permissions already granted.",
           "Unsaved changes are kept as a draft and restored when the app reopens. It does not update while a script is running.",
-          "An AI can also update (the MCP tool `update_app`) according to the AI level in Settings → MCP: *Compose only* refuses, *Ask before running* shows a prompt, *Run automatically* installs at once."
+          "An AI can also update (the MCP tool `update_app`) according to the AI level in Settings → MCP: *Compose only* refuses, *Ask before running* shows a prompt, *Run automatically* installs at once.",
+          "**Open log folder**: `ghosthand.log` records app starts, errors and the result of each run; it never holds screen content or typed text, and passwords and keys are masked."
         ]
       }
     ]

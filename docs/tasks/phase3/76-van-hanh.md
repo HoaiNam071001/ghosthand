@@ -41,7 +41,8 @@
     - Ghi vào `.part.mp4` cùng thư mục rồi đổi tên; app tắt đột ngột → lần mở sau dọn file dở. Hết chỗ → ngừng quay, **không** dừng lượt chạy.
     - *Đề xuất:* làm C6, dùng một thời gian; thấy vẫn thiếu mới làm C7.
   - **D. Nhật ký**
-  - [ ] C8. **Log file xoay vòng** `logs/ghosthand.log` 2 MB × 3: khởi động, lỗi, tự khám, lượt chạy (id, nguồn, kết quả, mã lỗi). Mọi dòng qua một hàm `redact` (bí mật, `Bearer …`, khoá API, thư mục nhà → `~`). Kèm vào *Xuất gói lỗi* (56 D2) với một ô chọn. Nút *Mở thư mục nhật ký*.
+  - [x] C8. **Log file xoay vòng** `logs/ghosthand.log` 2 MB × 3: khởi động, lỗi, tự khám, lượt chạy (id, nguồn, kết quả, mã lỗi). Mọi dòng qua một hàm `redact` (bí mật, `Bearer …`, khoá API, thư mục nhà → `~`). Kèm vào *Xuất gói lỗi* (56 D2) với một ô chọn. Nút *Mở thư mục nhật ký*.
+    - Thêm ngoài plan: vết sập của Go vào `crash.log`, lần mở sau cất sang `.1` và ghi một dòng. Không đọc kho bí mật để che từng dòng (macOS sẽ hỏi Keychain mỗi lần); lúc xuất gói lỗi thì che lại bằng giá trị thật.
   - **E. App khác treo không kéo Ghosthand treo theo**
   - [ ] C10. **Đọc cây phần tử có trần thời gian cứng.** Windows: mọi lệnh UIA đi qua **một** luồng COM (`onCOM`), một app treo là mọi lần đọc sau đứng theo. DeskDive đọc trong tiến trình phụ rồi giết khi quá giờ (`docs/windows.md`, `src/subprocess/windows.rs`; họ đo lần đọc 89 phần tử mất 250–300 ms, nên trần 250 ms quá thấp và phải nâng lên 1,5 s). Làm hai nấc: (1) `onCOM` có hạn 3 s, quá thì bỏ luồng đó, dựng luồng COM mới, lỗi `timeout` nêu tên app; (2) chỉ khi (1) vẫn hỏng: `ghosthand --uia-helper` + Job Object `KILL_ON_JOB_CLOSE`. macOS: mỗi lời gọi AX đã có trần 1 s nhưng **cả cây** thì chưa → thêm trần tổng 3 s, trả phần đã đọc + `truncated`.
     - Test: app mẫu cố ý treo luồng UI 30 s → đọc app đó lỗi sau ≤ 3 s, đọc app khác ngay sau đó vẫn được.

@@ -13,9 +13,9 @@ function progressText(p: { phase: string; done: number; total: number }) {
   return p.total > 0 ? tr('about.downloadingPct', { pct: Math.round((p.done / p.total) * 100), done: mb(p.done), total: mb(p.total) }) : tr('about.downloading');
 }
 
-export default function AboutSettings({ version, info, busy, error, progress, onCheck, onOpen, onInstall }: {
+export default function AboutSettings({ version, info, busy, error, progress, onCheck, onOpen, onInstall, onOpenLog }: {
   version: string; info: update.Info | null; busy: boolean; error: string; progress: { phase: string; done: number; total: number } | null;
-  onCheck: () => void; onOpen: (url: string) => void; onInstall: () => void;
+  onCheck: () => void; onOpen: (url: string) => void; onInstall: () => void; onOpenLog: () => void;
 }) {
   useLang();
   const btn = 'h-7 rounded-control border border-line px-2.5 text-xs hover:bg-hover disabled:opacity-50';
@@ -40,6 +40,10 @@ export default function AboutSettings({ version, info, busy, error, progress, on
       )}
       {error && <span className="text-danger-text">{error}</span>}
       <span className="text-xs text-muted">{tr('about.note')}</span>
+      <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+        <span className="flex flex-col">{tr('about.log')}<span className="text-xs text-muted">{tr('about.logNote')}</span></span>
+        <button onClick={onOpenLog} className={`${btn} flex-none`}>{tr('about.openLog')}</button>
+      </div>
     </>
   );
 }

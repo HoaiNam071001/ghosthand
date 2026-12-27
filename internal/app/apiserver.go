@@ -3,12 +3,11 @@ package app
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"ghosthand/internal/api"
 	"ghosthand/internal/model"
@@ -27,13 +26,13 @@ func (a *App) startAPI() {
 	token := store.NewToken()
 	l, err := a.apiSrv.Listen(0, token)
 	if err != nil {
-		runtime.LogErrorf(a.ctx, "API local cho CLI: %v", err)
+		log.Printf("API local cho CLI: %v", err)
 	} else if err = store.WriteAPIInfo(store.APIInfo{Port: l.Port, Token: token, PID: os.Getpid()}); err != nil {
-		runtime.LogErrorf(a.ctx, "ghi api.json: %v", err)
+		log.Printf("ghi api.json: %v", err)
 	}
 	a.apiCLI = l
 	if err := a.applyAPI(store.CurrentSettings().API); err != nil {
-		runtime.LogErrorf(a.ctx, "API local: %v", err)
+		log.Printf("API local: %v", err)
 	}
 }
 

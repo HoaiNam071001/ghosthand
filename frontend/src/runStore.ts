@@ -82,10 +82,10 @@ export async function deleteRuns(id = '') {
   await loadHistory();
 }
 
-// Xuất gói lỗi (56 D2) của lần chạy id: hỏi chỗ lưu, trả đường dẫn đã ghi ("" = huỷ). Kịch bản trong gói = bản đang mở.
-export function exportRunBundle(id: string): Promise<string> {
+// Xuất gói lỗi (56 D2) của lần chạy id: hỏi chỗ lưu, trả đường dẫn đã ghi ("" = huỷ). Kịch bản trong gói = bản đang mở; withLog = kèm nhật ký app.
+export function exportRunBundle(id: string, withLog = false): Promise<string> {
   const { script, path } = getEditor();
-  return ExportRunBundle(model.Script.createFrom(script), path ?? '', id);
+  return ExportRunBundle(model.Script.createFrom(script), path ?? '', id, withLog);
 }
 
 // Ảnh lúc lỗi của lần chạy id bất kỳ trong lịch sử kịch bản đang mở.

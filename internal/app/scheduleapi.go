@@ -96,8 +96,9 @@ func (a *App) startScheduled(s model.Schedule) (string, error) {
 	return a.sess.Start(sc, values, session.Options{Path: s.Path, Source: session.SourceSchedule, Preset: s.Preset})
 }
 
-// onRunEnd – session.OnEnd: lần chạy do hẹn giờ thì gửi thông báo, thu nhỏ lại nếu hẹn giờ yêu cầu.
-func (a *App) onRunEnd(st session.Status, _ error) {
+// onRunEnd – session.OnEnd: ghi nhật ký; lần chạy do hẹn giờ thì gửi thông báo, thu nhỏ lại nếu hẹn giờ yêu cầu.
+func (a *App) onRunEnd(st session.Status, err error) {
+	logRun(st, err)
 	if st.Source != session.SourceSchedule {
 		return
 	}

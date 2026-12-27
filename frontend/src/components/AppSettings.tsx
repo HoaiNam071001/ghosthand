@@ -6,7 +6,8 @@ import { tr } from '../i18n/lang';
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import {
-  GetSettings, OpenFolder, PickFolder, SetAIPolicy, SetAPISettings, SetMCPSettings, SetOverlaySettings, SetStorageSettings, SetWebSettings, StorageDefaults, WispStatus,
+  GetSettings, OpenFolder, OpenLogFolder, PickFolder, SetAIPolicy, SetAPISettings, SetMCPSettings, SetOverlaySettings, SetStorageSettings, SetWebSettings,
+  StorageDefaults, WispStatus,
 } from '../../wailsjs/go/app/App';
 import { policy, store, wisp } from '../../wailsjs/go/models';
 import { errorText } from '../engineStore';
@@ -118,7 +119,7 @@ export default function AppSettings() {
       case 'askai': return <AskAISettings onError={setError} />;
       case 'servers': return <McpServersSettings onError={setError} />;
       case 'sync': return <SyncSettings />;
-      case 'about': return <AboutSettings version={upd.version} info={upd.info} busy={upd.busy} error={upd.error} progress={upd.progress} onCheck={checkUpdate} onOpen={openReleasePage} onInstall={installUpdate} />;
+      case 'about': return <AboutSettings version={upd.version} info={upd.info} busy={upd.busy} error={upd.error} progress={upd.progress} onCheck={checkUpdate} onOpen={openReleasePage} onInstall={installUpdate} onOpenLog={() => OpenLogFolder().catch((e) => setError(errorText(e)))} />;
     }
   };
 

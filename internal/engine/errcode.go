@@ -11,6 +11,9 @@ import (
 	"ghosthand/internal/web"
 )
 
+// Code – mã lỗi của lần chạy hỏng, cho nhật ký app.
+func Code(err error) string { return errCode(err) }
+
 // errCode – mã lỗi (StepError.Code) theo loại lỗi node trả về.
 func errCode(err error) string {
 	var nf *notFoundErr

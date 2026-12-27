@@ -224,7 +224,7 @@
         ["`end`", "Node Kết thúc thất bại", "Do chính kịch bản báo – đọc lời nhắn"],
         ["`cancelled`", "Bạn dừng giữa chừng", "–"]
       ] },
-      { "kind": "tip", "text": "Cần nhờ người khác xem lỗi? Chọn lần chạy rồi bấm **Xuất gói lỗi…**: một file .zip gồm kịch bản đang mở, kết quả từng node, ảnh lúc lỗi và phiên bản app / hệ điều hành. Giá trị bí mật (tab Bí mật) và input tên kiểu mật khẩu được thay bằng ••••, nhưng ảnh màn hình vẫn là ảnh thật – xem lại trước khi gửi." },
+      { "kind": "tip", "text": "Cần nhờ người khác xem lỗi? Chọn lần chạy rồi bấm **Xuất gói lỗi…**: một file .zip gồm kịch bản đang mở, kết quả từng node, ảnh lúc lỗi, phiên bản app / hệ điều hành và nhật ký app (bỏ chọn *Kèm nhật ký app* nếu không muốn gửi). Giá trị bí mật (tab Bí mật) và input tên kiểu mật khẩu được thay bằng ••••, nhưng ảnh màn hình vẫn là ảnh thật – xem lại trước khi gửi." },
       { "kind": "tip", "text": "Xoá lịch sử cũ hoặc đổi nơi lưu ở [[chapter:settings-storage]]." }
     ]
   },
@@ -409,7 +409,8 @@
         "App tự hỏi có bản mới khoảng 5 giây sau khi mở; bấm **Kiểm tra bản mới** để hỏi lại.",
         "**Cập nhật ngay**: tải, kiểm tra sha256, cài đè rồi mở lại. macOS giữ nguyên quyền đã cấp.",
         "Kịch bản đang soạn chưa lưu được giữ ở bản nháp, app mở lại thì khôi phục để soạn tiếp. Không cập nhật khi đang chạy kịch bản.",
-        "AI cũng cập nhật được (tool MCP `update_app`) theo mức AI ở Cài đặt → MCP: *Chỉ soạn* thì từ chối, *Hỏi trước khi chạy* thì hiện hộp hỏi, *Tự chạy* thì cài luôn."
+        "AI cũng cập nhật được (tool MCP `update_app`) theo mức AI ở Cài đặt → MCP: *Chỉ soạn* thì từ chối, *Hỏi trước khi chạy* thì hiện hộp hỏi, *Tự chạy* thì cài luôn.",
+        "**Mở thư mục nhật ký**: file `ghosthand.log` ghi lúc mở app, lỗi và kết quả từng lượt chạy; không ghi nội dung màn hình hay chữ đã gõ, mật khẩu và khoá được che."
       ] }
     ]
   }

@@ -5,9 +5,12 @@ import (
 	"bytes"
 	"image"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"ghosthand/internal/applog"
 	"ghosthand/internal/model"
 )
 
@@ -22,7 +25,9 @@ func TestWriteRunBundle(t *testing.T) {
 	sc := model.Script{Name: "Gửi tin", Steps: []model.Step{{ID: "s1", Type: "type", Text: "mk: Ghost-1234"}}}
 	var buf bytes.Buffer
 	vals := map[string]string{"mk": "Ghost-1234", "q": `pa"ss1`, "ngan": "ab"}
-	if err := writeBundle(&buf, dir, rec.ID, sc, BundleInfo{App: "dev", OS: "windows"}, secretRedactor(vals)); err != nil {
+	logs := t.TempDir()
+	os.WriteFile(filepath.Join(logs, applog.FileName), []byte("lỗi Ghost-1234 token=xyz987\n"), 0o600)
+	if err := writeBundle(&buf, dir, rec.ID, sc, BundleInfo{App: "dev", OS: "windows"}, logs, secretRedactor(vals)); err != nil {
 		t.Fatal(err)
 	}
 	zr, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
@@ -35,13 +40,13 @@ func TestWriteRunBundle(t *testing.T) {
 		b, _ := io.ReadAll(r)
 		files[f.Name] = string(b)
 	}
-	for _, n := range []string{"info.json", "run.json", "script.json", "shots/1.png"} {
+	for _, n := range []string{"info.json", "run.json", "script.json", "shots/1.png", "logs/" + applog.FileName} {
 		if _, ok := files[n]; !ok {
 			t.Fatalf("thiếu %s trong gói: %v", n, zr.File)
 		}
 	}
-	all := files["run.json"] + files["script.json"]
-	for _, leak := range []string{"Ghost-1234", `pa\"ss1`, "abc12345"} {
+	all := files["run.json"] + files["script.json"] + files["logs/"+applog.FileName]
+	for _, leak := range []string{"Ghost-1234", `pa\"ss1`, "abc12345", "xyz987"} {
 		if strings.Contains(all, leak) {
 			t.Errorf("lộ %q trong gói", leak)
 		}
@@ -49,7 +54,7 @@ func TestWriteRunBundle(t *testing.T) {
 	if !strings.Contains(files["run.json"], `"ten": "Lan"`) || !strings.Contains(files["info.json"], `"os": "windows"`) {
 		t.Errorf("che quá tay / thiếu info: %s %s", files["run.json"], files["info.json"])
 	}
-	if err := writeBundle(io.Discard, dir, "khong-co", sc, BundleInfo{}, secretRedactor(nil)); err == nil {
+	if err := writeBundle(io.Discard, dir, "khong-co", sc, BundleInfo{}, "", secretRedactor(nil)); err == nil {
 		t.Error("lần chạy không có phải báo lỗi")
 	}
 }

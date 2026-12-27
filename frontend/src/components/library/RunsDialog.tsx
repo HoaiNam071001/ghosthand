@@ -58,8 +58,9 @@ export function RunsBody({ onClose, closable = false }: { onClose: () => void; c
     const next = id && history[history.findIndex((h) => h.id === id) + 1]?.id; // xoá xong chọn lần cũ hơn kế đó
     deleteRuns(id).then(() => { setSel(next || ''); setError(''); }).catch((e) => setError(errorText(e)));
   };
+  const [withLog, setWithLog] = useState(true);
   const exportBundle = () => {
-    exportRunBundle(sel).then((p) => { if (p) { setError(''); setNotice(t('runs.exported', { path: p })); } }).catch((e) => setError(errorText(e)));
+    exportRunBundle(sel, withLog).then((p) => { if (p) { setError(''); setNotice(t('runs.exported', { path: p })); } }).catch((e) => setError(errorText(e)));
   };
   const view = () => {
     onClose();
@@ -75,6 +76,8 @@ export function RunsBody({ onClose, closable = false }: { onClose: () => void; c
             {error && <div className="text-[13px] text-danger-text">{error}</div>}
           </div>
           <Segmented label={t('runs.viewKind')} value={as} onChange={setAs} options={[{ id: 'tree', label: t('runs.tree') }, { id: 'list', label: t('runs.list') }]} />
+          <label className="flex flex-none items-center gap-1.5 text-xs text-muted" title={t('runs.withLogTip')}>
+            <input type="checkbox" checked={withLog} onChange={(e) => setWithLog(e.target.checked)} className="accent-accent" />{t('runs.withLog')}</label>
           <button disabled={!sel} onClick={exportBundle} className="h-8 rounded-control border border-line px-2.5 text-[13px] enabled:hover:bg-hover disabled:opacity-50"
             title={t('runs.exportTip')}>{t('runs.export')}</button>
           <RunsDelete count={history.length} canDelete={!!sel} onDelete={() => remove(sel)} onClear={() => remove('')} />
