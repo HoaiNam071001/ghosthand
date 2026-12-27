@@ -39,6 +39,9 @@ func (e *Engine) click(ctx context.Context, button string, double bool) error {
 
 // move đưa chuột tới (x, y) và nhớ lại vị trí đó; giống người thì đi theo đường cong (size = cỡ đích, 0 = không rõ).
 func (e *Engine) move(ctx context.Context, x, y, size int) error {
+	if err := e.checkCorner(x, y); err != nil {
+		return err
+	}
 	if e.human != nil {
 		return e.glide(ctx, x, y, size)
 	}
@@ -300,6 +303,9 @@ func (e *Engine) drag(ctx context.Context, s model.Step, pt func(int) (int, int,
 		}
 		bx, by = e.jitter(ax+d.X, s.JitterPx), e.jitter(ay+d.Y, s.JitterPx)
 	} else if bx, by, err = pt(1); err != nil {
+		return err
+	}
+	if err := e.checkCorner(bx, by); err != nil {
 		return err
 	}
 	if err := e.move(ctx, ax, ay, 0); err != nil {

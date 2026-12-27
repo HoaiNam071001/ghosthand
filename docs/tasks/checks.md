@@ -4,6 +4,9 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 66 – Click an toàn, C1–C3 (2026-12-27) · [66](phase3/66-click-an-toan-theo-cua-so.md)
+- [ ] Nhờ AI gọi `run_step` với `click` thiếu `points` (hoặc viết `x`, `y`) → báo lỗi có gợi ý, chuột đứng yên; `points` ở góc màn hình → lỗi `failsafe_zone`, chuột đứng yên
+
 ## Bấm icon Dock khi app mở nền (macOS, 2026-12-27)
 - [ ] App do AI / `make dev-install` mở nền (có icon Dock, không thấy cửa sổ): bấm icon Dock → màn chính hiện; sau đó AI chạy xong một lượt → app **không** tự đóng nữa. Thu nhỏ cửa sổ rồi bấm icon Dock → hiện lại
 

@@ -379,3 +379,4 @@
 - 2026-12-27: Kế hoạch (người dùng yêu cầu): đọc code DeskDive 0.5.2, thêm bước 67–76 (nhường quyền thật, ô mật khẩu, kiểm tra đích, chính sách AI, kết quả có bằng chứng, cụm thao tác, chế độ Hướng dẫn, trợ lý trong app, giọng nói, vận hành) + bảng đối chiếu `docs/hoc-tu-deskdive.md`. Chưa code; đề xuất làm 66 C1–C3 rồi 67 trước.
 - 2026-12-27: Rà lại DeskDive (người dùng hỏi đã lấy hết chưa): bổ sung 74 C0 (dùng Claude / Codex đã cài làm bộ não) + C12 (lệnh tức thì), 76 E (đọc cây phần tử có hạn) + F (canh màn hình), 69 C5 (xuống dòng trong ô chat). Chưa code.
 - 2026-12-27: Người dùng chốt chưa làm bản Linux – ghi vào `decisions.md`, sửa câu dẫn nguồn sai trong `docs/hoc-tu-deskdive.md`.
+- 2026-12-27: 66 C1–C3 – AI viết sai trường / thiếu điểm thì lỗi thay vì bấm (0,0) (gốc: `NewStep` điền sẵn điểm); lượt AI không đưa chuột vào góc dừng khẩn cấp (`failsafe_zone`). go vet + go test, npm build + vitest OK; chưa thử trên app thật.

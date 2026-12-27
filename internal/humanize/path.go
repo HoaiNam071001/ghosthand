@@ -12,7 +12,7 @@ import (
 // stepMs – khoảng giữa hai lần đặt chuột trên đường (~80 lần / giây như chuột thật).
 const stepMs = 12
 
-// edgeMargin – điểm giữa đường giữ cách mép màn ≥ px này: không chạm góc dừng khẩn cấp (failsafe cornerSize 3).
+// edgeMargin – điểm giữa đường giữ cách mép màn ≥ px này: không chạm góc dừng khẩn cấp (device.CornerSize 3).
 const edgeMargin = 6
 
 // Move – chờ WaitMs rồi đưa chuột tới (X, Y). Phần tử cuối luôn là đích.

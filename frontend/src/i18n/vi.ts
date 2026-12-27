@@ -3151,6 +3151,7 @@ export const vi = {
   'eh.browser': 'Lỗi trình duyệt',
   'eh.exit_code': 'Mã thoát khác 0',
   'eh.window_mismatch': 'Sai cửa sổ',
+  'eh.failsafe_zone': 'Điểm ở góc dừng khẩn cấp',
   'eh.web_dialog': 'Hộp thoại JS',
   'eh.internal': 'Lỗi nội bộ',
 } as const;

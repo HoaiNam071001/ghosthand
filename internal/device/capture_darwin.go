@@ -108,4 +108,3 @@ func captureClean(r model.Rect) (img image.Image, ok bool, err error) {
 	copy(out.Pix, unsafe.Slice((*byte)(unsafe.Pointer(buf)), int(w)*int(h)*4))
 	return out, true, nil
 }
-

@@ -3153,6 +3153,7 @@ export const en: Record<MsgKey, string> = {
   'eh.browser': 'The app’s Chrome is not open or lost connection – put an Open page node before the web nodes.',
   'eh.exit_code': 'The command exited with a non-zero code (stdout / stderr are still in the output).',
   'eh.window_mismatch': 'The target window is gone or not in front; nothing was clicked / typed.',
+  'eh.failsafe_zone': 'The point is in a screen corner (emergency-stop zone); nothing was clicked.',
   'eh.web_dialog': 'The page opened a JS dialog (alert / confirm / prompt) – set “JS dialog” on the web node to continue.',
   'eh.internal': 'An internal app error – please report it with the bug bundle.',
 };

@@ -123,6 +123,9 @@ func upsertStep(sc *model.Script, raw json.RawMessage) ([]model.Edge, error) {
 		sc.Steps[at] = st
 		return dropBadPorts(sc, st), nil
 	}
+	if err := checkRawFields(raw, sc.Steps[at].Type); err != nil {
+		return nil, err
+	}
 	merged, err := mergeJSON(sc.Steps[at], raw)
 	if err != nil {
 		return nil, err

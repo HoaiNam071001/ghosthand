@@ -19,27 +19,28 @@ import (
 
 // Options – cấu hình một engine. Giá trị 0 = không dùng (Thử node / Thử tìm chỉ cần Screen + Displays).
 type Options struct {
-	Screen      model.Rect   // khung màn hình chính: kịch bản không có vùng thì neo theo khung này
-	Displays    []model.Rect // khung các màn (tìm "cả màn", kiểm tra vùng chụp); nil = không kiểm tra
-	OnProgress  func(Progress)
-	OnNode      func(model.StepResult)      // mỗi node chạy xong
-	Debug       bool                        // dừng ở node có Breakpoint (chạy từ app)
-	StepMode    bool                        // dừng trước mỗi node (chạy từng node)
-	KeepShots   bool                        // chụp màn hình lúc node thất bại (lịch sử chạy)
-	ShotEach    bool                        // cùng KeepShots: chụp thêm sau mỗi node thành công (AI xin, shots: each – 31b)
-	Browser     web.Browser                 // node web + node Mở bằng Chrome của app; nil = không có (node web lỗi code browser)
-	AllowDanger bool                        // cho thao tác nguy hiểm (xoá file, buộc thoát app, đóng cửa sổ) – runner đặt khi người dùng đã xác nhận (script.DangerOps)
-	StopAt      string                      // chạy xong node này thì dừng (kết thúc bình thường – Reached) – AI chạy đến node (31b)
-	Seed        *Carry                      // kết quả node + biến của lần chạy trước, nạp vào đầu vòng 1 – chạy tiếp từ node lỗi
-	Simulate    *Simulate                   // chạy thử khô (31c): node không điều khiển không chạy thật, trả kết quả giả
-	Pins        map[string]model.StepResult // node ghim (31c): không chạy, trả luôn Output + cổng đã ghim (theo id node)
-	Secrets     map[string]string           // giá trị {{secret.<tên>}} (kho bí mật, bước 43 S10) – chỉ các tên kịch bản dùng; giá trị bị che ở mọi kết quả rời engine
-	FocusClick  bool                        // click thì focus cửa sổ dưới chuột trước (phiên chạy thật; test để false – không đụng cửa sổ thật)
-	AIDefault   ai.Config                   // nhà cung cấp AI mặc định của node Hỏi AI (Cài đặt → Hỏi AI); Key còn dạng {{secret.<tên>}}
-	MCP         MCPCaller                   // node Gọi tool MCP (mcptool.go): app đặt hàm đi qua cổng quyền; nil = không gọi được
-	ShotsDir    string                      // thư mục ảnh trong Cài đặt cho node Chụp màn hình để trống saveDir ("" = Pictures/Ghosthand)
-	Ask         Asker                       // node Hỏi người dùng: hỏi người ngồi máy (app – thanh mini); nil = hẹn giờ / CLI / API, đi cổng timeout
-	WatchClicks bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
+	Screen       model.Rect   // khung màn hình chính: kịch bản không có vùng thì neo theo khung này
+	Displays     []model.Rect // khung các màn (tìm "cả màn", kiểm tra vùng chụp); nil = không kiểm tra
+	OnProgress   func(Progress)
+	OnNode       func(model.StepResult)      // mỗi node chạy xong
+	Debug        bool                        // dừng ở node có Breakpoint (chạy từ app)
+	StepMode     bool                        // dừng trước mỗi node (chạy từng node)
+	KeepShots    bool                        // chụp màn hình lúc node thất bại (lịch sử chạy)
+	ShotEach     bool                        // cùng KeepShots: chụp thêm sau mỗi node thành công (AI xin, shots: each – 31b)
+	Browser      web.Browser                 // node web + node Mở bằng Chrome của app; nil = không có (node web lỗi code browser)
+	AllowDanger  bool                        // cho thao tác nguy hiểm (xoá file, buộc thoát app, đóng cửa sổ) – runner đặt khi người dùng đã xác nhận (script.DangerOps)
+	StopAt       string                      // chạy xong node này thì dừng (kết thúc bình thường – Reached) – AI chạy đến node (31b)
+	Seed         *Carry                      // kết quả node + biến của lần chạy trước, nạp vào đầu vòng 1 – chạy tiếp từ node lỗi
+	Simulate     *Simulate                   // chạy thử khô (31c): node không điều khiển không chạy thật, trả kết quả giả
+	Pins         map[string]model.StepResult // node ghim (31c): không chạy, trả luôn Output + cổng đã ghim (theo id node)
+	Secrets      map[string]string           // giá trị {{secret.<tên>}} (kho bí mật, bước 43 S10) – chỉ các tên kịch bản dùng; giá trị bị che ở mọi kết quả rời engine
+	FocusClick   bool                        // click thì focus cửa sổ dưới chuột trước (phiên chạy thật; test để false – không đụng cửa sổ thật)
+	AIDefault    ai.Config                   // nhà cung cấp AI mặc định của node Hỏi AI (Cài đặt → Hỏi AI); Key còn dạng {{secret.<tên>}}
+	MCP          MCPCaller                   // node Gọi tool MCP (mcptool.go): app đặt hàm đi qua cổng quyền; nil = không gọi được
+	ShotsDir     string                      // thư mục ảnh trong Cài đặt cho node Chụp màn hình để trống saveDir ("" = Pictures/Ghosthand)
+	Ask          Asker                       // node Hỏi người dùng: hỏi người ngồi máy (app – thanh mini); nil = hẹn giờ / CLI / API, đi cổng timeout
+	AvoidCorners bool                        // lượt AI: điểm nằm ở góc dừng khẩn cấp → lỗi failsafe_zone, không đưa chuột tới (cornerguard.go)
+	WatchClicks  bool                        // lượt AI: node ngay sau node chuột lỗi mà màn hình không đổi → error.detail.screenUnchanged (clickwatch.go)
 }
 
 // Carry – kết quả node (theo id) + biến {{vars.…}} của vòng cuối một lần chạy, để lần sau chạy tiếp mà biến node trước vẫn có.
@@ -72,7 +73,7 @@ func New(in device.Input, sc model.Script, o Options) *Engine {
 	e.screen, e.displays, e.onNode, e.debug, e.browser, e.allowDanger = o.Screen, o.Displays, o.OnNode, o.Debug, o.Browser, o.AllowDanger
 	e.stopAt, e.seed, e.shotsDir, e.pins, e.sim = o.StopAt, o.Seed, o.ShotsDir, o.Pins, o.Simulate
 	e.rv.secrets, e.mask = o.Secrets, newMasker(o.Secrets)
-	e.focusClick, e.mcp, e.aiDef, e.watchClicks = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks
+	e.focusClick, e.mcp, e.aiDef, e.watchClicks, e.avoidCorners = o.FocusClick, o.MCP, o.AIDefault, o.WatchClicks, o.AvoidCorners
 	e.ask = o.Ask
 	e.pasteAuto, e.imeCheck = goruntime.GOOS == "windows", true
 	e.step.Store(o.StepMode)

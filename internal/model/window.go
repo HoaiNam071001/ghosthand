@@ -14,13 +14,13 @@ import (
 
 // WindowInfo – một cửa sổ cấp cao đang mở (không tính cửa sổ của ghosthand).
 type WindowInfo struct {
-	ID        uint64 `json:"id"`        // HWND (Windows) / CGWindowID (macOS) – chỉ dùng trong lần chạy, không lưu vào kịch bản
-	Title     string `json:"title"`     // tiêu đề
-	App       string `json:"app"`       // tên app: Windows tên tệp chạy không .exe (chrome), macOS tên hiển thị
-	AppID     string `json:"appId"`     // đường dẫn exe (Windows) / bundle id (macOS)
-	PID       int    `json:"pid"`       // tiến trình
-	Box       Rect   `json:"box"`       // khung nhìn thấy, cùng hệ toạ độ với điểm click (Windows px thật, macOS point)
-	Minimized bool   `json:"minimized"` // đang thu nhỏ – Box rỗng
+	ID        uint64 `json:"id"`              // HWND (Windows) / CGWindowID (macOS) – chỉ dùng trong lần chạy, không lưu vào kịch bản
+	Title     string `json:"title"`           // tiêu đề
+	App       string `json:"app"`             // tên app: Windows tên tệp chạy không .exe (chrome), macOS tên hiển thị
+	AppID     string `json:"appId"`           // đường dẫn exe (Windows) / bundle id (macOS)
+	PID       int    `json:"pid"`             // tiến trình
+	Box       Rect   `json:"box"`             // khung nhìn thấy, cùng hệ toạ độ với điểm click (Windows px thật, macOS point)
+	Minimized bool   `json:"minimized"`       // đang thu nhỏ – Box rỗng
 	Front     bool   `json:"front,omitempty"` // cửa sổ đang nhận phím (app đang active) – thứ tự chồng không đủ tin (57 A1)
 }
 

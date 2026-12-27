@@ -2,7 +2,7 @@
 import { useLang, useT } from '../../i18n';
 import type { MsgKey } from '../../i18n/vi';
 
-const CODES = ['not_found', 'http_status', 'network', 'mcp_error', 'ai_error', 'timeout', 'permission', 'invalid_input', 'cancelled', 'end', 'browser', 'exit_code', 'window_mismatch', 'web_dialog', 'internal'];
+const CODES = ['not_found', 'http_status', 'network', 'mcp_error', 'ai_error', 'timeout', 'permission', 'invalid_input', 'cancelled', 'end', 'browser', 'exit_code', 'window_mismatch', 'failsafe_zone', 'web_dialog', 'internal'];
 
 export default function ErrorHint({ code }: { code: string }) {
   const lang = useLang();

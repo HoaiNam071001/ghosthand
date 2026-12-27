@@ -317,6 +317,7 @@ func errCode(err error) string {
 	var exit *exitErr
 	var mismatch *windowMismatchErr
 	var dialog *dialogErr
+	var corner *cornerErr
 	switch {
 	case errors.As(err, &nf), errors.Is(err, browser.ErrTabGone):
 		return model.ErrNotFound
@@ -336,6 +337,8 @@ func errCode(err error) string {
 		return model.ErrMCP
 	case errors.As(err, &mismatch):
 		return model.ErrWindowMismatch
+	case errors.As(err, &corner):
+		return model.ErrFailsafeZone
 	case errors.As(err, &dialog):
 		return model.ErrWebDialog
 	case errors.As(err, &exit):

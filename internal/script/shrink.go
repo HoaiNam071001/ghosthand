@@ -58,7 +58,7 @@ func Shrink(sc model.Script) (Shrunk, error) {
 // shrinkStep – {id, ref, type, …trường khác mặc định NewStep theo khoá}. Trường omitempty mà mặc định khác 0 (vd
 // enabled: false) thì ghi giá trị 0 tường minh để Expand không lấy lại mặc định.
 func shrinkStep(s model.Step) (json.RawMessage, error) {
-	d, err := model.NewStep(s.Type)
+	d, err := blankStep(s.Type)
 	if err != nil {
 		return nil, err
 	}

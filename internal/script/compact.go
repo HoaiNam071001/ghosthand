@@ -9,7 +9,7 @@ import (
 )
 
 // Compact – kịch bản dạng gọn (Mẫu thử – bước 33, AI qua MCP – 31): node chỉ ghi trường cần, còn lại lấy mặc định của
-// model.NewStep; không có edges / flow thì nối các node theo thứ tự bằng cổng success; cạnh / start trỏ id hoặc ref (n2).
+// model.NewStep (trừ points – strictfields.go); không có edges / flow thì nối các node theo thứ tự bằng cổng success; cạnh / start trỏ id hoặc ref (n2).
 type Compact struct {
 	Name       string              `json:"name"`
 	Loops      int                 `json:"loops"`
@@ -102,7 +102,7 @@ func RefsToIDs(sc *model.Script) {
 	}
 }
 
-// ExpandStep: mặc định theo loại (NewStep) rồi đè trường có trong raw; thiếu id / ref thì dùng id / ref truyền vào.
+// ExpandStep: mặc định theo loại (blankStep) rồi đè trường có trong raw; thiếu id / ref thì dùng id / ref truyền vào.
 func ExpandStep(raw json.RawMessage, id, ref string) (model.Step, error) {
 	raw, err := normalizeRaw(raw)
 	if err != nil {
@@ -112,8 +112,11 @@ func ExpandStep(raw json.RawMessage, id, ref string) (model.Step, error) {
 	if err := json.Unmarshal(raw, &head); err != nil {
 		return model.Step{}, err
 	}
-	st, err := model.NewStep(head.Type)
+	st, err := blankStep(head.Type)
 	if err != nil {
+		return model.Step{}, err
+	}
+	if err := checkRawFields(raw, head.Type); err != nil {
 		return model.Step{}, err
 	}
 	st.ID, st.Ref = "", ""

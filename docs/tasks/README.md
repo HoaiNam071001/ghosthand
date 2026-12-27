@@ -6,10 +6,10 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
-- **Đang làm:** không có bước dở.
+- **Đang làm:** 67 (nhường quyền thật); 66 xong C1–C3, còn C4–C5 làm cùng 69.
 - **Xong code, chờ kiểm tra tay:** 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
-- **Tiếp theo:** đề xuất 66 C1–C3 → 67 → 68 → 69 (+ 66 C4–C5) → 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); mục *Chờ người dùng chốt* ở từng file. Hoãn: 17 (Windows), 18b.
-- **Cập nhật lần cuối:** 2026-12-27 (thêm kế hoạch 67–76, chưa code).
+- **Tiếp theo:** 67 → 68 → 69 (+ 66 C4–C5) → 70 → 71 → 72 → 73 → 76 → 74 → 75 (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
+- **Cập nhật lần cuối:** 2026-12-27 (66 C1–C3).
 
 ## Tính năng của hệ thống
 
@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**71 / 86 bước xong code** · 🧪 **[354 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**71 / 86 bước xong code** · 🧪 **[355 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -188,7 +188,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [63. Layout chính kiểu ribbon](phase3/63-layout-ribbon.md) | 8 / 8 | [10 việc](checks.md) |
 | 🟡 đang làm | [64. Chọn ngôn ngữ giao diện](phase3/64-ngon-ngu-vi-en.md) | 4 / 5 |  |
 | 🟡 đang làm | [65. Chọn element trên Wisp → thêm step vào kịch bản](phase3/65-chon-element-tu-wisp.md) | 5 / 6 |  |
-| ⬜ chưa làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 0 / 5 |  |
+| 🟡 đang làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 3 / 5 | [1 việc](checks.md) |
 | ⬜ chưa làm | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | 0 / 9 |  |
 | ⬜ chưa làm | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | 0 / 8 |  |
 | ⬜ chưa làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 0 / 8 |  |

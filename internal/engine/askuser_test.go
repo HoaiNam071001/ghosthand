@@ -55,7 +55,10 @@ func TestAskUserDenyTimeoutNoHuman(t *testing.T) {
 	if res.Port != model.PortDeny {
 		t.Errorf("từ chối: %+v", res)
 	}
-	wait := func(ctx context.Context, _ AskQuestion) (AskAnswer, error) { <-ctx.Done(); return AskAnswer{}, ctx.Err() }
+	wait := func(ctx context.Context, _ AskQuestion) (AskAnswer, error) {
+		<-ctx.Done()
+		return AskAnswer{}, ctx.Err()
+	}
 	res, _ = runAskUser(t, wait, func(s *model.Step) { s.TimeoutMs = 30 })
 	if res.Port != model.PortTimeout || res.Status != model.StatusSuccess {
 		t.Errorf("hết giờ: %+v", res)
@@ -70,7 +73,11 @@ func TestAskUserStop(t *testing.T) {
 	s := modeltest.Step(model.StepAskUser, func(s *model.Step) { s.Message, s.TimeoutMs = "?", 0 })
 	e := newEngine(&devicetest.FakeInput{}, scripttest.Linear(model.Script{Loops: 1, Steps: []model.Step{s}}), nil)
 	ctx, cancel := context.WithCancel(context.Background())
-	e.ask = func(ctx context.Context, _ AskQuestion) (AskAnswer, error) { cancel(); <-ctx.Done(); return AskAnswer{}, ctx.Err() }
+	e.ask = func(ctx context.Context, _ AskQuestion) (AskAnswer, error) {
+		cancel()
+		<-ctx.Done()
+		return AskAnswer{}, ctx.Err()
+	}
 	if err := e.Run(ctx); err == nil {
 		t.Fatal("Dừng giữa lúc hỏi phải dừng lần chạy")
 	}

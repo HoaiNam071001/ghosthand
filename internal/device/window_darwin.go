@@ -292,7 +292,9 @@ func winDo(id uint64, act C.int, r model.Rect, what string) error {
 	return winErr(C.win_do(C.uint(id), act, C.double(r.X), C.double(r.Y), C.double(r.W), C.double(r.H)), what)
 }
 
-func (SystemWindows) Focus(id uint64) error { return winDo(id, C.WIN_FOCUS, model.Rect{}, "đưa cửa sổ lên trước") }
+func (SystemWindows) Focus(id uint64) error {
+	return winDo(id, C.WIN_FOCUS, model.Rect{}, "đưa cửa sổ lên trước")
+}
 
 func (SystemWindows) SetBounds(id uint64, r model.Rect) error {
 	return winDo(id, C.WIN_BOUNDS, r, "đặt vị trí / cỡ cửa sổ")
@@ -320,7 +322,9 @@ func (s SystemWindows) SetState(id uint64, state string) error {
 	return errors.New("trạng thái cửa sổ không hợp lệ: " + state)
 }
 
-func (SystemWindows) Close(id uint64) error { return winDo(id, C.WIN_CLOSE, model.Rect{}, "đóng cửa sổ") }
+func (SystemWindows) Close(id uint64) error {
+	return winDo(id, C.WIN_CLOSE, model.Rect{}, "đóng cửa sổ")
+}
 
 func (SystemWindows) WorkArea(r model.Rect) model.Rect {
 	var x, y, w, h C.double
@@ -353,5 +357,7 @@ func (SystemApps) List() ([]model.AppInfo, error) {
 	return out, nil
 }
 
-func (SystemApps) Quit(pid int) error      { return winErr(C.win_quit(C.int(pid), 0), "thoát app") }
-func (SystemApps) ForceQuit(pid int) error { return winErr(C.win_quit(C.int(pid), 1), "buộc thoát app") }
+func (SystemApps) Quit(pid int) error { return winErr(C.win_quit(C.int(pid), 0), "thoát app") }
+func (SystemApps) ForceQuit(pid int) error {
+	return winErr(C.win_quit(C.int(pid), 1), "buộc thoát app")
+}

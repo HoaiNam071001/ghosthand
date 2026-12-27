@@ -22,6 +22,9 @@ func (e *Engine) drawPath(ctx context.Context, s model.Step) (map[string]any, er
 	if len(pts) < 2 {
 		return nil, &invalidErr{"đường vẽ cần ít nhất 2 điểm"}
 	}
+	if err := e.checkCorners(pts...); err != nil {
+		return nil, err
+	}
 	in := e.in
 	if err := e.move(ctx, pts[0].X, pts[0].Y, 0); err != nil {
 		return nil, err

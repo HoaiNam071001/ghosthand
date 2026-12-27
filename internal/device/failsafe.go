@@ -10,7 +10,7 @@ import (
 
 // Dừng khẩn cấp (bước 9, 17): người dùng rê chuột vào một góc "cứng" của bất kỳ màn hình nào thì dừng.
 const (
-	cornerSize    = 3                     // cách góc < cornerSize px theo cả 2 chiều = chạm góc
+	CornerSize    = 3                     // cách góc < CornerSize px theo cả 2 chiều = chạm góc
 	engineMoveTol = 2                     // lệch ≤ tol px so với điểm engine vừa đưa tới = do engine
 	failsafeEvery = 50 * time.Millisecond // chu kỳ đọc vị trí chuột
 )
@@ -44,12 +44,15 @@ func HardCorners(displays []model.Rect) []model.Point {
 
 func inCorner(x, y int, corners []model.Point) bool {
 	for _, c := range corners {
-		if abs(x-c.X) < cornerSize && abs(y-c.Y) < cornerSize {
+		if abs(x-c.X) < CornerSize && abs(y-c.Y) < CornerSize {
 			return true
 		}
 	}
 	return false
 }
+
+// InHardCorner – (x, y) có nằm trong góc dừng khẩn cấp của các màn displays không.
+func InHardCorner(x, y int, displays []model.Rect) bool { return inCorner(x, y, HardCorners(displays)) }
 
 // TrackingInput bọc Input, ghi lại các điểm engine vừa đưa chuột tới – để kịch bản có điểm ở góc màn hình không tự
 // kích hoạt dừng khẩn cấp, và để biết chuột đổi chỗ là do người dùng (WatchTouch).

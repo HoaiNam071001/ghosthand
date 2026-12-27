@@ -15,7 +15,9 @@ func TestSelfGuardInput(t *testing.T) {
 	front := false
 	fake := &devicetest.FakeInput{}
 	g := &SelfGuardInput{Input: fake,
-		Own:      func(x, y int) (bool, error) { return x >= app.X && x < app.X+app.W && y >= app.Y && y < app.Y+app.H, nil },
+		Own: func(x, y int) (bool, error) {
+			return x >= app.X && x < app.X+app.W && y >= app.Y && y < app.Y+app.H, nil
+		},
 		OwnFront: func() (bool, error) { return front, nil }}
 
 	g.Move(100, 100)

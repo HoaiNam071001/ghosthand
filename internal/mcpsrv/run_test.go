@@ -210,6 +210,27 @@ func TestRunStepDraft(t *testing.T) {
 	}
 }
 
+// 66: node viết sai trường / thiếu điểm / điểm ở góc dừng khẩn cấp → lỗi, chuột đứng yên.
+func TestRunStepWrongPoint(t *testing.T) {
+	cs, back := connect(t)
+	at := func(x, y int) []any { return []any{map[string]any{"x": x, "y": y}} }
+	for name, step := range map[string]map[string]any{
+		"x, y thay cho points": {"type": "click", "x": 800, "y": 145},
+		"thiếu points":         {"type": "click"},
+		"góc màn hình":         {"type": "click", "points": at(1, 1)},
+	} {
+		if out, isErr := call(t, cs, "run_step", map[string]any{"step": step}); !isErr && out["state"] == "success" {
+			t.Errorf("%s: phải lỗi, được %v", name, out)
+		}
+		if sc, isErr := call(t, cs, "validate_script", map[string]any{"script": map[string]any{"steps": []any{step}}}); name != "góc màn hình" && !isErr && sc["ok"] == true {
+			t.Errorf("%s: validate_script phải báo", name)
+		}
+	}
+	if l := back.in.Lines(); len(l) != 0 {
+		t.Errorf("chuột phải đứng yên: %v", l)
+	}
+}
+
 // 61 M3: cảnh báo môi trường dò lúc bắt đầu chạy nằm trong kết quả run_script (không chặn chạy) + check_permissions.
 func TestRunEnvWarnings(t *testing.T) {
 	cs, back := connect(t)
