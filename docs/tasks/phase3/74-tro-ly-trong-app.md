@@ -1,6 +1,6 @@
 # 74. Trợ lý trong app – ra lệnh bằng lời, không cần Claude / Codex
 
-- [ ] **74. Trợ lý trong app** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – gõ "mở báo cáo tháng này rồi gửi cho Lan", app tự nhìn – làm – kiểm cho tới khi xong, rồi **lưu thành kịch bản** để lần sau chạy không tốn AI.
+- [x] **74. Trợ lý trong app** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – gõ "mở báo cáo tháng này rồi gửi cho Lan", app tự nhìn – làm – kiểm cho tới khi xong, rồi **lưu thành kịch bản** để lần sau chạy không tốn AI.
   - **Vì sao:** hiện muốn ra lệnh bằng lời phải có một app AI khác nối MCP. Phần tay chân đã có sẵn (34 tool), chỉ thiếu vòng suy nghĩ.
   - **DeskDive làm:** vòng nhìn → chọn thao tác → chạy → kiểm; vai trò model riêng (điều khiển / định vị / kiểm tra / giọng nói); lịch sử được tóm tắt; mục tiêu + ghim ≤ 8 điều; trần chi phí mỗi phiên.
   - **Cần trước:** 67–72. Vòng tự chạy mà chưa có nhường tay, kiểm đích và phát hiện vô ích thì không nên bật.

@@ -44,7 +44,7 @@ func (b *Budget) share() float64 {
 func (b *Budget) Allow() error {
 	switch {
 	case b.Task > 0 && b.used >= b.Task:
-		return fmt.Errorf("việc này đã dùng hết %.2f USD cho phép nên dừng – đổi trần ở Cài đặt → AI → Trợ lý", b.Task)
+		return fmt.Errorf("việc này đã dùng hết %g USD cho phép nên dừng – đổi trần ở Cài đặt → AI → Trợ lý", b.Task)
 	case b.Day > 0 && b.Today+b.used >= b.Day:
 		return errors.New("hôm nay đã dùng hết số tiền cho phép – đổi trần ở Cài đặt → AI → Trợ lý")
 	}

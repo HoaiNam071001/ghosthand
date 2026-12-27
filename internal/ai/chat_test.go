@@ -178,8 +178,14 @@ func TestRetryable(t *testing.T) {
 		t.Error(d, ok, err)
 	}
 	srv.Close()
+	cut := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		conn, _, _ := http.NewResponseController(w).Hijack()
+		conn.Close() // đang gọi thì mất kết nối
+	}))
+	defer cut.Close()
+	c, _ = NewChat(Config{Kind: KindAnthropic, BaseURL: cut.URL, Key: "k"}, cut.Client())
 	if _, err = c.Chat(context.Background(), "", nil, nil); err == nil {
-		t.Fatal("máy chủ đã tắt")
+		t.Fatal("mất kết nối mà không báo")
 	} else if _, ok := Retryable(err); !ok || strings.Contains(err.Error(), "Client.Timeout") {
 		t.Error("đứt mạng phải thử lại được:", err)
 	}
@@ -201,5 +207,15 @@ func TestNewChatDefaults(t *testing.T) {
 	}
 	if _, err = NewChat(Config{BaseURL: "http://localhost:11434/v1"}, nil); err == nil {
 		t.Error("AI trên máy phải có tên model")
+	}
+}
+
+func TestRefusedIsNotRetried(t *testing.T) {
+	srv := httptest.NewServer(nil)
+	url := srv.URL
+	srv.Close() // cổng vừa đóng: không ai nghe
+	_, err := post(t.Context(), http.DefaultClient, url, nil, map[string]any{})
+	if _, again := Retryable(err); err == nil || again || !strings.Contains(err.Error(), "không có máy chủ nào") {
+		t.Fatalf("%v (thử lại: %v)", err, again)
 	}
 }

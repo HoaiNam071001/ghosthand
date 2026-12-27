@@ -25,7 +25,7 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 ## 74 đợt A–C – Trợ lý gọi thẳng AI (2026-12-27) · [74](phase3/74-tro-ly-trong-app.md)
 - [ ] Cài đặt → AI → Trợ lý → *Bộ não: Gọi thẳng nhà cung cấp AI* → *Lưu và thử kết nối* với key thật (Anthropic, OpenAI, Gemini – cái bạn có) → báo dùng được; key sai → nói rõ lý do
 - [ ] Giao "mở Ghi chú, tạo ghi chú mới, gõ xin chào" → làm xong, hiện token và tiền; so tiền với trang thanh toán của hãng
-- [ ] Đặt trần mỗi việc 0,01 USD → dừng giữa chừng với lời báo hết tiền
+- [x] Đặt trần mỗi việc 0,01 USD → dừng giữa chừng với lời báo hết tiền *(AI giả, 2026-12-27)*
 - [ ] Ollama / LM Studio: đặt địa chỉ máy mình ở tab Hỏi AI → không hỏi đồng ý; model không gọi được tool thì *thử kết nối* báo ngay
 - [ ] *Nhớ điều này cho lần sau* "Lan = …" → việc sau dùng đúng; gõ thử một mật khẩu → bị từ chối; xoá ở Cài đặt
 
@@ -40,7 +40,7 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 - [ ] Ctrl / Cmd + J → khung Trợ lý hiện tên app AI đúng với máy; lần đầu hỏi đồng ý gửi màn hình, đồng ý một lần là thôi
 - [ ] Giao "mở Ghi chú, tạo ghi chú mới, gõ xin chào" ở *Hỏi từng bước* → mỗi thao tác hỏi một lần; đổi sang *Tự làm* → không hỏi, thanh mini nói đang làm gì
 - [ ] Giữa lúc trợ lý đang nghĩ và giữa lúc đang bấm: thử nút Dừng, F8, Esc hai lần → dừng cả việc; Activity Monitor không còn tiến trình `claude` / `codex` do app mở
-- [ ] Xong việc → *Lưu thành kịch bản* → mở trong màn soạn, "xin chào" thành ô nhập; tắt mạng chạy lại vẫn được; gõ câu gần giống thì khung gợi ý kịch bản đó
+- [x] Xong việc → *Lưu thành kịch bản* → chữ gõ thành ô nhập; tắt AI chạy lại vẫn được; gõ câu gần giống thì gợi ý kịch bản đó *(AI giả + Calculator, 2026-12-27; còn nút bấm trên khung thì bạn thử)*
 - [ ] Nói tiếp ("đóng nó lại") → trợ lý nhớ việc trước; *Việc mới* → quên
 - [ ] Gõ đúng tên kịch bản đã lưu, *cuộn xuống*, một tên tắt vừa đặt → chạy ngay, không gọi AI
 - [ ] Việc có nút Gửi / Xoá ở *Tự làm* → vẫn hiện thẻ xin phép

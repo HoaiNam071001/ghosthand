@@ -125,7 +125,7 @@ func Retryable(err error) (wait time.Duration, ok bool) {
 	}
 	var e *Error
 	if !errors.As(err, &e) {
-		return 0, errors.Is(err, errNetwork)
+		return 0, errors.Is(err, errNetwork) && !errors.Is(err, errRefused)
 	}
 	return e.RetryAfter, e.Status == http.StatusTooManyRequests || e.Status == http.StatusRequestTimeout || e.Status >= 500
 }

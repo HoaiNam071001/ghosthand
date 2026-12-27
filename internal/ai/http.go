@@ -10,10 +10,20 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
-var errNetwork = errors.New("không gọi được AI")
+var (
+	errNetwork = errors.New("không gọi được AI")
+	// errRefused – không có gì nghe ở địa chỉ đó (AI trên máy chưa mở, gõ sai cổng): thử lại chỉ bắt người dùng chờ.
+	errRefused = errors.New("không có máy chủ nào chạy ở địa chỉ này – mở AI trên máy hoặc kiểm tra địa chỉ")
+)
+
+// refused – mã của hệ điều hành; Windows trả WSAECONNREFUSED (10061), Go không quy về ECONNREFUSED.
+func refused(err error) bool {
+	return errors.Is(err, syscall.ECONNREFUSED) || errors.Is(err, syscall.Errno(10061))
+}
 
 // post gửi JSON, trả thân phản hồi. Lỗi mạng không kèm URL đầy đủ; mã ≠ 2xx → *Error kèm đoạn lời nhà cung cấp.
 func post(ctx context.Context, hc *http.Client, url string, header map[string]string, body any) ([]byte, error) {
@@ -43,6 +53,9 @@ func Send(ctx context.Context, hc *http.Client, req *http.Request) ([]byte, erro
 		var ue interface{ Unwrap() error }
 		if errors.As(err, &ue) && ue.Unwrap() != nil {
 			err = ue.Unwrap() // url.Error kèm URL đầy đủ – chỉ lấy lý do
+		}
+		if refused(err) {
+			err = errRefused
 		}
 		return nil, fmt.Errorf("%w: %w", errNetwork, err)
 	}

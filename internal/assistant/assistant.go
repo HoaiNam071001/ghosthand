@@ -55,9 +55,9 @@ type Runner func(ctx context.Context, j agentcli.Job, on func(agentcli.Event)) (
 
 // Manager giữ một việc tại một thời điểm.
 type Manager struct {
-	MCP   string     // file chạy Ghosthand
-	Steps func() int // số bước trong nháp; < 0 = đang chạy dở, chưa đếm được
-	Reset func()     // bỏ nháp cũ khi có việc mới
+	MCP   string        // file chạy Ghosthand
+	Steps func() int    // số bước trong nháp; < 0 = đang chạy dở, chưa đếm được
+	Reset func()        // bỏ nháp cũ khi có việc mới
 	Notes func() string // điều người dùng bảo nhớ, mỗi dòng một điều; "" = không có
 	On    func(State)
 

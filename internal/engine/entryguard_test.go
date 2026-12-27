@@ -40,6 +40,7 @@ func runEntry(t *testing.T, s model.Step, mod func(*Engine)) (model.StepResult, 
 	in := &devicetest.FakeInput{}
 	e := newEngine(in, scripttest.Linear(model.Script{Loops: 1, Steps: []model.Step{s}}), nil)
 	e.clip = &devicetest.FakeClipboard{Text: "cũ"}
+	e.wins = &devicetest.FakeWindows{Wins: []model.WindowInfo{{ID: 90, PID: 90, App: "Khác", Title: "Khác", Front: true}}} // không đọc cửa sổ thật của máy
 	mod(e)
 	var res model.StepResult
 	e.onNode = func(r model.StepResult) { res = r }

@@ -136,7 +136,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Bảng tự sinh – sau khi tick chạy `python3 scripts/tasks-index.py`. Bấm tên bước để mở file chi tiết.
 
 <!-- index:start -->
-**79 / 86 bước xong code** · 🧪 **[459 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
+**82 / 86 bước xong code** · 🧪 **[457 việc chờ bạn kiểm tra tay](checks.md)** · ✅ xong · 🧪 xong code, chờ kiểm tra tay · 🟡 đang làm · ⬜ chưa làm
 
 ### Phase 3 – Design v2 & tự động hoá (theo thứ tự làm)
 
@@ -186,9 +186,9 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [61. Dùng AI gọn hơn](phase3/61-dung-ai-gon.md) | 5 / 5 | [8 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [62. Wisp làm trình duyệt của node web](phase3/62-trinh-duyet-wisp.md) | 7 / 8 | [9 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [63. Layout chính kiểu ribbon](phase3/63-layout-ribbon.md) | 8 / 8 | [10 việc](checks.md) |
-| 🟡 đang làm | [64. Chọn ngôn ngữ giao diện](phase3/64-ngon-ngu-vi-en.md) | 4 / 5 |  |
+| ✅ xong | [64. Chọn ngôn ngữ giao diện](phase3/64-ngon-ngu-vi-en.md) | 5 / 5 |  |
 | 🟡 đang làm | [65. Chọn element trên Wisp → thêm step vào kịch bản](phase3/65-chon-element-tu-wisp.md) | 5 / 6 |  |
-| 🟡 đang làm | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 5 / 5 | [2 việc](checks.md) |
+| 🧪 chờ kiểm tra tay | [66. Click an toàn + bấm theo cửa sổ](phase3/66-click-an-toan-theo-cua-so.md) | 5 / 5 | [2 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [67. Nhường quyền thật](phase3/67-nhuong-quyen-that.md) | 9 / 9 | [7 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [68. Ô mật khẩu](phase3/68-o-mat-khau.md) | 8 / 8 | [6 việc](checks.md) |
 | 🟡 đang làm | [69. Kiểm tra đích](phase3/69-kiem-tra-dich.md) | 8 / 8 | [9 việc](checks.md) |
@@ -197,7 +197,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 | 🧪 chờ kiểm tra tay | [72. Cụm thao tác](phase3/72-ai-chay-cum-thao-tac.md) | 8 / 8 | [5 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [73. Chế độ Hướng dẫn](phase3/73-che-do-huong-dan.md) | 7 / 7 | [7 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [76. Vận hành](phase3/76-van-hanh.md) | 11 / 11 | [27 việc](checks.md) |
-| 🟡 đang làm | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 13 / 13 | [14 việc](checks.md) |
+| 🧪 chờ kiểm tra tay | [74. Trợ lý trong app](phase3/74-tro-ly-trong-app.md) | 13 / 13 | [12 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [75. Giọng nói](phase3/75-giong-noi.md) | 9 / 9 | [9 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [42. Dữ liệu & luồng](phase3/42-du-lieu-luong.md) | 12 / 12 | [10 việc](checks.md) |
 | 🧪 chờ kiểm tra tay | [43. Node chuyên sâu](phase3/43-node-chuyen-sau.md) | 43 / 43 | [22 việc](checks.md) |
