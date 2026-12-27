@@ -216,6 +216,8 @@ export const vi = {
   'pol.hostPh': 'bank.vn (gồm cả trang con)',
   'pol.hostNote': 'Chỉ biết trang đang mở trong Chrome, Edge, Brave, Cốc Cốc. Trình duyệt khác thì hãy cấm theo app.',
   'pol.classes': 'Loại thao tác',
+  'pol.stepwise': 'Từng bước',
+  'pol.stepwise.hint': 'AI xin phép trước mỗi cú bấm, mỗi đoạn gõ, mỗi việc bên dưới. Tắt thì các mục đang Hỏi về lại Cho.',
   'pol.allow': 'Cho',
   'pol.ask': 'Hỏi',
   'pol.deny': 'Cấm',

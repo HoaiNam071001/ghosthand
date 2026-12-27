@@ -11,6 +11,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/batch"
 	"ghosthand/internal/element"
 	"ghosthand/internal/engine"
@@ -78,6 +79,10 @@ type Backend interface {
 	// chụp img ở vùng r; vị trí chuột.
 	FindImage(s model.Step, area model.Rect) (engine.FindResult, error)
 	TemplateScale(img image.Image, r model.Rect) float64
+	// LookOptions – thiết bị nhìn màn hình cho simulate_script look (chạy khô, không chuột / phím); lỗi = lúc này AI không được nhìn.
+	LookOptions() (engine.Options, error)
+	// ShowTargets đánh số các chỗ sẽ bấm lên màn hình cho người dùng xem ít giây.
+	ShowTargets([]annotate.Shape) error
 	MousePosition() (x, y int)
 
 	// Thử trang (44): MCP – cài đặt MCP hiện tại; CheckPage theo mức AI (Chỉ soạn → từ chối).

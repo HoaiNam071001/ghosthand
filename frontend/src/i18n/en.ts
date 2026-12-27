@@ -218,6 +218,8 @@ export const en: Record<MsgKey, string> = {
   'pol.hostPh': 'bank.com (subdomains included)',
   'pol.hostNote': 'The open page is only known in Chrome, Edge, Brave and Cốc Cốc. For other browsers, block the app instead.',
   'pol.classes': 'Kinds of action',
+  'pol.stepwise': 'Step by step',
+  'pol.stepwise.hint': 'AI asks before every click, every piece of typing and every action below. Turning this off sets the items on Ask back to Allow.',
   'pol.allow': 'Allow',
   'pol.ask': 'Ask',
   'pol.deny': 'Block',

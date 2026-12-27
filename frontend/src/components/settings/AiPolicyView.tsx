@@ -6,7 +6,7 @@ import type { AppInfo } from '../../flow/app';
 import Segmented from '../Segmented';
 import { AppPicker } from '../stepform/AppPicker';
 import { Switch } from '../Switch';
-import { addApps, addHost, AppRule, hasAppRules, Mode, modeOf, notHidden, Rules, setMode } from './aiPolicy';
+import { addApps, addHost, AppRule, askAll, asksAll, hasAppRules, Mode, modeOf, notHidden, Rules, setMode } from './aiPolicy';
 import RuleList from './RuleList';
 
 type AppKey = 'denyApps' | 'hideApps' | 'onlyApps';
@@ -57,6 +57,10 @@ export default function AiPolicyView({ rules, classes, privateApps, apps, appsEr
       <span className="text-xs text-muted">{t('pol.hostNote')}</span>
 
       <span className={head}>{t('pol.classes')}</span>
+      <label className="flex items-center justify-between gap-3">
+        <span className="flex flex-col">{t('pol.stepwise')}<span className="text-xs text-muted">{t('pol.stepwise.hint')}</span></span>
+        <Switch on={asksAll(rules, classes)} onChange={(on) => onChange(on ? askAll(rules, classes) : { ask: [] })} label={t('pol.stepwise')} />
+      </label>
       {classes.map((c) => {
         const label = t(`apv.do.${c}` as MsgKey);
         return (

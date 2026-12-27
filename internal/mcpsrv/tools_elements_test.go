@@ -154,6 +154,27 @@ func TestSimulateScript(t *testing.T) {
 	}
 }
 
+// look: nhìn màn hình thật nên phải được phép nhìn; đánh số chỗ sẽ bấm, vẫn không bấm.
+func TestSimulateLook(t *testing.T) {
+	cs, back := connect(t)
+	at := func(x int) map[string]any {
+		return map[string]any{"type": "click", "points": []any{map[string]any{"x": x, "y": 10}}}
+	}
+	in := map[string]any{"look": true, "script": map[string]any{"name": "Khô", "steps": []any{at(10), at(20), map[string]any{"type": "clickImage", "imageSource": "search", "findBy": "ai", "findText": "nút"}}}}
+	out, isErr := call(t, cs, "simulate_script", in)
+	aims, _ := out["targets"].([]any)
+	if isErr || len(aims) != 3 || aims[2].(map[string]any)["missing"] == nil || back.captures != 1 {
+		t.Fatalf("look: %v, captures %d", out, back.captures)
+	}
+	if len(back.targets) != 2 || back.targets[1].Step != 2 || back.targets[1].Box.X != 20 {
+		t.Errorf("hình: %+v", back.targets)
+	}
+	back.settings.OffTools = []string{"describe_screen"}
+	if out, isErr := call(t, cs, "simulate_script", in); !isErr {
+		t.Errorf("không được nhìn màn hình mà vẫn chạy: %v", out)
+	}
+}
+
 func TestCaptureNotes(t *testing.T) {
 	cs, back := connect(t)
 	call(t, cs, "describe_screen", map[string]any{})

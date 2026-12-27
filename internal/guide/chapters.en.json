@@ -829,7 +829,7 @@
       },
       {
         "kind": "p",
-        "text": "**Websites**: enter a domain such as `bank.com`; subdomains are included. **Kinds of action**: choose *Allow*, *Ask* or *Block* for each. Block always wins over Ask."
+        "text": "**Websites**: enter a domain such as `bank.com`; subdomains are included. **Kinds of action**: choose *Allow*, *Ask* or *Block* for each. Block always wins over Ask. Turn on **Step by step** to set every kind that is not blocked to *Ask*: the AI asks before every click and every piece of typing."
       },
       {
         "kind": "warn",

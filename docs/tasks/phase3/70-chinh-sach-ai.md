@@ -1,6 +1,6 @@
 # 70. Chính sách AI – app cấm, app riêng tư, thao tác phải duyệt
 
-- [ ] **70. Chính sách AI** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – người dùng khai một lần: AI không được đụng app nào, không được **nhìn** app nào, việc gì phải hỏi. App tự nhận ra cú bấm hậu quả lớn (Gửi, Thanh toán, Xoá) và đưa thẻ duyệt.
+- [x] **70. Chính sách AI** *(người dùng yêu cầu 2026-12-27, học từ DeskDive – [bảng đối chiếu](../../hoc-tu-deskdive.md))* – người dùng khai một lần: AI không được đụng app nào, không được **nhìn** app nào, việc gì phải hỏi. App tự nhận ra cú bấm hậu quả lớn (Gửi, Thanh toán, Xoá) và đưa thẻ duyệt.
   - **Vì sao:** công tắc AI 4 mức chỉ quyết *cả lượt*. Ở mức *Tự chạy*, `script.DangerOps` hỏi theo **loại node** (xoá file, buộc thoát, chạy lệnh…) nên `click` vào nút "Thanh toán" chạy thẳng.
   - **DeskDive làm:** luật Cấm > Phải duyệt > Cho qua, áp ngay trước mỗi thao tác; bấm thì xét app dưới con trỏ, kéo xét hai đầu, phím xét app đang trước; app có luật mà không đọc được danh tính thì chặn; duyệt xong còn so lại màn hình rồi mới bấm.
   - **Cần trước:** [67](67-nhuong-quyen-that.md) (biết cú bấm duyệt là của người thật), [69](69-kiem-tra-dich.md) (`HitTarget`, `FrontTarget`).
@@ -55,7 +55,7 @@
     - Sau khi duyệt: chụp lại vùng 160×120 quanh điểm bấm, so `vision.DiffPercent` với ảnh trong thẻ + chạy lại `compareTarget`; khác quá 5 % → `target_changed`, không bấm. Người dùng bấm nút trên thanh mini nên app đích mất focus → `ws.Focus` trả lại trước khi so.
     - 90 s không trả lời → từ chối, mã `approval_timeout`. Không có người ngồi máy là việc bình thường ở mức *Tự chạy*.
     - `DangerOps` giữ nguyên (hỏi trước lượt chạy); C5 hỏi **lúc sắp bấm** cho thứ chỉ biết khi chạy. Node đã nằm trong `DangerOps` được đồng ý thì không hỏi lần hai.
-  - [ ] C6. **Từng bước / chạy khô cho lượt AI:** thanh mini, chip mức AI thêm *Từng bước*: mọi thao tác đều qua C5. Dùng `StepMode` sẵn có của engine, mở cho `SourceAI`. `run_script dryRun` = `simulate_script` + kiểm đích thật (tìm ảnh / phần tử trên màn hình đang có, vẽ chỗ **sẽ** bấm bằng lớp vẽ của [73](73-che-do-huong-dan.md)) mà không bấm. Chỉ làm sau 73.
+  - [x] C6. **Từng bước / chạy khô cho lượt AI:** thanh mini, chip mức AI thêm *Từng bước*: mọi thao tác đều qua C5. Dùng `StepMode` sẵn có của engine, mở cho `SourceAI`. `run_script dryRun` = `simulate_script` + kiểm đích thật (tìm ảnh / phần tử trên màn hình đang có, vẽ chỗ **sẽ** bấm bằng lớp vẽ của [73](73-che-do-huong-dan.md)) mà không bấm. Chỉ làm sau 73.
   - [x] C7. **Lưu + UI:** `Settings.AIPolicy policy.Rules` ở file mới `internal/store/aipolicy.go`; `syncPolicy` = **không đồng bộ** (cùng nhóm quyền AI). MCP không có tool đọc / sửa luật; `get_preferences` chỉ báo `policy: true`.
     - `components/settings/AiPolicySettings.tsx`: ba danh sách app (chọn từ app đang chạy / đã cài, có icon), danh sách trang, bảng loại thao tác × (Cho / Hỏi / Cấm), công tắc *Hỏi khi AI sắp bấm nút hậu quả lớn*. Gợi ý một chạm: *Ẩn app riêng tư* (điền trình quản lý mật khẩu + Tin nhắn nếu thấy đã cài).
     - Luật chỉ siết từ phía người dùng; đổi luật khi AI đang chạy → áp ngay ở thao tác kế.
@@ -70,3 +70,4 @@
   - Chuẩn bị cho MCP: mã `policy_denied`, `approval_timeout`, trạng thái `current.doing = "approving"`; primer rút câu "App có thể chỉ cho soạn…" để chèn "`policy_denied` = người dùng cấm, đừng đi vòng".
   - Kiểm tra tay: cấm app Ghi chú → AI `open`, bấm Dock, Cmd+Tab rồi gõ đều bị chặn; ẩn 1Password → `screenshot` không thấy, `describe_screen` không có chữ; AI bấm Gửi trên Messenger → thẻ hiện, bấm *Cho lần này* thì gửi đúng một lần; kéo cửa sổ đi khi thẻ đang mở → không bấm nhầm.
   - Xong khi: C1–C5, C7, C8 xong. C6 sau 73.
+  - **C6 làm khác plan (2026-12-27):** *Từng bước* là công tắc ở *Giới hạn AI* (đặt mọi loại thao tác chưa cấm thành *Hỏi*), không phải mức thứ sáu trên thanh mini và không dùng `StepMode` – thẻ duyệt đã dừng đúng trước mỗi việc, thêm mức nữa thì thanh mini không đủ chỗ. Chạy khô có nhìn màn hình là `simulate_script look=true` (`engine/simlook.go`), không thêm `run_script dryRun` vì hai tool cùng một việc; AI không được phép nhìn màn hình thì `look` bị từ chối; tìm bằng AI vision và toạ độ theo cửa sổ báo "chưa biết". Số thứ tự hiện 12 giây rồi tự mất, có lượt đang chạy thì không vẽ.

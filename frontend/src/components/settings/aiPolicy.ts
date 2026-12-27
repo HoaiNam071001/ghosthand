@@ -29,6 +29,10 @@ export function setMode(r: Rules, cls: string, mode: Mode): Pick<Rules, 'deny' |
   };
 }
 
+/** Từng bước: mọi việc chưa cấm đều hỏi trước. */
+export const askAll = (r: Rules, classes: string[]): Pick<Rules, 'ask'> => ({ ask: classes.filter((c) => !r.deny?.includes(c)) });
+export const asksAll = (r: Rules, classes: string[]): boolean => classes.some((c) => modeOf(r, c) === 'ask') && classes.every((c) => modeOf(r, c) !== 'allow');
+
 /** App riêng tư trên máy chưa bị ẩn. */
 export const notHidden = (r: Rules, apps: AppRule[]): AppRule[] => apps.filter((a) => !r.hideApps?.some((b) => same(a, b)));
 

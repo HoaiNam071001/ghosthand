@@ -4,6 +4,10 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 70 C6 – Từng bước, chạy khô có vẽ (2026-12-27) · [70](phase3/70-chinh-sach-ai.md)
+- [ ] Giới hạn AI → bật *Từng bước*, nhờ AI điền một form → thẻ *AI xin phép* hiện trước từng cú bấm / đoạn gõ, có khung quanh chỗ sắp bấm
+- [ ] Nhờ AI "cho tôi xem sẽ bấm vào đâu, chưa bấm gì" → số 1, 2, 3 hiện đúng chỗ khoảng 12 giây rồi mất, chuột đứng yên
+
 ## 73 – Chỉ chỗ cho người dùng, mức AI Hướng dẫn (2026-12-27) · [73](phase3/73-che-do-huong-dan.md)
 - [ ] Mẫu thử *Chỉ chỗ – hướng dẫn bật phụ đề*: khoanh đúng nút, bấm xuyên qua vòng khoanh được, bấm xong tự sang chỗ kế; bấm ra ngoài thì vẫn chờ
 - [ ] *Bỏ qua* trên thanh mini → kết thúc báo dừng giữa chừng; bấm Dừng / F8 / thoát app lúc đang khoanh → không còn hình sót

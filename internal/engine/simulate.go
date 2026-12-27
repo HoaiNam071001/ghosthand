@@ -16,6 +16,7 @@ import (
 type Simulate struct {
 	Outcomes map[string]string         // cổng ra node đi tới (success mặc định; fail = lỗi not_found; true / yes / case:… tuỳ node)
 	Outputs  map[string]map[string]any // output giả của node (cho {{n2.output.text}} của node sau); thêm "simulated": true
+	OnTarget func(SimTarget)           // khác nil: tìm thật chỗ mỗi node nhắm trên màn hình lúc này (simlook.go)
 }
 
 func (m *Simulate) pick(s model.Step) (string, bool) {
@@ -61,6 +62,9 @@ func (e *Engine) simStep(rs model.Step, logf func(level, format string, a ...any
 	out = e.sim.output(rs)
 	if port == model.PortFail && !model.IsControl(rs.Type) {
 		return port, out, &notFoundErr{msg: fmt.Sprintf("giả lập: %s thất bại theo kịch bản chạy thử", rs.Ref)}, true
+	}
+	if e.sim.OnTarget != nil {
+		e.look(rs, out)
 	}
 	return port, out, nil, true
 }

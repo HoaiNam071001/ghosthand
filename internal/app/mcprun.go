@@ -11,6 +11,7 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/device"
 	"ghosthand/internal/element"
 	"ghosthand/internal/engine"
@@ -219,6 +220,23 @@ func (b mcpBackend) FindImage(s model.Step, area model.Rect) (engine.FindResult,
 	sc := model.Script{Region: &area}
 	aiDef, aiSecrets := aiOptions(s)
 	return engine.New(nil, sc, engine.Options{Screen: device.MainScreen(), Displays: device.Displays(), AIDefault: aiDef, Secrets: aiSecrets, View: &eyes}).FindOnce(s)
+}
+
+func (b mcpBackend) LookOptions() (engine.Options, error) {
+	if b.a.handingOff() {
+		return engine.Options{}, errHandoff
+	}
+	return engine.Options{Screen: device.MainScreen(), Displays: device.Displays(), View: &eyes}, nil
+}
+
+// showTargetsFor – đủ để đọc vài con số rồi tự mất.
+const showTargetsFor = 12 * time.Second
+
+func (b mcpBackend) ShowTargets(shapes []annotate.Shape) error {
+	if st, err := b.a.sess.Status(""); err == nil && !st.Done() { // hình của lượt đang chạy (Chỉ chỗ, thẻ duyệt) quan trọng hơn
+		return session.ErrBusy
+	}
+	return annotate.ShowFor(shapes, showTargetsFor)
 }
 func (b mcpBackend) TemplateScale(img image.Image, r model.Rect) float64 {
 	return device.TemplateScale(img, r)

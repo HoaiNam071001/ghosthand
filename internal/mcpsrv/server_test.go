@@ -13,6 +13,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/batch"
 	"ghosthand/internal/device/devicetest"
 	"ghosthand/internal/element"
@@ -48,12 +49,13 @@ type fakeBackend struct {
 	probed        string
 	elems         []element.Node // Elements trả (43 A)
 	elemReads     int
-	hidden        []string     // Capture trả: thứ đã che
-	captures      int          // số lần NoteCapture
-	found         model.Step   // node FindImage nhận lần cuối
-	batch         *batch.Batch // run_batch (batch_test.go)
-	env           envcheck.Env // EnvWarnings dò (61 M3)
-	updateErr     string       // update_app check trả lastError (59 U5)
+	hidden        []string         // Capture trả: thứ đã che
+	captures      int              // số lần NoteCapture
+	targets       []annotate.Shape // ShowTargets nhận lần cuối
+	found         model.Step       // node FindImage nhận lần cuối
+	batch         *batch.Batch     // run_batch (batch_test.go)
+	env           envcheck.Env     // EnvWarnings dò (61 M3)
+	updateErr     string           // update_app check trả lastError (59 U5)
 	updateDeny    bool
 	installs      int
 }

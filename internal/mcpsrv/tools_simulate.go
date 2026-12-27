@@ -9,6 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"ghosthand/internal/annotate"
 	"ghosthand/internal/engine"
 	"ghosthand/internal/model"
 	"ghosthand/internal/script"
@@ -26,6 +27,14 @@ type simulateIn struct {
 	Outputs  map[string]map[string]any `json:"outputs,omitempty" jsonschema:"{id|ref node: output giả} – để {{n2.output.text}} của node sau có giá trị (vd nội dung chờ chữ / đọc web)"`
 	From     string                    `json:"from,omitempty" jsonschema:"id / ref node bắt đầu"`
 	StopAt   string                    `json:"stopAt,omitempty" jsonschema:"id / ref node: xong node này thì dừng"`
+	Look     bool                      `json:"look,omitempty" jsonschema:"nhìn màn hình lúc này: tìm thật chỗ mỗi node sẽ bấm (targets), đánh số lên màn hình cho người dùng xem, vẫn không bấm. Chỗ chỉ hiện sau một cú bấm thì chưa thấy"`
+}
+
+// simTarget – chỗ một node nhắm trên màn hình (look).
+type simTarget struct {
+	Ref     string      `json:"ref"`
+	Box     *model.Rect `json:"box,omitempty"`
+	Missing string      `json:"missing,omitempty"`
 }
 
 type simStep struct {
@@ -43,7 +52,18 @@ func (s *Server) addSimulateTools() {
 		"Trả đường đi đã qua (ref, cổng, output), node không bao giờ tới (unvisited), outcomes thừa (unusedOutcomes) và lỗi cấu hình / biến nếu có. Dùng trước run_script để kiểm tra nhánh."}, s.simulate)
 }
 
-func (s *Server) simulate(ctx context.Context, _ *mcp.CallToolRequest, in simulateIn) (*mcp.CallToolResult, any, error) {
+func (s *Server) simulate(ctx context.Context, req *mcp.CallToolRequest, in simulateIn) (*mcp.CallToolResult, any, error) {
+	opt := engine.Options{}
+	if in.Look {
+		if !s.back.ToolAllowed(clientName(req), "describe_screen") { // nhìn màn hình qua đường này cũng là nhìn
+			return fail(errors.New("look: người dùng không cho AI này nhìn màn hình – bỏ look, hoặc hỏi người dùng"))
+		}
+		var err error
+		if opt, err = s.back.LookOptions(); err != nil {
+			return fail(err)
+		}
+		s.back.NoteCapture()
+	}
 	sc, err := s.simSource(in)
 	if err != nil {
 		return fail(err)
@@ -90,14 +110,21 @@ func (s *Server) simulate(ctx context.Context, _ *mcp.CallToolRequest, in simula
 	for _, st := range resolved.Steps {
 		byID[st.ID] = st
 	}
-	eng := engine.New(nil, resolved, engine.Options{Screen: screen, Displays: nil, Simulate: sim, Secrets: secrets, StopAt: nodeID(resolved, in.StopAt),
-		OnNode: func(r model.StepResult) {
-			ss := simStep{Ref: r.Ref, Type: byID[r.NodeID].Type, Status: r.Status, Port: r.Port, Output: trimOutput(r.Output)}
-			if r.Error != nil {
-				ss.Error = r.Error.Message
-			}
-			path = append(path, ss)
-		}})
+	var aims simAims
+	if in.Look {
+		sim.OnTarget = aims.add
+	} else {
+		opt.Screen = screen
+	}
+	opt.Simulate, opt.Secrets, opt.StopAt = sim, secrets, nodeID(resolved, in.StopAt)
+	opt.OnNode = func(r model.StepResult) {
+		ss := simStep{Ref: r.Ref, Type: byID[r.NodeID].Type, Status: r.Status, Port: r.Port, Output: trimOutput(r.Output)}
+		if r.Error != nil {
+			ss.Error = r.Error.Message
+		}
+		path = append(path, ss)
+	}
+	eng := engine.New(nil, resolved, opt)
 	rctx, cancel := context.WithTimeout(ctx, simTimeout)
 	defer cancel()
 	runErr := eng.Run(rctx)
@@ -125,10 +152,38 @@ func (s *Server) simulate(ctx context.Context, _ *mcp.CallToolRequest, in simula
 	if runErr != nil {
 		out["error"] = errorBody(runErr)
 	}
+	if in.Look {
+		out["targets"] = aims.list
+		if len(aims.shapes) > 0 {
+			if err := s.back.ShowTargets(aims.shapes); err != nil {
+				out["note"] = "không đánh số được lên màn hình: " + err.Error()
+			}
+		}
+	}
 	if eng.Reached() {
 		out["reached"] = true
 	}
 	return ok(out)
+}
+
+// simAims – chỗ các node nhắm (mỗi node một lần, node trong vòng lặp lấy lần đầu) + số thứ tự vẽ lên màn hình.
+type simAims struct {
+	list   []simTarget
+	shapes []annotate.Shape
+}
+
+func (a *simAims) add(t engine.SimTarget) {
+	if slices.ContainsFunc(a.list, func(x simTarget) bool { return x.Ref == t.Ref }) {
+		return
+	}
+	if t.Missing != "" {
+		a.list = append(a.list, simTarget{Ref: t.Ref, Missing: t.Missing})
+		return
+	}
+	a.list = append(a.list, simTarget{Ref: t.Ref, Box: &t.Box})
+	if t.Press && len(a.shapes) < annotate.MaxShapes {
+		a.shapes = append(a.shapes, annotate.Shape{Kind: annotate.Circle, Box: t.Box, Step: len(a.shapes) + 1})
+	}
 }
 
 // simSource – kịch bản cần thử: file đã lưu hoặc kịch bản tạm AI gửi.

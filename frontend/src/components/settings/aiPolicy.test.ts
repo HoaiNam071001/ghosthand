@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addApps, addHost, hasAppRules, modeOf, notHidden, Rules, setMode } from './aiPolicy';
+import { addApps, addHost, askAll, asksAll, hasAppRules, modeOf, notHidden, Rules, setMode } from './aiPolicy';
 
 const vault = { id: 'com.1password.1password', name: '1Password' };
 
@@ -22,6 +22,14 @@ describe('giới hạn AI', () => {
     expect(modeOf(r, 'shell')).toBe('deny');
     expect(setMode(r, 'shell', 'allow')).toEqual({ ask: [], deny: [] });
     expect(modeOf({}, 'click')).toBe('allow');
+  });
+  it('Từng bước: hỏi mọi việc chưa cấm', () => {
+    const all = ['click', 'text', 'shell'];
+    const r: Rules = { deny: ['shell'] };
+    expect(asksAll(r, all)).toBe(false);
+    expect(askAll(r, all)).toEqual({ ask: ['click', 'text'] });
+    expect(asksAll({ ...r, ...askAll(r, all) }, all)).toBe(true);
+    expect(asksAll({ deny: all }, all)).toBe(false);
   });
   it('app riêng tư còn chưa ẩn', () => {
     expect(notHidden({}, [vault])).toEqual([vault]);
