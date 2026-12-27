@@ -407,3 +407,4 @@
 - 2026-12-27: 76 C11 – thử canh màn hình trên app thử: canh cửa sổ và canh chữ đều kích hoạt, mỗi lần hiện chạy đúng một lượt nguồn `schedule`. Chưa thử kiểu báo.
 - 2026-12-27: đẩy main; job `try` trên Windows: build qua, `self-check` thoát mã 1 nhưng không có chữ nào – CLI trên Windows ghi đè stdout đã chuyển hướng bằng console. Sửa `cli/console_windows.go`, job in thêm nhật ký app; lý do self-check hỏng chờ lần chạy sau.
 - 2026-12-27: job `try` trên Windows lộ 4 lỗi: CLI không ghi được ra file / pipe; nhật ký app trống (không có stderr thì MultiWriter dừng trước khi tới file); self-check hỏng khi cửa sổ lớn hơn màn; Tesseract bỏ sót chữ đậm cỡ vừa đứng một mình (nút 24 px) → thêm `vision.MergeAgreed`. Đọc chữ dựng lại trên Mac bằng cùng gói vie: ảnh mẫu của doctor và màn self-check đọc đúng.
+- 2026-12-27: job `try` trên Windows đạt: `doctor` không còn mục cần xem, `self-check` đủ 4 dòng ✓ (nhìn, tìm, bấm thật), nhật ký app có chữ.

@@ -50,8 +50,9 @@ Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi t
 ## 76 C3 – Tự thử nhìn, tìm, bấm (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [x] Terminal: `/Applications/Ghosthand.app/Contents/MacOS/ghosthand self-check` → cửa sổ có một nút, chuột tự tới bấm, bốn dòng ✓; cửa sổ và chuột về chỗ cũ
 - [ ] Tắt quyền Trợ năng rồi chạy lại → báo đúng dòng *Bấm trúng nút* và cách sửa
-- [ ] Sau khi đẩy code: GitHub → Actions → *Build Windows* → job `try` xem kết quả trên Windows
-- [ ] Windows (PowerShell / cmd): `ghosthand doctor --json > a.txt` → file có nội dung; không chuyển hướng thì chữ vẫn hiện trong console
+- [x] Sau khi đẩy code: GitHub → Actions → *Build Windows* → job `try` xem kết quả trên Windows *(2026-12-27: `doctor` và `self-check` đạt đủ)*
+- [x] Windows: chuyển kết quả lệnh ra file thì file có nội dung *(job `try`)*
+- [ ] Windows (PowerShell / cmd): gõ `ghosthand doctor` không chuyển hướng → chữ vẫn hiện trong console
 
 ## 76 C11 – Canh màn hình (2026-12-27) · [76](phase3/76-van-hanh.md)
 - [x] Kiểu *Chạy kịch bản*, nghỉ 10 s: mở Calculator → chạy một lần, để mở 14 s không chạy lại, đóng rồi mở lại → chạy lần nữa; mở trang có chữ đang canh → chạy một lần *(app thử, đặt hẹn thẳng trong file cấu hình; còn kiểu báo và phần đặt trên giao diện thì bạn thử)*
