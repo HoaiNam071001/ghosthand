@@ -137,14 +137,10 @@ func (g *askGate) answer(id, answer, text string, byHand bool) bool {
 func (a *App) askBar(on, focus bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	a.resizeMini(func() { a.miniAsk = on })
 	if a.ctx == nil || a.mode != ModeMinibar {
 		return
 	}
-	h := miniBarH
-	if on {
-		h = askBarH
-	}
-	runtime.WindowSetSize(a.ctx, miniBarW, h)
 	if on && focus {
 		runtime.WindowShow(a.ctx)
 		winfloat.Set(true, true)

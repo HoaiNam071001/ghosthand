@@ -20,6 +20,41 @@ const (
 )
 
 const miniBarW, miniBarH = 540, 96
+const miniBarSlimW, miniBarSlimH = 320, 36
+
+// miniSize – cỡ thanh mini lúc này (đọc dưới mu): đang hỏi > thu gọn > đủ.
+func (a *App) miniSize() (w, h int) {
+	switch {
+	case a.miniAsk:
+		return miniBarW, askBarH
+	case a.miniSlim:
+		return miniBarSlimW, miniBarSlimH
+	}
+	return miniBarW, miniBarH
+}
+
+// resizeMini đổi cỡ thanh mini theo trạng thái mới, giữ nguyên tâm ngang (người dùng có thể đã kéo đi). Gọi dưới mu,
+// change đổi miniSlim / miniAsk.
+func (a *App) resizeMini(change func()) {
+	before, _ := a.miniSize()
+	change()
+	if a.ctx == nil || a.mode != ModeMinibar {
+		return
+	}
+	w, h := a.miniSize()
+	runtime.WindowSetSize(a.ctx, w, h)
+	if w != before {
+		x, y := runtime.WindowGetPosition(a.ctx)
+		runtime.WindowSetPosition(a.ctx, x+(before-w)/2, y)
+	}
+}
+
+// SetMiniBarSlim – frontend thu gọn / mở thanh mini. Đang hỏi thì giữ cỡ thẻ hỏi, hỏi xong mới theo.
+func (a *App) SetMiniBarSlim(slim bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.resizeMini(func() { a.miniSlim = slim })
+}
 
 type winRect struct{ x, y, w, h int }
 
@@ -84,8 +119,9 @@ func (a *App) SetWindowMode(mode string) error {
 			runtime.WindowSetSize(a.ctx, sw, sh)
 			winfloat.CoverScreen() // macOS: phủ cả thanh menu – overlay đúng bằng màn, toạ độ = khung màn
 		} else {
-			runtime.WindowSetSize(a.ctx, miniBarW, miniBarH)
-			runtime.WindowSetPosition(a.ctx, (sw-miniBarW)/2, 16)
+			w, h := a.miniSize()
+			runtime.WindowSetSize(a.ctx, w, h)
+			runtime.WindowSetPosition(a.ctx, (sw-w)/2, 16)
 		}
 	default:
 		return fmt.Errorf("chế độ cửa sổ không hợp lệ: %q", mode)

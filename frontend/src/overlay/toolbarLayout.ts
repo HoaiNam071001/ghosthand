@@ -15,8 +15,9 @@ const FULL_HEIGHT = 620; // thanh dọc đầy đủ cao ước chừng
 export interface BarLayout { vertical: boolean; compact: boolean }
 
 // vp = vùng nhìn thấy của overlay (màn đang chọn) – đổi màn thì gọi lại.
-export function barLayout(side: BarSide, mode: BarMode, multiDisplay: boolean, vp: { w: number; h: number }): BarLayout {
+export function barLayout(side: BarSide, mode: BarMode, multiDisplay: boolean, vp: { w: number; h: number }, open = true): BarLayout {
   const vertical = side === 'left' || side === 'right';
+  if (!open) return { vertical, compact: true }; // thu gọn: chỉ icon
   const need = FULL_WIDTH[mode] + (multiDisplay ? DISPLAY_PICKER : 0);
   return { vertical, compact: vertical ? vp.h - 2 * GAP < FULL_HEIGHT : vp.w - 2 * GAP < need };
 }

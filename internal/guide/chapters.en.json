@@ -686,7 +686,7 @@
     "blocks": [
       {
         "kind": "p",
-        "text": "The overlay toolbar (pick region, add point) can sit on the Top / Bottom / Left / Right edge – choose an edge that does not cover where you usually work. The bar scales with the screen size."
+        "text": "The overlay toolbar (pick region, add point) can sit on the Top / Bottom / Left / Right edge – choose an edge that does not cover where you usually work. The bar scales with the screen size. By default it is collapsed – only the current tool (Preview: Run and speed) and *Done*; press **⋯** to show everything, the arrow to collapse. The mini bar while running also collapses to one line, press its arrow for details. The app remembers your choice."
       },
       {
         "kind": "p",

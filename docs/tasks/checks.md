@@ -4,6 +4,13 @@ Những việc **đã xong code** nhưng cần người dùng thử trong app th
 Thử xong: tick `[x]` ở đây, ghi kết quả vào [log.md](log.md); lỗi thì báo để sửa (thêm mục con trong file của bước).
 
 
+## 77 – Thanh thu gọn (2026-12-28) · [77](phase3/77-thanh-gon.md)
+- [ ] Chạy kịch bản → thanh mini một dòng, cửa sổ thấp (không còn vùng trong suốt chắn chuột phía dưới); bấm mũi tên → cao lại, đủ chi tiết; lần chạy sau nhớ lựa chọn
+- [ ] Thanh đang thu gọn mà node *Hỏi người dùng* chạy → thẻ hỏi hiện đủ; trả lời xong → thanh thấp lại
+- [ ] Thu gọn rồi ghi macro / nói với trợ lý → thanh cao đủ, không bị cắt
+- [ ] Overlay: đặt thanh ở 4 cạnh → thu gọn / mở đều một hàng / cột; bấm ⋯ không đặt nhầm điểm
+- [ ] Windows: các mục trên (đổi cỡ cửa sổ 320×36, vẫn giữa màn)
+
 ## 40 – Đọc số trên Windows (2026-12-27) · [40](phase3/40-nhan-dang.md)
 - [ ] Windows: node *Đọc chữ vùng* trên bảng giá / danh sách mã đơn thật → số đúng, không thừa thiếu chữ số; *Thử tìm* một nút chỉ có số → khoanh đúng nút
 - [ ] Windows: màn hình đầy số (bảng tính) → tìm chữ vẫn nhanh, không chậm hẳn so với 1.7.1

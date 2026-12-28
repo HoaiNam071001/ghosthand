@@ -1,6 +1,6 @@
 // Màn #demo-minibar (bước 27b): các trạng thái thanh mini – tiêu đề theo việc đang làm (58 D4: đang thao tác / đang chờ /
 // tạm dừng – lọc bằng ?mode=acting|waiting|paused), thử lại (25b), tên bộ giá trị input (21b).
-import { MiniBarView } from './MiniBar';
+import { MiniBarView } from '../components/minibar/MiniBarView';
 import { RecordBarView } from '../components/minibar/RecordBar';
 import { AskCard } from '../components/ask/AskCard';
 
@@ -68,6 +68,11 @@ export default function DemoMiniBar() {
         </div>
       ))}
       {!mode && <><div className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted">Thu gọn một dòng (mặc định) – đang chạy / đã xong (bước 77)</span>
+        <MiniBarView {...STATES[0].props} open={false} onToggle={noop} video capturing />
+        <MiniBarView title="Đã chạy xong" lines={['vòng 1 / 1   3 click   00:12']} icon="click" progress={1} paused={false} countdown={0} canPause={false} onPause={noop} onStop={noop} idle open={false} onToggle={noop} />
+      </div>
+      <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted">Đang ghi macro (bước 24) – bấm Dừng ghi hoặc F9</span>
         <RecordBarView elapsed="00:07" onStop={noop} />
       </div>

@@ -11,6 +11,10 @@ describe('barLayout', () => {
   it('cùng màn, xem trước ngắn hơn nên còn đủ nhãn', () => {
     expect(barLayout('top', 'preview', false, { w: 1280, h: 800 }).compact).toBe(false);
   });
+  it('thu gọn: luôn chỉ icon', () => {
+    expect(barLayout('top', 'main', true, { w: 2560, h: 1440 }, false).compact).toBe(true);
+    expect(barLayout('left', 'main', false, { w: 2560, h: 1440 }, false).compact).toBe(true);
+  });
   it('trái / phải: dọc, gọn khi màn thấp', () => {
     expect(barLayout('left', 'main', false, { w: 1280, h: 900 })).toEqual({ vertical: true, compact: false });
     expect(barLayout('right', 'main', false, { w: 1280, h: 600 })).toEqual({ vertical: true, compact: true });

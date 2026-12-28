@@ -279,7 +279,7 @@
     "title": "Màn hình",
     "summary": "Đặt thanh công cụ overlay ở cạnh nào; viền quanh màn hình lúc đang chạy.",
     "blocks": [
-      { "kind": "p", "text": "Thanh công cụ của overlay (chọn vùng, thêm điểm) đặt được ở cạnh Trên / Dưới / Trái / Phải – chọn cạnh không che chỗ bạn hay thao tác. Thanh tự co giãn theo cỡ màn hình." },
+      { "kind": "p", "text": "Thanh công cụ của overlay (chọn vùng, thêm điểm) đặt được ở cạnh Trên / Dưới / Trái / Phải – chọn cạnh không che chỗ bạn hay thao tác. Thanh tự co giãn theo cỡ màn hình. Mặc định thanh thu gọn – chỉ còn công cụ đang dùng (Xem trước: Chạy và tốc độ) cùng nút *Xong*; bấm **⋯** để mở hết, bấm mũi tên để thu lại. Thanh mini lúc chạy cũng thu gọn còn một dòng, bấm mũi tên để xem chi tiết. App nhớ lựa chọn." },
       { "kind": "p", "text": "**Viền khi đang chạy**: lúc app (bạn bấm Chạy, AI, hẹn giờ) điều khiển máy, mép màn hình có viền – xanh nhấp nháy = đang bấm / gõ (đừng chạm chuột), xanh mờ = đang chờ ảnh / chữ / cửa sổ, vàng = tạm dừng; xong thì tắt. Thanh mini ghi rõ đang chờ gì, còn bao giây. Viền không lọt vào ảnh chụp, tìm ảnh, đọc chữ. Chọn *Tắt*, *Mảnh* (mặc định) hoặc *Vừa*." },
       { "kind": "p", "text": "**Kiểm tra cửa sổ trước khi bấm**: ngay trước khi nhấn chuột hoặc gõ, app hỏi lại hệ điều hành xem chỗ đó còn là cửa sổ đã nhắm không. Thông báo hay app khác chen lên thì node báo `target_changed` và không bấm; cửa sổ dời đi sau lúc tìm thấy ảnh / chữ thì bấm theo chỗ mới. Lượt AI và node bật *Chỉ trong cửa sổ* luôn kiểm tra; kịch bản bạn tự chạy thì bật ở đây (mặc định tắt – game, bấm liên tục thường cố ý bấm bất kể cửa sổ nào)." }
     ]

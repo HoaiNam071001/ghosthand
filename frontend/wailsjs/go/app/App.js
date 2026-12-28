@@ -522,6 +522,10 @@ export function SetMCPSettings(arg1) {
   return window['go']['app']['App']['SetMCPSettings'](arg1);
 }
 
+export function SetMiniBarSlim(arg1) {
+  return window['go']['app']['App']['SetMiniBarSlim'](arg1);
+}
+
 export function SetOverlayDisplay(arg1) {
   return window['go']['app']['App']['SetOverlayDisplay'](arg1);
 }

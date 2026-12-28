@@ -283,6 +283,8 @@ export function SetMCPServerEnabled(arg1:string,arg2:boolean):Promise<app.MCPSer
 
 export function SetMCPSettings(arg1:store.MCPSettings):Promise<void>;
 
+export function SetMiniBarSlim(arg1:boolean):Promise<void>;
+
 export function SetOverlayDisplay(arg1:number):Promise<void>;
 
 export function SetOverlaySettings(arg1:store.OverlaySettings):Promise<void>;

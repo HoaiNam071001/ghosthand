@@ -2376,6 +2376,8 @@ export const vi = {
   'ot.f6': 'lưu vị trí chuột',
   'ot.preview': 'Xem trước',
   'ot.try': 'Thử',
+  'ot.more': 'Thêm nút',
+  'ot.less': 'Thu gọn',
   'ot.at': 'tại',
   'ot.main': 'chính',
   'bm.tip': 'Giả sử node rẽ nhánh đi cổng nào khi Xem trước (không lưu vào kịch bản)',

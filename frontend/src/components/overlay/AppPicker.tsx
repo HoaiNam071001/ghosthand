@@ -10,7 +10,7 @@ export function AppPicker({ choices, onOpen, onPick }: { choices: WindowChoice[]
   return (
     <div className="relative group-data-[vertical]/bar:static">
       <button onClick={() => { if (!open) onOpen(); setOpen(!open); }} aria-expanded={open} title={t('oap.tip')}
-        className="flex h-[38px] items-center gap-1.5 rounded-md bg-white/5 px-2.5 hover:bg-white/10">
+        className="flex h-7 items-center gap-1 rounded-md bg-white/5 px-1.5 text-[12px] hover:bg-white/10">
         <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden><rect x="1" y="1" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M1 4h12" stroke="currentColor" strokeWidth="1.4" /></svg>
         <span className="group-data-[compact]/bar:hidden">{t('oap.app')}</span>
       </button>

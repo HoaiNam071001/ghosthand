@@ -36,6 +36,8 @@ type App struct {
 	schedRuns map[string]model.Schedule // file kịch bản → hẹn giờ đang chạy nó (scheduleapi.go – thông báo khi xong)
 	stopBg    context.CancelFunc        // dừng bộ hẹn giờ
 	mode      string                    // chế độ cửa sổ hiện tại, xem window.go
+	miniSlim  bool                      // thanh mini đang thu gọn 1 dòng (SetMiniBarSlim)
+	miniAsk   bool                      // thanh mini đang nở để hỏi (askBar)
 	mainRect  winRect                   // vị trí/kích thước main để khôi phục
 	mainMax   bool                      // main đang phóng to (nút phóng to trên thanh tiêu đề) – phóng to lại khi quay về
 	mainDisp  int                       // màn chứa cửa sổ main lúc rời main (chỉ số displays()), quay về main thì dời về đây

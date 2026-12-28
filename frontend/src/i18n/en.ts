@@ -2378,6 +2378,8 @@ export const en: Record<MsgKey, string> = {
   'ot.f6': 'save mouse position',
   'ot.preview': 'Preview',
   'ot.try': 'Try',
+  'ot.more': 'More buttons',
+  'ot.less': 'Collapse',
   'ot.at': 'at',
   'ot.main': 'main',
   'bm.tip': 'Pretend which port a branching node takes during Preview (not saved to the script)',

@@ -7,7 +7,7 @@ Desktop app tự động click theo kịch bản: chọn vùng / toàn màn hìn
 > Hook đầu phiên chèn nguyên mục này cho AI – giữ ngắn (≤ ~1500 ký tự, `check-docs.py` cảnh báo): mỗi dòng một ý, chi tiết để ở file bước / `log.md`. Cập nhật mỗi khi xong / bắt đầu một bước.
 
 - **Đang làm:** không có bước dở; chờ người dùng thử tay.
-- **Xong code, chờ kiểm tra tay:** 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
+- **Xong code, chờ kiểm tra tay:** 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 63, 62, 54, 33, 59, 56 A–D, 61, 58, 57, 55, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 38, 37, 36, 35, 34, 31a–d, 28, 26, 25d, 24, 22 – xem bảng *Tổng quan* + [checks.md](checks.md).
 - **Tiếp theo:** người dùng thử theo [checks.md](checks.md) (ưu tiên 74, 67–72) (kế hoạch học từ DeskDive, [bảng đối chiếu](../hoc-tu-deskdive.md)); đã chốt theo đề xuất ([decisions.md](decisions.md)). Hoãn: 17 (Windows), 18b.
 - **Cập nhật lần cuối:** 2026-12-27 (75, 76, 73, 72, 71, 70, 69, 68, 67, 66).
 
